@@ -23,6 +23,9 @@ SKY = Image.fromarray(np.uint8(np.clip(sky_arr,0,255)), "RGB")
 FONT_OBJ = ImageFont.truetype(FONT, 30)
 FONT_SMALL = ImageFont.truetype(FONT, 18)
 GRAIN = rng.normal(0, 1.7, (H,W,1)).astype(np.float32)
+yy_v, xx_v = np.mgrid[0:H,0:W]
+dist_v = ((xx_v-W/2)/(W*.75))**2 + ((yy_v-H/2)/(H*.72))**2
+VIGNETTE = Image.fromarray(np.uint8(np.clip(255-dist_v*52,170,255)), "L")
 GRASS = [(random.randrange(-30,W+30), random.randrange(820,1320), random.randrange(25,95), random.random()*6.28, random.choice([0,1,2])) for _ in range(230)]
 CLOUDS = [(random.randrange(-80,800), random.randrange(90,410), random.uniform(.45,1.15), random.uniform(0,6.28)) for _ in range(9)]
 
@@ -224,10 +227,7 @@ def frame(t):
     arr=np.asarray(im.convert("RGB"),dtype=np.float32)
     arr=np.clip(arr+GRAIN,0,255).astype(np.uint8)
     out=Image.fromarray(arr,"RGB")
-    vign=Image.new("L",(W,H));v=np.zeros((H,W),dtype=np.uint8)
-    yy,xx=np.mgrid[0:H,0:W];dist=((xx-W/2)/(W*.75))**2+((yy-H/2)/(H*.72))**2
-    v[:]=np.uint8(np.clip(255-dist*52,170,255));vign=Image.fromarray(v)
-    dark=Image.new("RGB",(W,H),(20,28,25));out=Image.composite(out,dark,vign)
+    dark=Image.new("RGB",(W,H),(20,28,25));out=Image.composite(out,dark,VIGNETTE)
     return out
 
 def make_audio(path):
