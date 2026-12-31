@@ -27,7 +27,7 @@ def loudnorm_measure(ffmpeg: str, source: Path) -> dict[str, str]:
         "-af", f"loudnorm=I={LOUDNESS_I}:TP={LOUDNESS_TP}:LRA=11:print_format=json",
         "-f", "null", "-"
     ])
-    matches = re.findall(r"\\{[^{}]*\\}", result.stderr, flags=re.S)
+    matches = re.findall(r"\{[^{}]*\}", result.stderr, flags=re.S)
     if not matches:
         raise RuntimeError("FFmpeg loudnorm did not return measurement JSON")
     data = json.loads(matches[-1])
