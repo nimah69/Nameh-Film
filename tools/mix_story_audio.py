@@ -101,12 +101,13 @@ def build_mix(ffmpeg: str, story_path: Path, story: dict[str, Any], output: Path
         bed_label = "bed"
 
     if voice_index is not None:
+        filters.append("[voice]asplit=2[voicekey][voicemix]")
         filters.append(
-            f"[{bed_label}][voice]sidechaincompress=threshold=0.015:ratio=8:"
+            f"[{bed_label}][voicekey]sidechaincompress=threshold=0.015:ratio=8:"
             "attack=20:release=350:makeup=1[ducked]"
         )
         filters.append(
-            f"[ducked][voice]amix=inputs=2:duration=longest:dropout_transition=0:"
+            f"[ducked][voicemix]amix=inputs=2:duration=longest:dropout_transition=0:"
             f"normalize=0,atrim=duration={project_duration:.6f}[mix]"
         )
     else:
