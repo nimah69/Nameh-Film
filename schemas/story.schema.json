@@ -41,6 +41,9 @@
         "$ref": "#/$defs/subtitle"
       },
       "default": []
+    },
+    "voiceover": {
+      "$ref": "#/$defs/voiceover"
     }
   },
   "$defs": {
@@ -179,7 +182,8 @@
                   "dialogue",
                   "music",
                   "sfx",
-                  "ambience"
+                  "ambience",
+                  "voiceover"
                 ]
               }
             }
@@ -380,6 +384,28 @@
             "center",
             "bottom"
           ]
+        }
+      }
+    },
+    "voiceover": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset"
+      ],
+      "properties": {
+        "asset": {
+          "$ref": "#/$defs/id"
+        },
+        "start": {
+          "$ref": "#/$defs/time",
+          "default": 0
+        },
+        "gain": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4,
+          "default": 1
         }
       }
     }
