@@ -39,8 +39,8 @@ jobs:
             echo "Invalid story fixture was accepted"
             exit 1
           fi
-      - name: Validate demo character manifest and SVG
-        run: python tools/validate_character.py prototype/assets/characters/worker-elephant/character.json
+      - name: Validate human worker manifest and SVG
+        run: python tools/validate_character.py prototype/assets/characters/construction-worker/character.json
       - name: Run Python unit tests
         run: python -m unittest discover -s tests -v
       - uses: actions/setup-node@v4
