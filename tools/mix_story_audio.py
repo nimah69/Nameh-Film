@@ -14,7 +14,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 LOUDNESS_I = -16.0
-LOUDNESS_TP = -3.0  # AAC encode headroom; final MP4 is still gated at -1.5 dBTP.
+LOUDNESS_TP = -2.5  # AAC encode headroom; final MP4 is still gated at -1.5 dBTP.
 
 
 def run(command: list[str]) -> subprocess.CompletedProcess[str]:
