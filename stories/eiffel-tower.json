@@ -19,7 +19,7 @@
     "backgrounds": [
       {
         "id": "eiffel-worksite",
-        "src": "stories/assets/eiffel-worksite.svg"
+        "src": "assets/eiffel-worksite.svg"
       }
     ],
     "audio": [
