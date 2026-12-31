@@ -141,54 +141,24 @@ async def render(output: Path, story_path: Path) -> None:
                 finally:
                     await browser.close()
 
-            # Generate original WAV effects, then mix story cues against the video timeline.
+            # Build voiceover-aware mix and normalize it in two loudnorm passes.
+            normalized_audio = frame_dir / "normalized-audio.wav"
             subprocess.run(
-                [sys.executable, str(REPOSITORY_DIR / "tools" / "generate_audio.py")],
+                [
+                    sys.executable,
+                    str(REPOSITORY_DIR / "tools" / "mix_story_audio.py"),
+                    "--story", str(story_path),
+                    "--output", str(normalized_audio),
+                ],
                 check=True,
             )
-            audio_assets = {
-                item["id"]: (story_path.parent / item["src"]).resolve()
-                for item in story.get("assets", {}).get("audio", [])
-            }
-            cues = story.get("audioCues", [])
             command = [
                 ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
                 "-framerate", str(fps), "-i", str(frame_dir / "frame_%06d.png"),
+                "-i", str(normalized_audio),
+                "-map", "0:v:0", "-map", "1:a:0",
+                "-c:a", "aac", "-b:a", "320k",
             ]
-            for cue in cues:
-                asset_path = audio_assets.get(cue["asset"])
-                if asset_path is None or not asset_path.is_file():
-                    raise FileNotFoundError(f"Audio asset not found: {cue['asset']} ({asset_path})")
-                command.extend(["-i", str(asset_path)])
-
-            filters = []
-            labels = []
-            for index, cue in enumerate(cues, start=1):
-                label = f"a{index}"
-                duration = cue["end"] - cue["start"]
-                delay_ms = round(cue["start"] * 1000)
-                gain = cue.get("gain", 1.0)
-                filters.append(
-                    f"[{index}:a]atrim=duration={duration:.6f},"
-                    f"asetpts=PTS-STARTPTS,volume={gain:.4f},"
-                    f"adelay={delay_ms}|{delay_ms}[{label}]"
-                )
-                labels.append(f"[{label}]")
-
-            if labels:
-                filters.append(
-                    "".join(labels) +
-                    f"amix=inputs={len(labels)}:duration=longest:dropout_transition=0:normalize=0,"
-                    f"atrim=duration={project.get('duration'):.6f},alimiter=limit=0.95[aout]"
-                )
-                command.extend([
-                    "-filter_complex", ";".join(filters),
-                    "-map", "0:v:0", "-map", "[aout]",
-                    "-c:a", "aac", "-b:a", "192k",
-                ])
-            else:
-                command.extend(["-map", "0:v:0", "-an"])
-
             command.extend([
                 "-c:v", "libx264", "-preset", "medium", "-crf", "20",
                 "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(output),
