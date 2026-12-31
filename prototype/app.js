@@ -27,7 +27,7 @@ async function loadAssets(){
   else throw new Error(`نوع دارایی شخصیت ${item.id} ناشناخته است.`);
   characters.set(item.id,m);
  }
- for(const item of story.assets.backgrounds)backgrounds.set(item.id,await loadSvg(item.src,`پس‌زمینه ${item.id}`));
+ for(const item of story.assets.backgrounds)backgrounds.set(item.id,await loadSvg(item.src,`پس‌زمینه ${item.id}`,storyUrl));
 }
 function spriteMarkup(m,action,elapsed){
  const s=m.spriteSheet,a=m.animations?.[action]??m.animations?.idle;if(!a)throw new Error(`حرکت ${action} در شیت تعریف نشده است.`);
