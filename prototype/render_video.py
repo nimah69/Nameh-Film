@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render prototype/story.json to a silent MP4 using deterministic SVG frames."""
+"""Render prototype/story.json to an MP4 with deterministic SVG frames and audio."""
 from __future__ import annotations
 
 import argparse
@@ -226,11 +226,21 @@ async def render(output: Path) -> None:
                 capture_output=True,
                 text=True,
             )
-            for line in loudness.stderr.splitlines():
-                if any(label in line for label in (
-                    "Integrated loudness:", "Loudness range:", "True peak:"
-                )):
-                    print(f"Audio measurement: {line.strip()}")
+            summary = loudness.stderr.rsplit("Summary:", 1)
+            if len(summary) != 2:
+                raise RuntimeError("Loudness summary not found")
+            metrics = {}
+            for line in summary[1].splitlines():
+                stripped = line.strip()
+                if stripped.startswith(("I:", "LRA:", "Peak:")):
+                    print(f"Audio measurement: {stripped}")
+                    key, _, value = stripped.partition(":")
+                    metrics[key] = value.strip()
+            missing = {"I", "LRA", "Peak"} - metrics.keys()
+            if missing:
+                raise RuntimeError(
+                    "Missing loudness metrics: " + ", ".join(sorted(missing))
+                )
     finally:
         server.shutdown()
         server.server_close()
