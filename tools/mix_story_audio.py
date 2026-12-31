@@ -138,6 +138,10 @@ def build_mix(ffmpeg: str, story_path: Path, story: dict[str, Any], output: Path
         ])
 
         measured = loudnorm_measure(ffmpeg, conditioned)
+        print(
+            "Conditioned WAV measurement: "
+            f"I={measured['input_i']} LUFS, TP={measured['input_tp']} dBTP"
+        )
         ffmpeg_measurement_names = {
             "input_i": "measured_I",
             "input_tp": "measured_TP",
@@ -170,6 +174,12 @@ def build_mix(ffmpeg: str, story_path: Path, story: dict[str, Any], output: Path
                 "-i", str(conditioned), "-af", second_pass,
                 "-ar", "48000", "-ac", "2", "-c:a", "pcm_s24le", str(normalized)
             ])
+        normalized_metrics = loudnorm_measure(ffmpeg, normalized)
+        print(
+            "Normalized WAV measurement: "
+            f"I={normalized_metrics['input_i']} LUFS, "
+            f"TP={normalized_metrics['input_tp']} dBTP"
+        )
         shutil.copy2(normalized, output)
 
 
