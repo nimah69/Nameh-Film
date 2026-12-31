@@ -28,8 +28,8 @@ test("hammer clip has two coordinated downstrokes aligned with the impact cues",
  assert.ok(firstImpact.bodyY>0&&secondImpact.bodyY>0);
 });
 test("keyframe easing supports accelerating and decelerating segments",()=>{
- const track=[{t:0,value:0},{t:1,value:100,ease:"in"}];
- assert.equal(sampleTrack(track,.5),25);
- const outTrack=[{t:0,value:0},{t:1,value:100,ease:"out"}];
- assert.equal(sampleTrack(outTrack,.5),75);
+ const inTrack=[{t:0,bodyY:0},{t:1,ease:"in",bodyY:100}];
+ assert.equal(interpolateKeyframes(inTrack,.5).bodyY,25);
+ const outTrack=[{t:0,bodyY:0},{t:1,ease:"out",bodyY:100}];
+ assert.equal(interpolateKeyframes(outTrack,.5).bodyY,75);
 });
