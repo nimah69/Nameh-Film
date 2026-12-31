@@ -15,3 +15,21 @@ test("actor pose exposes stable joint angles and hammer state",()=>{const pose=a
 test("walking advances the actor and preserves the travelled distance after the walk clip",()=>{const moving=structuredClone(story);moving.scenes[0].shots[0].actors[0].actions=[{type:"idle",start:0,end:2},{type:"walk",start:2,end:4},{type:"hammer",start:4,end:8}];assert.equal(resolveFrame(moving,3).actors[0].travelX,75);assert.equal(resolveFrame(moving,5).actors[0].travelX,150);});
 
 test("selects the active shot and its camera at cut boundaries",()=>{const cut=structuredClone(story);cut.scenes[0].shots=[{id:"wide",start:0,end:5,camera:{x:0,y:0,scale:1},actors:[]},{id:"close",start:5,end:10,camera:{x:0,y:0,scale:1.2},actors:[]}];assert.equal(resolveFrame(cut,4.99).shot.id,"wide");assert.equal(resolveFrame(cut,5).shot.id,"close");assert.equal(resolveFrame(cut,5).shot.camera.scale,1.2);});
+
+test("hammer clip has two coordinated downstrokes aligned with the impact cues",()=>{
+ const beforeFirst=composePose({action:"hammer",actionProgress:.22,previousAction:null});
+ const firstImpact=composePose({action:"hammer",actionProgress:.32,previousAction:null});
+ const beforeSecond=composePose({action:"hammer",actionProgress:.60,previousAction:null});
+ const secondImpact=composePose({action:"hammer",actionProgress:.62,previousAction:null});
+ assert.ok(firstImpact.armFront>beforeFirst.armFront);
+ assert.ok(firstImpact.forearm>beforeFirst.forearm);
+ assert.ok(secondImpact.armFront>beforeSecond.armFront);
+ assert.ok(secondImpact.forearm>beforeSecond.forearm);
+ assert.ok(firstImpact.bodyY>0&&secondImpact.bodyY>0);
+});
+test("keyframe easing supports accelerating and decelerating segments",()=>{
+ const track=[{t:0,value:0},{t:1,value:100,ease:"in"}];
+ assert.equal(sampleTrack(track,.5),25);
+ const outTrack=[{t:0,value:0},{t:1,value:100,ease:"out"}];
+ assert.equal(sampleTrack(outTrack,.5),75);
+});
