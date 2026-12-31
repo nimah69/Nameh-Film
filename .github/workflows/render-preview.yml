@@ -27,7 +27,7 @@ jobs:
           npm install --no-save playwright
           npx playwright install --with-deps chromium
       - name: Render prototype frames in Chromium
-        run: node tools/render_prototype.mjs
+        run: node tools/render_prototype.mjs --story prototype/story.json
       - name: Encode MP4
         run: |
           ffmpeg -y -framerate 30 -i rendered-frames/frame_%04d.jpg -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -movflags +faststart worker-preview.mp4
