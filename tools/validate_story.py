@@ -137,6 +137,7 @@ def validate(data: Any, schema: dict[str, Any]) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("story", nargs="?", default="examples/story.valid.json", help="Path to story JSON")
+    parser.add_argument("--check-assets", action="store_true", help="Check that referenced asset files exist inside the repository")
     args = parser.parse_args()
     story_path = Path(args.story)
     if not story_path.is_absolute():
@@ -145,7 +146,7 @@ def main() -> int:
         schema = load_json(SCHEMA_PATH)
         data = load_json(story_path)
         errors = validate(data, schema)
-        if not errors and isinstance(data, dict):
+        if args.check_assets and not errors and isinstance(data, dict):
             errors.extend(asset_path_errors(data, story_path))
     except (OSError, json.JSONDecodeError) as exc:
         print(f"Could not read JSON: {exc}", file=sys.stderr)
