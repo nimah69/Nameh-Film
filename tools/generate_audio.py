@@ -8,14 +8,15 @@ import subprocess
 import wave
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-AUDIO_DIR = ROOT / "prototype" / "assets" / "audio"
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+ROOT = REPOSITORY_ROOT / "prototype" / "assets" / "audio"
+VOICEOVER_DIR = REPOSITORY_ROOT / "stories" / "assets"
 RATE = 44100
 
 def write_wav(name: str, duration: float, sample_fn) -> None:
-    AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+    ROOT.mkdir(parents=True, exist_ok=True)
     count = int(RATE * duration)
-    with wave.open(str(AUDIO_DIR / name), "wb") as out:
+    with wave.open(str(ROOT / name), "wb") as out:
         out.setnchannels(1)
         out.setsampwidth(2)
         out.setframerate(RATE)
@@ -44,13 +45,12 @@ def main() -> None:
             0.62 * math.sin(2 * math.pi * 155 * t) +
             0.25 * math.sin(2 * math.pi * 620 * t) +
             0.12 * noise[i]))
-    print(f"Generated procedural WAV assets in {AUDIO_DIR}")
+    print(f"Generated procedural WAV assets in {ROOT}")
 
     espeak = shutil.which("espeak-ng")
     if espeak:
-        voice_dir = ROOT / "stories" / "assets"
-        voice_dir.mkdir(parents=True, exist_ok=True)
-        voice_file = voice_dir / "eiffel-voiceover.wav"
+        VOICEOVER_DIR.mkdir(parents=True, exist_ok=True)
+        voice_file = VOICEOVER_DIR / "eiffel-voiceover.wav"
         narration = (
             "در پاریس، کارگران با تلاش و دقت، قطعات آهنی را به هم پیوند می‌زنند. "
             "هر اتصال، گامی به سوی ساخت برج ایفل است."
