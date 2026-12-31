@@ -1,4 +1,4 @@
-const CACHE="nameh-film-engine-04";
+const CACHE="nameh-film-engine-05";
 const FILES=["./","./index.html","./style.css","./app.js","./engine.js","./story.json","./manifest.webmanifest","./assets/characters/construction-worker/character.json","./assets/characters/construction-worker/character.svg","./assets/backgrounds/worksite.svg"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));
