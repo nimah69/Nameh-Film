@@ -244,7 +244,7 @@ async def render(output: Path) -> None:
                 )
 
             def metric_number(key: str) -> float:
-                match = re.search(r"[-+]?\\d+(?:\\.\\d+)?", metrics[key])
+                match = re.search(r"[-+]?\d+(?:\.\d+)?", metrics[key])
                 if not match:
                     raise RuntimeError(f"Could not parse numeric loudness metric {key}: {metrics[key]}")
                 return float(match.group(0))
