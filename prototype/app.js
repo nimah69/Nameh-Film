@@ -17,7 +17,7 @@ function safeSvgMarkup(source,label){
  return{viewBox:root.getAttribute("viewBox")||"0 0 1080 1920",markup:root.innerHTML};
 }
 async function loadSvg(path,label,base){const r=await fetch(assetUrl(path,base));if(!r.ok)throw new Error(`${label}: دریافت فایل ناموفق بود (${r.status})`);return safeSvgMarkup(await r.text(),label);}
-async function loadAssets(){
+async function loadAssets(baseUrl){
  characters.clear();backgrounds.clear();
  for(const item of story.assets.characters){
   const m=await readJson(assetUrl(item.manifest),`شخصیت ${item.id}`);
@@ -27,7 +27,7 @@ async function loadAssets(){
   else throw new Error(`نوع دارایی شخصیت ${item.id} ناشناخته است.`);
   characters.set(item.id,m);
  }
- for(const item of story.assets.backgrounds)backgrounds.set(item.id,await loadSvg(item.src,`پس‌زمینه ${item.id}`,storyUrl));
+ for(const item of story.assets.backgrounds)backgrounds.set(item.id,await loadSvg(item.src,`پس‌زمینه ${item.id}`,baseUrl));
 }
 function spriteMarkup(m,action,elapsed){
  const s=m.spriteSheet,a=m.animations?.[action]??m.animations?.idle;if(!a)throw new Error(`حرکت ${action} در شیت تعریف نشده است.`);
@@ -67,7 +67,7 @@ async function start(){
   const requestedStory=new URLSearchParams(location.search).get("story");
   const storyUrl=requestedStory?new URL(requestedStory,location.origin).href:"./story.json";
   story=await readJson(storyUrl,"پروژه");const errors=validateRuntime(story);if(errors.length)throw new Error(errors.join("\n"));
-  await loadAssets();title.textContent=story.project.title;seek.max=String(story.project.duration);render(0);
+  await loadAssets(storyUrl);title.textContent=story.project.title;seek.max=String(story.project.duration);render(0);
   status.textContent=`آماده اجرا · ${characters.size} شخصیت · ${backgrounds.size} پس‌زمینه · ریگ چندبخشی`;
   $("play").addEventListener("click",()=>setPlaying(!playing));$("restart").addEventListener("click",()=>{setPlaying(false);render(0);});
   seek.addEventListener("input",()=>{setPlaying(false);render(Number(seek.value));});
