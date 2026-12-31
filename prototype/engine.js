@@ -37,7 +37,8 @@ export function validateRuntime(story) {
   if (!story || story.schemaVersion !== "1.0") errors.push("نسخه story.json پشتیبانی نمی‌شود.");
   if (!story?.project || !(story.project.duration > 0)) errors.push("مدت پروژه معتبر نیست.");
   if (!Array.isArray(story?.scenes) || !story.scenes.length) errors.push("هیچ صحنه‌ای تعریف نشده است.");
-  if (!story?.project || !(story.project.duration > 0) || !Array.isArray(story?.scenes)) return errors;\n  for (const scene of story.scenes) {
+  if (!story?.project || !(story.project.duration > 0) || !Array.isArray(story?.scenes)) return errors;
+  for (const scene of story.scenes) {
     if (!(scene.start < scene.end) || scene.end > story.project.duration) errors.push(`بازه صحنه ${scene.id} نامعتبر است.`);
     if (!Array.isArray(scene.shots)) errors.push(`نماهای صحنه ${scene.id} معتبر نیستند.`);
   }
