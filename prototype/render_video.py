@@ -6,6 +6,7 @@ import argparse
 import asyncio
 import json
 import math
+import re
 import shutil
 import subprocess
 import sys
@@ -240,6 +241,25 @@ async def render(output: Path) -> None:
             if missing:
                 raise RuntimeError(
                     "Missing loudness metrics: " + ", ".join(sorted(missing))
+                )
+
+            def metric_number(key: str) -> float:
+                match = re.search(r"[-+]?\\d+(?:\\.\\d+)?", metrics[key])
+                if not match:
+                    raise RuntimeError(f"Could not parse numeric loudness metric {key}: {metrics[key]}")
+                return float(match.group(0))
+
+            integrated_lufs = metric_number("I")
+            peak_dbfs = metric_number("Peak")
+            if not -16.0 <= integrated_lufs <= -14.0:
+                print(
+                    "Audio warning: integrated loudness is outside the "
+                    f"recommended mobile range (-16 to -14 LUFS): {integrated_lufs:.1f} LUFS"
+                )
+            if peak_dbfs > -1.0:
+                print(
+                    "Audio warning: peak is above the recommended ceiling "
+                    f"of -1 dBFS: {peak_dbfs:.1f} dBFS"
                 )
     finally:
         server.shutdown()
