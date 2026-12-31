@@ -141,6 +141,12 @@ async def render(output: Path, story_path: Path) -> None:
                 finally:
                     await browser.close()
 
+            # Generate the shared procedural ambience and effects referenced by story cues.
+            subprocess.run(
+                [sys.executable, str(REPOSITORY_DIR / "tools" / "generate_audio.py")],
+                check=True,
+            )
+
             # Build voiceover-aware mix and normalize it in two loudnorm passes.
             normalized_audio = frame_dir / "normalized-audio.wav"
             subprocess.run(
