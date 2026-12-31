@@ -10,5 +10,5 @@
 "animations":{"type":"object","minProperties":1,"required":["idle"],"additionalProperties":{"type":"object","required":["start","count","fps","loop"],"properties":{"start":{"type":"integer","minimum":0},"count":{"type":"integer","minimum":1},"fps":{"type":"number","exclusiveMinimum":0,"maximum":120},"loop":{"type":"boolean"}},"additionalProperties":false}},
 "notes":{"type":"string","maxLength":1000}},
 "allOf":[{"if":{"properties":{"type":{"const":"vector-svg"}},"required":["type"]},"then":{"required":["src","viewBox"]}},{"if":{"properties":{"type":{"const":"sprite-sheet"}},"required":["type"]},"then":{"required":["spriteSheet","animations"]}}],
-"additionalProperties":false,"$defs":{"relativePath":{"type":"string","minLength":1,"maxLength":240,"pattern":"^(?!/)(?!.*(?:^|/)\.\.(?:/|$))(?!.*\\)(?![A-Za-z][A-Za-z0-9+.-]*:)[A-Za-z0-9._/-]+$"}}
+"additionalProperties":false,"$defs":{"relativePath":{"type":"string","minLength":1,"maxLength":240,"pattern":"^(?!/)(?!.*[.][.])(?=[A-Za-z0-9._/-]+$)[A-Za-z0-9._/-]+$"}}
 }
