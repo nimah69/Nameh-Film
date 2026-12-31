@@ -82,6 +82,47 @@ def semantic_errors(data: dict[str, Any]) -> list[str]:
     return errors
 
 
+def asset_path_errors(data: dict[str, Any], story_path: Path) -> list[str]:
+    """Resolve story assets relative to the story and reject missing/out-of-repo files."""
+    errors: list[str] = []
+    story_path = story_path.resolve()
+    root = ROOT.resolve()
+
+    def checked(path_value: str, base: Path, label: str) -> Path | None:
+        candidate = (base / path_value).resolve()
+        try:
+            candidate.relative_to(root)
+        except ValueError:
+            errors.append(f"{label}: asset path escapes repository: {path_value}")
+            return None
+        if not candidate.is_file():
+            errors.append(f"{label}: asset file not found: {candidate.relative_to(root)}")
+            return None
+        return candidate
+
+    assets = data.get("assets", {})
+    for item in assets.get("backgrounds", []):
+        checked(item["src"], story_path.parent, f"background {item['id']}")
+    for item in assets.get("audio", []):
+        checked(item["src"], story_path.parent, f"audio {item['id']}")
+    for item in assets.get("characters", []):
+        manifest_path = checked(item["manifest"], story_path.parent, f"character {item['id']} manifest")
+        if manifest_path is None:
+            continue
+        try:
+            manifest = load_json(manifest_path)
+        except (OSError, json.JSONDecodeError) as exc:
+            errors.append(f"character {item['id']} manifest: could not read JSON: {exc}")
+            continue
+        if manifest.get("type") == "vector-svg" and isinstance(manifest.get("src"), str):
+            checked(manifest["src"], manifest_path.parent, f"character {item['id']} SVG")
+        elif manifest.get("type") == "sprite-sheet":
+            sprite = manifest.get("spriteSheet", {})
+            if isinstance(sprite.get("src"), str):
+                checked(sprite["src"], manifest_path.parent, f"character {item['id']} sprite sheet")
+    return errors
+
+
 def validate(data: Any, schema: dict[str, Any]) -> list[str]:
     validator = Draft202012Validator(schema)
     errors = [
@@ -96,6 +137,7 @@ def validate(data: Any, schema: dict[str, Any]) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("story", nargs="?", default="examples/story.valid.json", help="Path to story JSON")
+    parser.add_argument("--check-assets", action="store_true", help="Check that referenced asset files exist inside the repository")
     args = parser.parse_args()
     story_path = Path(args.story)
     if not story_path.is_absolute():
@@ -104,6 +146,8 @@ def main() -> int:
         schema = load_json(SCHEMA_PATH)
         data = load_json(story_path)
         errors = validate(data, schema)
+        if args.check_assets and not errors and isinstance(data, dict):
+            errors.extend(asset_path_errors(data, story_path))
     except (OSError, json.JSONDecodeError) as exc:
         print(f"Could not read JSON: {exc}", file=sys.stderr)
         return 2

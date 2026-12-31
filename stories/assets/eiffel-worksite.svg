@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#9fc6df"/><stop offset="1" stop-color="#f3dfbd"/></linearGradient></defs>
+<rect width="1080" height="1920" fill="url(#sky)"/>
+<circle cx="850" cy="250" r="95" fill="#fff1c2" opacity=".85"/>
+<path d="M0 1250 Q260 1180 520 1240 T1080 1210 V1920 H0Z" fill="#9b8068"/>
+<path d="M0 1450H1080V1920H0Z" fill="#75675c"/>
+<g fill="#4d5960" stroke="#34434c" stroke-width="18" stroke-linejoin="round">
+<path d="M530 360 L390 1320 H690 L550 360Z"/>
+<path d="M530 360 L550 360 L610 700 L470 700Z"/>
+<path d="M455 850H625L660 930H420Z"/>
+<path d="M420 930L350 1320H730L660 930Z"/>
+<path d="M350 1320L260 1480H820L730 1320Z"/>
+<path d="M390 1320L730 930M690 1320L420 930M420 930L625 700M660 930L470 700M470 700L550 360M610 700L530 360" fill="none"/>
+</g>
+<g stroke="#e6b45d" stroke-width="14" fill="none"><path d="M80 1350H1000M120 1450H960M180 1550H900"/><path d="M160 1300V1650M900 1300V1650"/></g>
+<g fill="#52636b"><rect x="90" y="1540" width="190" height="130"/><rect x="800" y="1510" width="180" height="160"/></g>
+<text x="540" y="1800" text-anchor="middle" font-family="sans-serif" font-size="54" fill="#f8f0e4">PARIS · 1887</text>
+</svg>

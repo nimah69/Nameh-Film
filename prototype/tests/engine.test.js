@@ -15,3 +15,29 @@ test("actor pose exposes stable joint angles and hammer state",()=>{const pose=a
 test("walking advances the actor and preserves the travelled distance after the walk clip",()=>{const moving=structuredClone(story);moving.scenes[0].shots[0].actors[0].actions=[{type:"idle",start:0,end:2},{type:"walk",start:2,end:4},{type:"hammer",start:4,end:8}];assert.equal(resolveFrame(moving,3).actors[0].travelX,75);assert.equal(resolveFrame(moving,5).actors[0].travelX,150);});
 
 test("selects the active shot and its camera at cut boundaries",()=>{const cut=structuredClone(story);cut.scenes[0].shots=[{id:"wide",start:0,end:5,camera:{x:0,y:0,scale:1},actors:[]},{id:"close",start:5,end:10,camera:{x:0,y:0,scale:1.2},actors:[]}];assert.equal(resolveFrame(cut,4.99).shot.id,"wide");assert.equal(resolveFrame(cut,5).shot.id,"close");assert.equal(resolveFrame(cut,5).shot.camera.scale,1.2);});
+
+test("hammer clip has two impact holds followed by physical recoil",()=>{
+ const beforeFirst=composePose({action:"hammer",actionProgress:.22,previousAction:null});
+ const firstImpact=composePose({action:"hammer",actionProgress:.32,previousAction:null});
+ const firstHold=composePose({action:"hammer",actionProgress:.345,previousAction:null});
+ const firstRecoil=composePose({action:"hammer",actionProgress:.40,previousAction:null});
+ const beforeSecond=composePose({action:"hammer",actionProgress:.60,previousAction:null});
+ const secondImpact=composePose({action:"hammer",actionProgress:.62,previousAction:null});
+ const secondHold=composePose({action:"hammer",actionProgress:.645,previousAction:null});
+ const secondRecoil=composePose({action:"hammer",actionProgress:.70,previousAction:null});
+ for(const [impact,hold,recoil,before] of [[firstImpact,firstHold,firstRecoil,beforeFirst],[secondImpact,secondHold,secondRecoil,beforeSecond]]){
+  assert.ok(impact.armFront>before.armFront);
+  assert.ok(impact.forearm>before.forearm);
+  assert.ok(impact.bodyY>0);
+  assert.equal(hold.armFront,impact.armFront);
+  assert.equal(hold.forearm,impact.forearm);
+  assert.ok(recoil.armFront<impact.armFront);
+  assert.ok(recoil.forearm<impact.forearm);
+ }
+});
+test("keyframe easing supports accelerating and decelerating segments",()=>{
+ const inTrack=[{t:0,bodyY:0},{t:1,ease:"in",bodyY:100}];
+ assert.equal(interpolateKeyframes(inTrack,.5).bodyY,25);
+ const outTrack=[{t:0,bodyY:0},{t:1,ease:"out",bodyY:100}];
+ assert.equal(interpolateKeyframes(outTrack,.5).bodyY,75);
+});

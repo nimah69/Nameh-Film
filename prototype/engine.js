@@ -26,7 +26,24 @@ export function spriteFrame(animation,elapsedSeconds){
 const CLIPS={
  idle:[{t:0,bodyY:0,head:0,armFront:2,forearm:0,armBack:-3,legFront:0,legBack:0},{t:.5,bodyY:-3,head:-1,armFront:1,forearm:1,armBack:-2,legFront:0,legBack:0},{t:1,bodyY:0,head:0,armFront:2,forearm:0,armBack:-3,legFront:0,legBack:0}],
  walk:[{t:0,bodyY:0,head:0,armFront:-24,forearm:8,armBack:24,legFront:28,legBack:-28},{t:.25,bodyY:-7,head:2,armFront:0,forearm:3,armBack:0,legFront:0,legBack:0},{t:.5,bodyY:0,head:0,armFront:24,forearm:8,armBack:-24,legFront:-28,legBack:28},{t:.75,bodyY:-7,head:2,armFront:0,forearm:3,armBack:0,legFront:0,legBack:0},{t:1,bodyY:0,head:0,armFront:-24,forearm:8,armBack:24,legFront:28,legBack:-28}],
- hammer:[{t:0,bodyY:0,head:0,armFront:-48,forearm:-22,armBack:8,legFront:0,legBack:0},{t:.18,bodyY:-14,head:-10,armFront:-108,forearm:-48,armBack:8,legFront:-5,legBack:3},{t:.32,bodyY:12,head:12,armFront:58,forearm:52,armBack:-12,legFront:6,legBack:-4},{t:.48,bodyY:-5,head:3,armFront:-78,forearm:-36,armBack:6,legFront:-2,legBack:1},{t:.62,bodyY:12,head:10,armFront:56,forearm:48,armBack:-12,legFront:5,legBack:-3},{t:.78,bodyY:-4,head:2,armFront:-72,forearm:-32,armBack:5,legFront:-2,legBack:1},{t:1,bodyY:0,head:0,armFront:-48,forearm:-22,armBack:8,legFront:0,legBack:0}],
+ hammer:[
+  {t:0,bodyY:0,head:0,armFront:-90,forearm:40,armBack:8,legFront:0,legBack:0},
+  {t:.12,bodyY:-4,head:-3,armFront:-90,forearm:40,armBack:10,legFront:-2,legBack:1},
+  {t:.22,bodyY:-6,head:-5,armFront:-90,forearm:40,armBack:12,legFront:-3,legBack:2},
+  {t:.30,ease:"in",bodyY:3,head:3,armFront:8,forearm:24,armBack:-5,legFront:2,legBack:-1},
+  {t:.32,ease:"out",bodyY:7,head:6,armFront:36,forearm:48,armBack:-8,legFront:4,legBack:-3},
+  {t:.345,bodyY:7,head:6,armFront:36,forearm:48,armBack:-8,legFront:4,legBack:-3},
+  {t:.385,ease:"out",bodyY:2,head:1,armFront:-20,forearm:12,armBack:2,legFront:1,legBack:0},
+  {t:.44,bodyY:0,head:0,armFront:-90,forearm:40,armBack:8,legFront:0,legBack:0},
+  {t:.52,bodyY:-4,head:-3,armFront:-90,forearm:40,armBack:10,legFront:-2,legBack:1},
+  {t:.60,bodyY:-6,head:-5,armFront:-90,forearm:40,armBack:12,legFront:-3,legBack:2},
+  {t:.62,ease:"in",bodyY:7,head:6,armFront:36,forearm:48,armBack:-8,legFront:4,legBack:-3},
+  {t:.645,bodyY:7,head:6,armFront:36,forearm:48,armBack:-8,legFront:4,legBack:-3},
+  {t:.685,ease:"out",bodyY:2,head:1,armFront:-20,forearm:12,armBack:2,legFront:1,legBack:0},
+  {t:.76,bodyY:0,head:0,armFront:-90,forearm:40,armBack:8,legFront:0,legBack:0},
+  {t:.88,bodyY:-2,head:-1,armFront:-85,forearm:35,armBack:7,legFront:0,legBack:0},
+  {t:1,bodyY:0,head:0,armFront:-90,forearm:40,armBack:8,legFront:0,legBack:0}
+ ],
  react:[{t:0,bodyY:0,head:0,armFront:0,forearm:0,armBack:0,legFront:0,legBack:0},{t:.22,bodyY:-10,head:-18,armFront:-55,forearm:-24,armBack:35,legFront:-5,legBack:5},{t:.55,bodyY:-7,head:-10,armFront:-42,forearm:-15,armBack:25,legFront:-3,legBack:3},{t:1,bodyY:0,head:0,armFront:0,forearm:0,armBack:0,legFront:0,legBack:0}]
 };
 const CHANNELS=["bodyY","head","armFront","forearm","armBack","legFront","legBack"];
@@ -46,7 +63,7 @@ export function interpolateKeyframes(keyframes,progress){
  const p=Math.max(0,Math.min(1,progress));
  let a=keyframes[0],b=keyframes[keyframes.length-1];
  for(let i=1;i<keyframes.length;i++)if(p<=keyframes[i].t){a=keyframes[i-1];b=keyframes[i];break;}
- const span=b.t-a.t,u=span>0?(p-a.t)/span:1,e=u*u*(3-2*u),out={};
+ const span=b.t-a.t,u=span>0?(p-a.t)/span:1,linear=Math.max(0,Math.min(1,u)),e=b.ease==="in"?linear*linear:b.ease==="out"?1-(1-linear)*(1-linear):linear*linear*(3-2*linear),out={};
  for(const key of CHANNELS){const av=a[key]??0,bv=b[key]??av;out[key]=av+(bv-av)*e;}
  return out;
 }
@@ -58,7 +75,7 @@ function clipPose(action,progress){
 export function composePose(actor){
  const current=clipPose(actor.action,actor.actionProgress??0);
  if(!actor.previousAction||actor.transitionProgress>=1)return current;
- const previous=clipPose(actor.previousAction,1),blend=Math.max(0,Math.min(1,actor.transitionProgress)),out={};
+ const previous=clipPose(actor.previousAction,1),rawBlend=Math.max(0,Math.min(1,actor.transitionProgress)),blend=rawBlend*rawBlend,out={};
  for(const key of CHANNELS)out[key]=(previous[key]??0)+((current[key]??0)-(previous[key]??0))*blend;
  return out;
 }
