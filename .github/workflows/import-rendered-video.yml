@@ -1,0 +1,49 @@
+name: Import rendered MP4 from Actions artifact
+
+on:
+  push:
+    branches:
+      - import-rendered-video
+    paths:
+      - .github/workflows/import-rendered-video.yml
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  import-video:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: import-rendered-video
+          fetch-depth: 0
+
+      - name: Download original render artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: nameh-film-mp4
+          path: imported-render
+          repository: nimah69/Nameh-Film
+          run-id: 53032081684
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify and place MP4
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s imported-render/nameh-film.mp4
+          mkdir -p renders
+          cp imported-render/nameh-film.mp4 renders/nameh-film.mp4
+          file renders/nameh-film.mp4
+          test "$(stat -c%s renders/nameh-film.mp4)" -gt 100000
+
+      - name: Commit MP4 to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add renders/nameh-film.mp4
+          git commit -m "Add rendered Eiffel Tower worker video"
+          git push origin HEAD:import-rendered-video
