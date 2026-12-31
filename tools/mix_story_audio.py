@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mix story audio, duck effects under voiceover, and normalize to -16 LUFS / -1.5 dBTP."""
+"""Mix story audio, duck effects under voiceover, compress, limit and normalize."""
 from __future__ import annotations
 
 import argparse
@@ -13,6 +13,8 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+LOUDNESS_I = -16.0
+LOUDNESS_TP = -3.0  # AAC encode headroom; final MP4 is still gated at -1.5 dBTP.
 
 
 def run(command: list[str]) -> subprocess.CompletedProcess[str]:
@@ -22,10 +24,10 @@ def run(command: list[str]) -> subprocess.CompletedProcess[str]:
 def loudnorm_measure(ffmpeg: str, source: Path) -> dict[str, str]:
     result = run([
         ffmpeg, "-hide_banner", "-nostats", "-i", str(source),
-        "-af", "loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json",
+        "-af", f"loudnorm=I={LOUDNESS_I}:TP={LOUDNESS_TP}:LRA=11:print_format=json",
         "-f", "null", "-"
     ])
-    matches = re.findall(r"\{[^{}]*\}", result.stderr, flags=re.S)
+    matches = re.findall(r"\\{[^{}]*\\}", result.stderr, flags=re.S)
     if not matches:
         raise RuntimeError("FFmpeg loudnorm did not return measurement JSON")
     data = json.loads(matches[-1])
@@ -116,14 +118,26 @@ def build_mix(ffmpeg: str, story_path: Path, story: dict[str, Any], output: Path
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="nameh-audio-") as temp:
         raw = Path(temp) / "mix.wav"
+        conditioned = Path(temp) / "conditioned.wav"
+        normalized = Path(temp) / "normalized.wav"
         command = inputs + [
             "-filter_complex", ";".join(filters), "-map", "[mix]",
             "-ar", "48000", "-ac", "2", "-c:a", "pcm_s24le", str(raw)
         ]
         run(command)
 
-        measured = loudnorm_measure(ffmpeg, raw)
-        normalized = Path(temp) / "normalized.wav"
+        # Reduce crest factor before loudnorm so -16 LUFS and a safe peak are
+        # simultaneously attainable. The limiter never applies automatic makeup.
+        run([
+            ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-i", str(raw),
+            "-af",
+            "acompressor=threshold=0.125:ratio=4:attack=15:release=250:"
+            "makeup=1:knee=2,"
+            "alimiter=limit=0.707946:level=disabled:attack=5:release=50",
+            "-ar", "48000", "-ac", "2", "-c:a", "pcm_s24le", str(conditioned)
+        ])
+
+        measured = loudnorm_measure(ffmpeg, conditioned)
         ffmpeg_measurement_names = {
             "input_i": "measured_I",
             "input_tp": "measured_TP",
@@ -135,27 +149,25 @@ def build_mix(ffmpeg: str, story_path: Path, story: dict[str, Any], output: Path
             f"{ffmpeg_measurement_names[key]}={value}" for key, value in measured.items()
         )
         second_pass = (
-            "loudnorm=I=-16:TP=-1.5:LRA=11:"
+            f"loudnorm=I={LOUDNESS_I}:TP={LOUDNESS_TP}:LRA=11:"
             + measured_args
             + ":linear=true:print_format=json"
         )
         try:
             run([
                 ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
-                "-i", str(raw), "-af", second_pass,
+                "-i", str(conditioned), "-af", second_pass,
                 "-ar", "48000", "-ac", "2", "-c:a", "pcm_s24le", str(normalized)
             ])
         except subprocess.CalledProcessError:
-            # A linear solution is not always mathematically possible; dynamic loudnorm
-            # still uses the first-pass measurements and preserves the requested targets.
             second_pass = (
-                "loudnorm=I=-16:TP=-1.5:LRA=11:"
+                f"loudnorm=I={LOUDNESS_I}:TP={LOUDNESS_TP}:LRA=11:"
                 + measured_args
                 + ":linear=false:print_format=json"
             )
             run([
                 ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
-                "-i", str(raw), "-af", second_pass,
+                "-i", str(conditioned), "-af", second_pass,
                 "-ar", "48000", "-ac", "2", "-c:a", "pcm_s24le", str(normalized)
             ])
         shutil.copy2(normalized, output)
