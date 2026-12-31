@@ -7,7 +7,7 @@ export function resolveFrame(story, time) {
   if (!Number.isFinite(time) || !Number.isFinite(duration) || duration <= 0) {
     throw new TypeError("Invalid timeline time or project duration");
   }
-  const t = Math.max(0, Math.min(time, duration));
+  const t = Math.max(0, Math.min(time, duration - 1e-6));
   const scene = activeAt(story.scenes ?? [], t);
   if (!scene) return { time: t, scene: null, shot: null, actors: [], subtitle: null };
   const shot = activeAt(scene.shots ?? [], t);
@@ -37,7 +37,7 @@ export function validateRuntime(story) {
   if (!story || story.schemaVersion !== "1.0") errors.push("نسخه story.json پشتیبانی نمی‌شود.");
   if (!story?.project || !(story.project.duration > 0)) errors.push("مدت پروژه معتبر نیست.");
   if (!Array.isArray(story?.scenes) || !story.scenes.length) errors.push("هیچ صحنه‌ای تعریف نشده است.");
-  for (const scene of story?.scenes ?? []) {
+  if (!story?.project || !(story.project.duration > 0) || !Array.isArray(story?.scenes)) return errors;\n  for (const scene of story.scenes) {
     if (!(scene.start < scene.end) || scene.end > story.project.duration) errors.push(`بازه صحنه ${scene.id} نامعتبر است.`);
     if (!Array.isArray(scene.shots)) errors.push(`نماهای صحنه ${scene.id} معتبر نیستند.`);
   }
