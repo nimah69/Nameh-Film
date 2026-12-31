@@ -15,7 +15,7 @@ test("resolves active scene, shot, action and subtitle",()=>{
 test("clamps timeline to project bounds",()=>{
  assert.equal(resolveFrame(story,-4).time,0); assert.equal(resolveFrame(story,40).time,10);
 });
-test("returns no active scene after its end",()=>assert.equal(resolveFrame(story,10).scene,null));
+test("keeps the final scene visible at project end",()=>assert.equal(resolveFrame(story,10).scene.id,"s1"));
 test("hammer pose is deterministic and bounded",()=>{
  const a=hammerPose(.31), b=hammerPose(.31);
  assert.equal(a,b); assert.ok(a>=-1.1 && a<=.7);
