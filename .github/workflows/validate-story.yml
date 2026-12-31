@@ -7,6 +7,8 @@ on:
       - "examples/**"
       - "tools/**"
       - "tests/**"
+      - "prototype/**"
+      - "package.json"
       - "requirements-dev.txt"
       - ".github/workflows/validate-story.yml"
   pull_request:
@@ -35,5 +37,11 @@ jobs:
             echo "Invalid fixture was accepted"
             exit 1
           fi
-      - name: Run unit tests
+      - name: Run Python unit tests
         run: python -m unittest discover -s tests -v
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test mobile animation engine
+        run: node --test prototype/tests/engine.test.js
