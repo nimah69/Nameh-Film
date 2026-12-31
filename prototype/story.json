@@ -22,7 +22,23 @@
         "src": "assets/backgrounds/worksite.svg"
       }
     ],
-    "audio": []
+    "audio": [
+      {
+        "id": "worksite-ambience",
+        "src": "assets/audio/worksite-ambience.wav",
+        "kind": "ambience"
+      },
+      {
+        "id": "footstep",
+        "src": "assets/audio/footstep.wav",
+        "kind": "sfx"
+      },
+      {
+        "id": "hammer-impact",
+        "src": "assets/audio/hammer-impact.wav",
+        "kind": "sfx"
+      }
+    ]
   },
   "scenes": [
     {
@@ -114,7 +130,44 @@
       ]
     }
   ],
-  "audioCues": [],
+  "audioCues": [
+    {
+      "asset": "worksite-ambience",
+      "start": 0,
+      "end": 10,
+      "gain": 0.22
+    },
+    {
+      "asset": "footstep",
+      "start": 2.18,
+      "end": 2.48,
+      "gain": 0.72
+    },
+    {
+      "asset": "footstep",
+      "start": 2.78,
+      "end": 3.08,
+      "gain": 0.72
+    },
+    {
+      "asset": "footstep",
+      "start": 3.28,
+      "end": 3.58,
+      "gain": 0.72
+    },
+    {
+      "asset": "hammer-impact",
+      "start": 4.94,
+      "end": 5.22,
+      "gain": 0.9
+    },
+    {
+      "asset": "hammer-impact",
+      "start": 6.29,
+      "end": 6.57,
+      "gain": 0.9
+    }
+  ],
   "subtitles": [
     {
       "start": 0.4,
