@@ -1,0 +1,89 @@
+{
+  "schemaVersion": "1.0",
+  "project": {
+    "id": "sample-001",
+    "title": "داستان نمونه",
+    "language": "fa-IR",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "duration": 10
+  },
+  "assets": {
+    "characters": [
+      {
+        "id": "worker-elephant",
+        "manifest": "assets/characters/worker-elephant/character.json"
+      }
+    ],
+    "backgrounds": [
+      {
+        "id": "worksite",
+        "src": "assets/backgrounds/worksite.svg"
+      }
+    ],
+    "audio": [
+      {
+        "id": "voice-001",
+        "src": "assets/audio/voice-001.wav",
+        "kind": "dialogue"
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "scene-01",
+      "start": 0,
+      "end": 10,
+      "background": "worksite",
+      "shots": [
+        {
+          "id": "shot-01",
+          "start": 0,
+          "end": 10,
+          "camera": {
+            "x": 0,
+            "y": 0,
+            "scale": 1
+          },
+          "actors": [
+            {
+              "character": "worker-elephant",
+              "x": 540,
+              "y": 1300,
+              "scale": 1,
+              "actions": [
+                {
+                  "type": "idle",
+                  "start": 0,
+                  "end": 2
+                },
+                {
+                  "type": "hammer",
+                  "start": 2,
+                  "end": 8
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "audioCues": [
+    {
+      "asset": "voice-001",
+      "start": 1.2,
+      "end": 4.8,
+      "gain": 1
+    }
+  ],
+  "subtitles": [
+    {
+      "start": 1.2,
+      "end": 4.8,
+      "text": "امروز کار بزرگی داریم!",
+      "position": "bottom"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "nameh-film-mobile-prototype",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test prototype/tests/engine.test.js"
+  }
+}

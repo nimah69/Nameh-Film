@@ -1,0 +1,15 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://github.com/nimah69/Nameh-Film/blob/main/schemas/character.schema.json","title":"Nameh Film Character Manifest","type":"object","required":["format","id","type","width","height"],
+ "properties":{
+  "format":{"const":"nameh-character-1"},"id":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._-]*$"},"name":{"type":"string","maxLength":120},"type":{"enum":["vector-svg","sprite-sheet"]},"width":{"type":"integer","minimum":1,"maximum":8192},"height":{"type":"integer","minimum":1,"maximum":8192},"src":{"$ref":"#/$defs/relativePath"},"viewBox":{"type":"string","minLength":7,"maxLength":100},
+  "rig":{"type":"object","properties":{
+   "torso":{"$ref":"#/$defs/joint"},"head":{"$ref":"#/$defs/joint"},"armFront":{"$ref":"#/$defs/joint"},"forearm":{"$ref":"#/$defs/joint"},"armBack":{"$ref":"#/$defs/joint"},"legFront":{"$ref":"#/$defs/joint"},"legBack":{"$ref":"#/$defs/joint"}
+  },"additionalProperties":false},
+  "spriteSheet":{"type":"object","required":["src","frameWidth","frameHeight","columns","rows"],"properties":{"src":{"$ref":"#/$defs/relativePath"},"frameWidth":{"type":"integer","minimum":1},"frameHeight":{"type":"integer","minimum":1},"columns":{"type":"integer","minimum":1},"rows":{"type":"integer","minimum":1}},"additionalProperties":false},
+  "animations":{"type":"object","minProperties":1,"required":["idle"],"additionalProperties":{"type":"object","required":["start","count","fps","loop"],"properties":{"start":{"type":"integer","minimum":0},"count":{"type":"integer","minimum":1},"fps":{"type":"number","exclusiveMinimum":0,"maximum":120},"loop":{"type":"boolean"}},"additionalProperties":false}},
+  "notes":{"type":"string","maxLength":1000}
+ },
+ "allOf":[{"if":{"properties":{"type":{"const":"vector-svg"}},"required":["type"]},"then":{"required":["src","viewBox"]}},{"if":{"properties":{"type":{"const":"sprite-sheet"}},"required":["type"]},"then":{"required":["spriteSheet","animations"]}}],
+ "additionalProperties":false,
+ "$defs":{"joint":{"type":"object","required":["pivot"],"properties":{"pivot":{"type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"minItems":2,"maxItems":2},"min":{"type":"number","minimum":-360,"maximum":360},"max":{"type":"number","minimum":-360,"maximum":360}},"additionalProperties":false},"relativePath":{"type":"string","minLength":1,"maxLength":240,"pattern":"^(?!/)(?!.*[.][.])(?=[A-Za-z0-9._/-]+$)[A-Za-z0-9._/-]+$"}}
+}

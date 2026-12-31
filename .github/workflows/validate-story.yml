@@ -1,0 +1,50 @@
+name: Validate story and character data
+
+on:
+  push:
+    paths:
+      - "schemas/**"
+      - "examples/**"
+      - "tools/**"
+      - "tests/**"
+      - "prototype/**"
+      - "package.json"
+      - "requirements-dev.txt"
+      - ".github/workflows/validate-story.yml"
+  pull_request:
+    paths:
+      - "schemas/**"
+      - "examples/**"
+      - "tools/**"
+      - "tests/**"
+      - "prototype/**"
+      - "package.json"
+      - "requirements-dev.txt"
+      - ".github/workflows/validate-story.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Validate valid story example
+        run: python tools/validate_story.py examples/story.valid.json
+      - name: Confirm invalid story example is rejected
+        run: |
+          if python tools/validate_story.py examples/story.invalid.json; then
+            echo "Invalid story fixture was accepted"
+            exit 1
+          fi
+      - name: Validate demo character manifest and SVG
+        run: python tools/validate_character.py prototype/assets/characters/worker-elephant/character.json
+      - name: Run Python unit tests
+        run: python -m unittest discover -s tests -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test mobile animation engine
+        run: node --test prototype/tests/engine.test.js
