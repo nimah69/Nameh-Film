@@ -34,6 +34,17 @@ class StoryValidationTests(unittest.TestCase):
         errors = validate(story, self.schema)
         self.assertTrue(any("exceeds project duration" in error or "inside the shot" in error for error in errors))
 
+    def test_voiceover_reference_passes(self):
+        story = load_json(ROOT / "examples" / "story.valid.json")
+        story["voiceover"] = {"asset": "voice-001", "start": 0, "gain": 1}
+        self.assertEqual(validate(story, self.schema), [])
+
+    def test_unknown_voiceover_asset_fails(self):
+        story = load_json(ROOT / "examples" / "story.valid.json")
+        story["voiceover"] = {"asset": "missing-voice", "start": 0}
+        errors = validate(story, self.schema)
+        self.assertTrue(any("voiceover: unknown audio asset" in error for error in errors))
+
     def test_duplicate_scene_id_fails(self):
         story = load_json(ROOT / "examples" / "story.valid.json")
         story["scenes"].append(dict(story["scenes"][0]))
