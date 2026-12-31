@@ -38,13 +38,6 @@ export function sampleTrack(keyframes,progress){
  }
  return keyframes[keyframes.length-1].value??0;
 }
-export function sampleTrack(keyframes,progress){
- if(!Array.isArray(keyframes)||!keyframes.length)return 0;
- const p=Math.max(0,Math.min(1,progress));let a=keyframes[0],b=keyframes[keyframes.length-1];
- for(let i=1;i<keyframes.length;i++)if(p<=keyframes[i].t){a=keyframes[i-1];b=keyframes[i];break;}
- const span=b.t-a.t,u=span>0?(p-a.t)/span:1,t=u*u*(3-2*u);
- return (a.value??0)+((b.value??a.value??0)-(a.value??0))*t;
-}
 export function interpolateKeyframes(keyframes,progress){
  if(!Array.isArray(keyframes)||!keyframes.length)return{};
  const p=Math.max(0,Math.min(1,progress));
