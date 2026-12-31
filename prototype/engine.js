@@ -75,7 +75,7 @@ function clipPose(action,progress){
 export function composePose(actor){
  const current=clipPose(actor.action,actor.actionProgress??0);
  if(!actor.previousAction||actor.transitionProgress>=1)return current;
- const previous=clipPose(actor.previousAction,1),blend=Math.max(0,Math.min(1,actor.transitionProgress)),out={};
+ const previous=clipPose(actor.previousAction,1),rawBlend=Math.max(0,Math.min(1,actor.transitionProgress)),blend=rawBlend*rawBlend,out={};
  for(const key of CHANNELS)out[key]=(previous[key]??0)+((current[key]??0)-(previous[key]??0))*blend;
  return out;
 }
