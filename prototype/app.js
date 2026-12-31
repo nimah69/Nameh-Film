@@ -42,7 +42,8 @@ function actorMarkup(actor,index){
  return `<g data-actor="${index}" transform="translate(${actor.x+actor.travelX} ${actor.y+pose.bodyY}) scale(${actor.scale})">${content}</g>`;
 }
 function setJoint(actorNode,name,angle,definition){
- const svgName=name.replace(/[A-Z]/g,letter=>`-${letter.toLowerCase()}`);\n const node=actorNode.querySelector(`[data-rig="${svgName}"]`);if(!node)return;
+ const svgName=name.replace(/[A-Z]/g,letter=>`-${letter.toLowerCase()}`);
+ const node=actorNode.querySelector(`[data-rig="${svgName}"]`);if(!node)return;
  const [x,y]=definition.pivot,clamped=Math.max(definition.min??-180,Math.min(definition.max??180,angle));
  node.setAttribute("transform",`rotate(${clamped} ${x} ${y})`);
 }
