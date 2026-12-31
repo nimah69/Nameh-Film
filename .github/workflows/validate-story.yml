@@ -17,6 +17,8 @@ on:
       - "examples/**"
       - "tools/**"
       - "tests/**"
+      - "prototype/**"
+      - "package.json"
       - "requirements-dev.txt"
       - ".github/workflows/validate-story.yml"
 
