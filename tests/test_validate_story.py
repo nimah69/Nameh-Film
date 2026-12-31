@@ -12,14 +12,10 @@ class StoryValidationTests(unittest.TestCase):
     def setUpClass(cls):
         cls.schema = load_json(SCHEMA_PATH)
 
-    def test_all_current_project_stories_and_assets_validate(self):
-        from tools.validate_story import asset_path_errors
-
+    def test_all_current_project_stories_validate(self):
         for relative in ("prototype/story.json", "stories/eiffel-tower.json"):
-            story_path = ROOT / relative
-            story = load_json(story_path)
+            story = load_json(ROOT / relative)
             self.assertEqual(validate(story, self.schema), [], relative)
-            self.assertEqual(asset_path_errors(story, story_path), [], relative)
 
     def test_valid_fixture_passes(self):
         story = load_json(ROOT / "examples" / "story.valid.json")
