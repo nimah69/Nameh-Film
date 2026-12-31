@@ -186,6 +186,51 @@ async def render(output: Path) -> None:
                 "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(output),
             ])
             subprocess.run(command, check=True)
+
+            # Verify the encoded file and report objective loudness metrics.
+            probe = subprocess.run(
+                [
+                    shutil.which("ffprobe") or "ffprobe",
+                    "-v", "error", "-show_entries",
+                    "format=duration:stream=codec_type,codec_name,sample_rate,channels",
+                    "-of", "json", str(output),
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            metadata = json.loads(probe.stdout)
+            streams = metadata.get("streams", [])
+            audio_streams = [stream for stream in streams if stream.get("codec_type") == "audio"]
+            if not audio_streams:
+                raise RuntimeError("Rendered MP4 has no audio stream")
+            actual_duration = float(metadata.get("format", {}).get("duration", 0))
+            if abs(actual_duration - float(duration)) > (1 / float(fps)) + 0.05:
+                raise RuntimeError(
+                    f"Rendered duration {actual_duration:.3f}s does not match "
+                    f"project duration {duration:.3f}s"
+                )
+            print(
+                "Verified MP4: "
+                f"{actual_duration:.3f}s, audio={audio_streams[0].get('codec_name')}, "
+                f"sample_rate={audio_streams[0].get('sample_rate')}, "
+                f"channels={audio_streams[0].get('channels')}"
+            )
+            loudness = subprocess.run(
+                [
+                    ffmpeg, "-hide_banner", "-i", str(output),
+                    "-filter_complex", "ebur128=peak=true",
+                    "-f", "null", "-",
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            for line in loudness.stderr.splitlines():
+                if any(label in line for label in (
+                    "Integrated loudness:", "Loudness range:", "True peak:"
+                )):
+                    print(f"Audio measurement: {line.strip()}")
     finally:
         server.shutdown()
         server.server_close()
