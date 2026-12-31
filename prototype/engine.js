@@ -1,57 +1,81 @@
-// Deterministic timeline and asset-animation helpers. No DOM or external dependencies.
-export function activeAt(items, time) {
-  return items.find(item => time >= item.start && time < item.end) ?? null;
+// Deterministic timeline, keyframe sampling and 2D rig pose composition.
+export function activeAt(items,time){return items.find(item=>time>=item.start&&time<item.end)??null;}
+export function resolveFrame(story,time){
+ const duration=story?.project?.duration;
+ if(!Number.isFinite(time)||!Number.isFinite(duration)||duration<=0)throw new TypeError("Invalid timeline time or project duration");
+ const t=Math.max(0,Math.min(time,duration)),sampleTime=Math.min(t,duration-1e-6);
+ const scene=activeAt(story.scenes??[],sampleTime);
+ if(!scene)return{time:t,scene:null,shot:null,actors:[],subtitle:null};
+ const shot=activeAt(scene.shots??[],sampleTime);
+ const actors=(shot?.actors??[]).map(actor=>{
+  const action=activeAt(actor.actions??[],sampleTime),elapsed=action?sampleTime-action.start:0,duration=action?action.end-action.start:0;
+  const previous=action?(actor.actions??[]).find(item=>Math.abs(item.end-action.start)<1e-6):null;
+  const transitionDuration=Math.min(.2,duration*.25);
+  return {...actor,action:action?.type??"idle",actionProgress:duration>0?Math.max(0,Math.min(1,elapsed/duration)):0,actionElapsed:elapsed,actionDuration:duration,previousAction:previous?.type??null,transitionProgress:previous&&transitionDuration>0?Math.max(0,Math.min(1,elapsed/transitionDuration)):1};
+ });
+ return{time:t,scene,shot,actors,subtitle:activeAt(story.subtitles??[],sampleTime)};
 }
-export function resolveFrame(story, time) {
-  const duration = story?.project?.duration;
-  if (!Number.isFinite(time) || !Number.isFinite(duration) || duration <= 0) throw new TypeError("Invalid timeline time or project duration");
-  const t = Math.max(0, Math.min(time, duration));
-  const sampleTime = Math.min(t, duration - 1e-6);
-  const scene = activeAt(story.scenes ?? [], sampleTime);
-  if (!scene) return { time:t, scene:null, shot:null, actors:[], subtitle:null };
-  const shot = activeAt(scene.shots ?? [], sampleTime);
-  const actors = (shot?.actors ?? []).map(actor => {
-    const action = activeAt(actor.actions ?? [], sampleTime);
-    const elapsed = action ? sampleTime - action.start : 0;
-    const actionDuration = action ? action.end - action.start : 0;
-    const local = actionDuration > 0 ? elapsed / actionDuration : 0;
-    return {...actor, action:action?.type ?? "idle", actionProgress:Math.max(0,Math.min(1,local)), actionElapsed:elapsed, actionDuration};
-  });
-  return {time:t,scene,shot,actors,subtitle:activeAt(story.subtitles ?? [],sampleTime)};
+export function spriteFrame(animation,elapsedSeconds){
+ if(!animation||!Number.isInteger(animation.start)||!Number.isInteger(animation.count)||animation.count<1||!(animation.fps>0))throw new TypeError("Invalid sprite animation definition");
+ const n=Math.max(0,Math.floor(Math.max(0,elapsedSeconds)*animation.fps));
+ return animation.start+(animation.loop?n%animation.count:Math.min(animation.count-1,n));
 }
-export function spriteFrame(animation, elapsedSeconds) {
-  if (!animation || !Number.isInteger(animation.start) || !Number.isInteger(animation.count) || animation.count < 1 || !(animation.fps > 0)) throw new TypeError("Invalid sprite animation definition");
-  const elapsedFrames = Math.max(0,Math.floor(Math.max(0,elapsedSeconds)*animation.fps));
-  const offset = animation.loop ? elapsedFrames % animation.count : Math.min(animation.count-1,elapsedFrames);
-  return animation.start + offset;
+const CLIPS={
+ idle:[{t:0,bodyY:0,head:0,armFront:2,forearm:0,armBack:-3,legFront:0,legBack:0},{t:.5,bodyY:-3,head:-1,armFront:1,forearm:1,armBack:-2,legFront:0,legBack:0},{t:1,bodyY:0,head:0,armFront:2,forearm:0,armBack:-3,legFront:0,legBack:0}],
+ walk:[{t:0,bodyY:0,head:0,armFront:-24,forearm:8,armBack:24,legFront:28,legBack:-28},{t:.25,bodyY:-7,head:2,armFront:0,forearm:3,armBack:0,legFront:0,legBack:0},{t:.5,bodyY:0,head:0,armFront:24,forearm:8,armBack:-24,legFront:-28,legBack:28},{t:.75,bodyY:-7,head:2,armFront:0,forearm:3,armBack:0,legFront:0,legBack:0},{t:1,bodyY:0,head:0,armFront:-24,forearm:8,armBack:24,legFront:28,legBack:-28}],
+ hammer:[{t:0,bodyY:0,head:0,armFront:-42,forearm:-18,armBack:8,legFront:0,legBack:0},{t:.24,bodyY:-5,head:-5,armFront:-82,forearm:-30,armBack:5,legFront:-3,legBack:2},{t:.4,bodyY:4,head:7,armFront:24,forearm:22,armBack:-8,legFront:4,legBack:-2},{t:.53,bodyY:-1,head:0,armFront:-38,forearm:-15,armBack:5,legFront:0,legBack:0},{t:.68,bodyY:4,head:6,armFront:22,forearm:18,armBack:-8,legFront:3,legBack:-2},{t:.82,bodyY:0,head:0,armFront:-30,forearm:-12,armBack:4,legFront:0,legBack:0},{t:1,bodyY:0,head:0,armFront:-42,forearm:-18,armBack:8,legFront:0,legBack:0}],
+ react:[{t:0,bodyY:0,head:0,armFront:0,forearm:0,armBack:0,legFront:0,legBack:0},{t:.22,bodyY:-10,head:-18,armFront:-55,forearm:-24,armBack:35,legFront:-5,legBack:5},{t:.55,bodyY:-7,head:-10,armFront:-42,forearm:-15,armBack:25,legFront:-3,legBack:3},{t:1,bodyY:0,head:0,armFront:0,forearm:0,armBack:0,legFront:0,legBack:0}]
+};
+const CHANNELS=["bodyY","head","armFront","forearm","armBack","legFront","legBack"];
+export function sampleTrack(keyframes,progress){
+ if(!Array.isArray(keyframes)||!keyframes.length)return 0;
+ const p=Math.max(0,Math.min(1,progress));
+ if(p<=keyframes[0].t)return keyframes[0].value??0;
+ for(let i=1;i<keyframes.length;i++)if(p<=keyframes[i].t){
+  const a=keyframes[i-1],b=keyframes[i],span=b.t-a.t,u=span>0?(p-a.t)/span:1;
+  const eased=u*u*(3-2*u);
+  return (a.value??0)+((b.value??0)-(a.value??0))*eased;
+ }
+ return keyframes[keyframes.length-1].value??0;
 }
-export function hammerPose(progress) {
-  const phase = (progress*3)%1;
-  if (phase<.38) return -Math.sin((phase/.38)*Math.PI/2)*1.05;
-  if (phase<.52) return -1.05+((phase-.38)/.14)*1.65;
-  return .6-((phase-.52)/.48)*.6;
+export function interpolateKeyframes(keyframes,progress){
+ if(!Array.isArray(keyframes)||!keyframes.length)return{};
+ const p=Math.max(0,Math.min(1,progress));
+ let a=keyframes[0],b=keyframes[keyframes.length-1];
+ for(let i=1;i<keyframes.length;i++)if(p<=keyframes[i].t){a=keyframes[i-1];b=keyframes[i];break;}
+ const span=b.t-a.t,u=span>0?(p-a.t)/span:1,e=u*u*(3-2*u),out={};
+ for(const key of CHANNELS){const av=a[key]??0,bv=b[key]??av;out[key]=av+(bv-av)*e;}
+ return out;
 }
-export function actorPose(actor,time) {
-  const p=actor.actionProgress??0;
-  if(actor.action==="hammer") return {arm:hammerPose(p),bodyY:Math.sin(p*Math.PI*6)*5,tool:true};
-  if(actor.action==="walk") return {arm:Math.sin(time*8)*.45,bodyY:Math.abs(Math.sin(time*8))*-9,tool:false};
-  if(actor.action==="react") return {arm:-.65*Math.sin(p*Math.PI),bodyY:-8*Math.sin(p*Math.PI),tool:false};
-  return {arm:Math.sin(time*2)*.06,bodyY:Math.sin(time*2)*-3,tool:false};
+function clipPose(action,progress){
+ const frames=CLIPS[action]??CLIPS.idle;
+ if(action==="idle"||action==="walk")progress=progress%1;
+ return interpolateKeyframes(frames,progress);
 }
-export function validateRuntime(story) {
-  const errors=[];
-  if(!story||story.schemaVersion!=="1.0") errors.push("نسخه story.json پشتیبانی نمی‌شود.");
-  if(!story?.project||!(story.project.duration>0)) errors.push("مدت پروژه معتبر نیست.");
-  if(!Array.isArray(story?.scenes)||!story.scenes.length) errors.push("هیچ صحنه‌ای تعریف نشده است.");
-  if(!story?.assets||!Array.isArray(story.assets.characters)||!Array.isArray(story.assets.backgrounds)) errors.push("فهرست دارایی‌های پروژه معتبر نیست.");
-  if(!story?.project||!(story.project.duration>0)||!Array.isArray(story?.scenes)) return errors;
-  const characterIds=new Set((story.assets?.characters??[]).map(item=>item.id));
-  const backgroundIds=new Set((story.assets?.backgrounds??[]).map(item=>item.id));
-  for(const scene of story.scenes) {
-    if(!(scene.start<scene.end)||scene.end>story.project.duration) errors.push(`بازه صحنه ${scene.id} نامعتبر است.`);
-    if(!Array.isArray(scene.shots)) errors.push(`نماهای صحنه ${scene.id} معتبر نیستند.`);
-    if(!backgroundIds.has(scene.background)) errors.push(`پس‌زمینه ${scene.background} تعریف نشده است.`);
-    for(const shot of scene.shots??[]) for(const actor of shot.actors??[]) if(!characterIds.has(actor.character)) errors.push(`شخصیت ${actor.character} تعریف نشده است.`);
-  }
-  return errors;
+export function composePose(actor){
+ const current=clipPose(actor.action,actor.actionProgress??0);
+ if(!actor.previousAction||actor.transitionProgress>=1)return current;
+ const previous=clipPose(actor.previousAction,1),blend=Math.max(0,Math.min(1,actor.transitionProgress)),out={};
+ for(const key of CHANNELS)out[key]=(previous[key]??0)+((current[key]??0)-(previous[key]??0))*blend;
+ return out;
+}
+export function actorPose(actor,time=0){
+ const pose=composePose(actor);
+ return {...pose,arm:pose.armFront*Math.PI/180,tool:actor.action==="hammer",time};
+}
+export function validateRuntime(story){
+ const errors=[];
+ if(!story||story.schemaVersion!=="1.0")errors.push("نسخه story.json پشتیبانی نمی‌شود.");
+ if(!story?.project||!(story.project.duration>0))errors.push("مدت پروژه معتبر نیست.");
+ if(!Array.isArray(story?.scenes)||!story.scenes.length)errors.push("هیچ صحنه‌ای تعریف نشده است.");
+ if(!story?.assets||!Array.isArray(story.assets.characters)||!Array.isArray(story.assets.backgrounds))errors.push("فهرست دارایی‌های پروژه معتبر نیست.");
+ if(!story?.project||!(story.project.duration>0)||!Array.isArray(story?.scenes))return errors;
+ const characterIds=new Set((story.assets?.characters??[]).map(x=>x.id)),backgroundIds=new Set((story.assets?.backgrounds??[]).map(x=>x.id));
+ for(const scene of story.scenes){
+  if(!(scene.start<scene.end)||scene.end>story.project.duration)errors.push(`بازه صحنه ${scene.id} نامعتبر است.`);
+  if(!Array.isArray(scene.shots))errors.push(`نماهای صحنه ${scene.id} معتبر نیستند.`);
+  if(!backgroundIds.has(scene.background))errors.push(`پس‌زمینه ${scene.background} تعریف نشده است.`);
+  for(const shot of scene.shots??[])for(const actor of shot.actors??[])if(!characterIds.has(actor.character))errors.push(`شخصیت ${actor.character} تعریف نشده است.`);
+ }
+ return errors;
 }
