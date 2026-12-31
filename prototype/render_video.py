@@ -171,7 +171,7 @@ async def render(output: Path) -> None:
                 filters.append(
                     "".join(labels) +
                     f"amix=inputs={len(labels)}:duration=longest:dropout_transition=0,"
-                    f"atrim=duration={duration:.6f},alimiter=limit=0.95[aout]"
+                    f"atrim=duration={project.get('duration'):.6f},alimiter=limit=0.95[aout]"
                 )
                 command.extend([
                     "-filter_complex", ";".join(filters),
