@@ -11,7 +11,7 @@ export function resolveFrame(story,time){
   const action=activeAt(actor.actions??[],sampleTime),elapsed=action?sampleTime-action.start:0,duration=action?action.end-action.start:0;
   const previous=action?(actor.actions??[]).find(item=>Math.abs(item.end-action.start)<1e-6):null;
   const transitionDuration=Math.min(.2,duration*.25);
-  return {...actor,action:action?.type??"idle",actionProgress:duration>0?Math.max(0,Math.min(1,elapsed/duration)):0,actionElapsed:elapsed,actionDuration:duration,previousAction:previous?.type??null,transitionProgress:previous&&transitionDuration>0?Math.max(0,Math.min(1,elapsed/transitionDuration)):1};
+  const actionProgress=duration>0?Math.max(0,Math.min(1,elapsed/duration)):0;\n  const completedWalks=(actor.actions??[]).filter(item=>item.type==="walk"&&item.end<=sampleTime).length;\n  const travelX=(completedWalks+(action?.type==="walk"?actionProgress:0))*150;\n  return {...actor,action:action?.type??"idle",actionProgress,travelX,actionElapsed:elapsed,actionDuration:duration,previousAction:previous?.type??null,transitionProgress:previous&&transitionDuration>0?Math.max(0,Math.min(1,elapsed/transitionDuration)):1};
  });
  return{time:t,scene,shot,actors,subtitle:activeAt(story.subtitles??[],sampleTime)};
 }

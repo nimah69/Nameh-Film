@@ -39,10 +39,10 @@ function actorMarkup(actor,index){
  const m=characters.get(actor.character);if(!m)throw new Error(`دارایی شخصیت ${actor.character} بارگذاری نشده است.`);
  const width=m.width||360,height=m.height||420,pose=actorPose(actor,0);
  const content=m.type==="vector-svg"?`<svg x="${-width/2}" y="${-height/2}" width="${width}" height="${height}" viewBox="${m.viewBox}">${m.vector.markup}</svg>`:`<g transform="translate(${-width/2} ${-height/2})">${spriteMarkup(m,actor.action,actor.actionElapsed)}</g>`;
- return `<g data-actor="${index}" transform="translate(${actor.x} ${actor.y+pose.bodyY}) scale(${actor.scale})">${content}</g>`;
+ return `<g data-actor="${index}" transform="translate(${actor.x+actor.travelX} ${actor.y+pose.bodyY}) scale(${actor.scale})">${content}</g>`;
 }
 function setJoint(actorNode,name,angle,definition){
- const node=actorNode.querySelector(`[data-rig="${name}"]`);if(!node)return;
+ const svgName=name.replace(/[A-Z]/g,letter=>`-${letter.toLowerCase()}`);\n const node=actorNode.querySelector(`[data-rig="${svgName}"]`);if(!node)return;
  const [x,y]=definition.pivot,clamped=Math.max(definition.min??-180,Math.min(definition.max??180,angle));
  node.setAttribute("transform",`rotate(${clamped} ${x} ${y})`);
 }
