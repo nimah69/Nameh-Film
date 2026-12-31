@@ -1,0 +1,39 @@
+name: Validate story data
+
+on:
+  push:
+    paths:
+      - "schemas/**"
+      - "examples/**"
+      - "tools/**"
+      - "tests/**"
+      - "requirements-dev.txt"
+      - ".github/workflows/validate-story.yml"
+  pull_request:
+    paths:
+      - "schemas/**"
+      - "examples/**"
+      - "tools/**"
+      - "tests/**"
+      - "requirements-dev.txt"
+      - ".github/workflows/validate-story.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Validate valid example
+        run: python tools/validate_story.py examples/story.valid.json
+      - name: Confirm invalid example is rejected
+        run: |
+          if python tools/validate_story.py examples/story.invalid.json; then
+            echo "Invalid fixture was accepted"
+            exit 1
+          fi
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
