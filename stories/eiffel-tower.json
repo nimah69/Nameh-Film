@@ -13,7 +13,7 @@
     "characters": [
       {
         "id": "construction-worker",
-        "manifest": "prototype/assets/characters/construction-worker/character.json"
+        "manifest": "../prototype/assets/characters/construction-worker/character.json"
       }
     ],
     "backgrounds": [
@@ -25,17 +25,17 @@
     "audio": [
       {
         "id": "worksite-ambience",
-        "src": "prototype/assets/audio/worksite-ambience.wav",
+        "src": "../prototype/assets/audio/worksite-ambience.wav",
         "kind": "ambience"
       },
       {
         "id": "footstep",
-        "src": "prototype/assets/audio/footstep.wav",
+        "src": "../prototype/assets/audio/footstep.wav",
         "kind": "sfx"
       },
       {
         "id": "hammer-impact",
-        "src": "prototype/assets/audio/hammer-impact.wav",
+        "src": "../prototype/assets/audio/hammer-impact.wav",
         "kind": "sfx"
       }
     ]
