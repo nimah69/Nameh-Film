@@ -1,0 +1,6 @@
+{
+  "format":"nameh-character-1","id":"worker-elephant","name":"کارگر فیل","type":"vector-svg",
+  "src":"character.svg","viewBox":"0 0 360 420","width":360,"height":420,
+  "rig":{"armFront":{"pivot":[255,170],"multiplier":57}},
+  "notes":"نسخه آزمایشی برداری؛ نقطه چرخش بازوی جلو در مختصات داخلی SVG تعریف شده است."
+}
