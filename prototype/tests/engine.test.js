@@ -16,16 +16,24 @@ test("walking advances the actor and preserves the travelled distance after the 
 
 test("selects the active shot and its camera at cut boundaries",()=>{const cut=structuredClone(story);cut.scenes[0].shots=[{id:"wide",start:0,end:5,camera:{x:0,y:0,scale:1},actors:[]},{id:"close",start:5,end:10,camera:{x:0,y:0,scale:1.2},actors:[]}];assert.equal(resolveFrame(cut,4.99).shot.id,"wide");assert.equal(resolveFrame(cut,5).shot.id,"close");assert.equal(resolveFrame(cut,5).shot.camera.scale,1.2);});
 
-test("hammer clip has two coordinated downstrokes aligned with the impact cues",()=>{
+test("hammer clip has two impact holds followed by physical recoil",()=>{
  const beforeFirst=composePose({action:"hammer",actionProgress:.22,previousAction:null});
  const firstImpact=composePose({action:"hammer",actionProgress:.32,previousAction:null});
+ const firstHold=composePose({action:"hammer",actionProgress:.345,previousAction:null});
+ const firstRecoil=composePose({action:"hammer",actionProgress:.40,previousAction:null});
  const beforeSecond=composePose({action:"hammer",actionProgress:.60,previousAction:null});
  const secondImpact=composePose({action:"hammer",actionProgress:.62,previousAction:null});
- assert.ok(firstImpact.armFront>beforeFirst.armFront);
- assert.ok(firstImpact.forearm>beforeFirst.forearm);
- assert.ok(secondImpact.armFront>beforeSecond.armFront);
- assert.ok(secondImpact.forearm>beforeSecond.forearm);
- assert.ok(firstImpact.bodyY>0&&secondImpact.bodyY>0);
+ const secondHold=composePose({action:"hammer",actionProgress:.645,previousAction:null});
+ const secondRecoil=composePose({action:"hammer",actionProgress:.70,previousAction:null});
+ for(const [impact,hold,recoil,before] of [[firstImpact,firstHold,firstRecoil,beforeFirst],[secondImpact,secondHold,secondRecoil,beforeSecond]]){
+  assert.ok(impact.armFront>before.armFront);
+  assert.ok(impact.forearm>before.forearm);
+  assert.ok(impact.bodyY>0);
+  assert.equal(hold.armFront,impact.armFront);
+  assert.equal(hold.forearm,impact.forearm);
+  assert.ok(recoil.armFront<impact.armFront);
+  assert.ok(recoil.forearm<impact.forearm);
+ }
 });
 test("keyframe easing supports accelerating and decelerating segments",()=>{
  const inTrack=[{t:0,bodyY:0},{t:1,ease:"in",bodyY:100}];
