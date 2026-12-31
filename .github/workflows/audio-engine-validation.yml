@@ -25,7 +25,7 @@ on:
 jobs:
   validate-and-render:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -37,25 +37,29 @@ jobs:
           python -m pip install -r requirements-dev.txt playwright
       - name: Install Chromium and system dependencies
         run: python -m playwright install --with-deps chromium
-      - name: Install FFmpeg
+      - name: Install FFmpeg and Persian TTS
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
-      - name: Generate shared audio assets
+          sudo apt-get install -y ffmpeg espeak-ng
+          espeak-ng --voices=fa
+      - name: Generate shared audio and voiceover fixtures
         run: python tools/generate_audio.py
-      - name: Validate both stories and referenced assets
+      - name: Validate all stories and referenced assets
         run: |
           python tools/validate_story.py --check-assets prototype/story.json
           python tools/validate_story.py --check-assets stories/eiffel-tower.json
+          python tools/validate_story.py --check-assets stories/voiceover-test.json
       - name: Run Python tests
         run: python -m unittest discover -s tests -v
       - name: Render worker story
         run: python prototype/render_video.py --story prototype/story.json --output dist/worker.mp4
       - name: Render Eiffel Tower story
         run: python prototype/render_video.py --story stories/eiffel-tower.json --output dist/eiffel-tower.mp4
+      - name: Render voiceover test story
+        run: python prototype/render_video.py --story stories/voiceover-test.json --output dist/voiceover-test.mp4
       - uses: actions/upload-artifact@v4
         with:
-          name: audio-engine-story-renders
+          name: audio-engine-three-story-renders
           path: dist/*.mp4
           retention-days: 7
           if-no-files-found: error
