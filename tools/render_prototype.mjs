@@ -33,7 +33,9 @@ try {
  browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
  const page=await browser.newPage({viewport:{width:560,height:1000},deviceScaleFactor:1});
  await page.goto(`http://127.0.0.1:${port}/prototype/?story=${encodeURIComponent(storyUrl)}`,{waitUntil:"networkidle"});
- await page.waitForFunction(()=>document.querySelector("#status")?.textContent?.includes("آماده اجرا"),{timeout:30000});
+ await page.waitForFunction(()=>window.__NAMEH_FILM_RENDER__ || document.querySelector("#status")?.classList.contains("error"),{timeout:60000});
+ const ready=await page.evaluate(()=>Boolean(window.__NAMEH_FILM_RENDER__));
+ if(!ready)throw new Error("Animation app failed to load: "+(await page.locator("#status").innerText()));
  await page.addStyleTag({content:".app{width:560px!important;padding:0!important;display:block!important}.app>header,.controls,footer{display:none!important}.viewer{width:540px!important;height:960px!important;max-height:none!important;aspect-ratio:auto!important;margin:0!important;border:0!important;border-radius:0!important}body{margin:0!important;background:#000!important}"});
  const viewer=page.locator(".viewer");
  for(let i=0;i<frameCount;i++){
