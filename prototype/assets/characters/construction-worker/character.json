@@ -1,0 +1,68 @@
+{
+  "format": "nameh-character-1",
+  "id": "construction-worker",
+  "name": "کارگر ساختمانی کارتونی",
+  "type": "vector-svg",
+  "src": "character.svg",
+  "viewBox": "0 0 360 420",
+  "width": 360,
+  "height": 420,
+  "rig": {
+    "torso": {
+      "pivot": [
+        180,
+        238
+      ]
+    },
+    "head": {
+      "pivot": [
+        180,
+        130
+      ],
+      "min": -35,
+      "max": 35
+    },
+    "armFront": {
+      "pivot": [
+        245,
+        205
+      ],
+      "min": -110,
+      "max": 90
+    },
+    "forearm": {
+      "pivot": [
+        300,
+        260
+      ],
+      "min": -110,
+      "max": 100
+    },
+    "armBack": {
+      "pivot": [
+        112,
+        205
+      ],
+      "min": -90,
+      "max": 90
+    },
+    "legFront": {
+      "pivot": [
+        220,
+        290
+      ],
+      "min": -65,
+      "max": 65
+    },
+    "legBack": {
+      "pivot": [
+        140,
+        290
+      ],
+      "min": -65,
+      "max": 65
+    }
+  },
+  "notes": "شخصیت مرجع موتور ۰.۴؛ کارگر انسانی دوبعدی با سر، تنه، دو بازو، ساعد و دو پا در گروه‌های SVG مستقل."
+}
+

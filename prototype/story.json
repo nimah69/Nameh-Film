@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "project": {
     "id": "mobile-worker-demo",
-    "title": "کارگر فیل - نمونه موتور موبایل",
+    "title": "کارگر ساختمانی - نمونه موتور موبایل",
     "language": "fa-IR",
     "width": 1080,
     "height": 1920,
@@ -12,8 +12,8 @@
   "assets": {
     "characters": [
       {
-        "id": "worker-elephant",
-        "manifest": "assets/characters/worker-elephant/character.json"
+        "id": "construction-worker",
+        "manifest": "assets/characters/construction-worker/character.json"
       }
     ],
     "backgrounds": [
@@ -42,7 +42,7 @@
           },
           "actors": [
             {
-              "character": "worker-elephant",
+              "character": "construction-worker",
               "x": 540,
               "y": 1100,
               "scale": 1,

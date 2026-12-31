@@ -25,6 +25,11 @@ def validate(path:Path)->list[str]:
    try:
     root=ET.parse(target).getroot()
     if root.tag.split("}")[-1]!="svg":errors.append(f"asset is not SVG: {relative}")
+    if data.get("rig"):
+     expected={name.replace("armFront","arm-front").replace("armBack","arm-back").replace("legFront","leg-front").replace("legBack","leg-back") for name in data["rig"]}
+     actual={node.attrib.get("data-rig") for node in root.iter() if node.attrib.get("data-rig")}
+     missing=expected-actual
+     if missing:errors.append("rig joints missing from SVG: "+", ".join(sorted(missing)))
    except ET.ParseError as exc:errors.append(f"invalid SVG {relative}: {exc}")
  return errors
 def main()->int:
