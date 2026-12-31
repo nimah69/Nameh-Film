@@ -76,6 +76,16 @@ def semantic_errors(data: dict[str, Any]) -> list[str]:
         if cue["asset"] not in audio_ids:
             errors.append(f"audio cue: unknown audio asset '{cue['asset']}'")
 
+    voiceover = data.get("voiceover")
+    if voiceover:
+        voice_asset = next((item for item in assets.get("audio", []) if item["id"] == voiceover["asset"]), None)
+        if voice_asset is None:
+            errors.append(f"voiceover: unknown audio asset '{voiceover['asset']}'")
+        elif voice_asset["kind"] not in {"voiceover", "dialogue"}:
+            errors.append(f"voiceover asset '{voiceover['asset']}' must have kind 'voiceover' or 'dialogue'")
+        if voiceover.get("start", 0) >= duration:
+            errors.append("voiceover: start must be before project duration")
+
     for subtitle in data.get("subtitles", []):
         check_interval(subtitle["start"], subtitle["end"], "subtitle", duration)
 
