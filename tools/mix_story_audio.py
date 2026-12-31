@@ -131,7 +131,7 @@ def build_mix(ffmpeg: str, story_path: Path, story: dict[str, Any], output: Path
         run([
             ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-i", str(raw),
             "-af",
-            "acompressor=threshold=0.125:ratio=4:attack=15:release=250:"
+            "acompressor=threshold=0.05:ratio=8:attack=5:release=250:"
             "makeup=1:knee=2,"
             "alimiter=limit=0.707946:level=disabled:attack=5:release=50",
             "-ar", "48000", "-ac", "2", "-c:a", "pcm_s24le", str(conditioned)
