@@ -56,16 +56,6 @@
                   "type": "walk",
                   "start": 2,
                   "end": 3.5
-                },
-                {
-                  "type": "hammer",
-                  "start": 3.5,
-                  "end": 8
-                },
-                {
-                  "type": "react",
-                  "start": 8,
-                  "end": 10
                 }
               ]
             }
@@ -88,24 +78,9 @@
               "scale": 1.2,
               "actions": [
                 {
-                  "type": "idle",
-                  "start": 0,
-                  "end": 2
-                },
-                {
-                  "type": "walk",
-                  "start": 2,
-                  "end": 3.5
-                },
-                {
                   "type": "hammer",
                   "start": 3.5,
                   "end": 8
-                },
-                {
-                  "type": "react",
-                  "start": 8,
-                  "end": 10
                 }
               ]
             }
@@ -127,21 +102,6 @@
               "y": 1138,
               "scale": 1.2,
               "actions": [
-                {
-                  "type": "idle",
-                  "start": 0,
-                  "end": 2
-                },
-                {
-                  "type": "walk",
-                  "start": 2,
-                  "end": 3.5
-                },
-                {
-                  "type": "hammer",
-                  "start": 3.5,
-                  "end": 8
-                },
                 {
                   "type": "react",
                   "start": 8,
