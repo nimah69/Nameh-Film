@@ -39,7 +39,7 @@ function actorMarkup(actor,index){
  const m=characters.get(actor.character);if(!m)throw new Error(`دارایی شخصیت ${actor.character} بارگذاری نشده است.`);
  const width=m.width||360,height=m.height||420;
  const content=m.type==="vector-svg"?`<svg x="${-width/2}" y="${-height/2}" width="${width}" height="${height}" viewBox="${m.viewBox}">${m.vector.markup}</svg>`:`<g transform="translate(${-width/2} ${-height/2})">${spriteMarkup(m,actor.action,actor.actionElapsed)}</g>`;
- return `<g data-actor="${index}" transform="translate(${actor.x} ${actor.y}) scale(${actor.scale})">${content}</g>`;
+ return `<g data-actor="${index}" transform="translate(${actor.x} ${actor.y+pose.bodyY}) scale(${actor.scale})">${content}</g>`;
 }
 function setJoint(actorNode,name,angle,definition){
  const node=actorNode.querySelector(`[data-rig="${name}"]`);if(!node)return;
