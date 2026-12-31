@@ -7,16 +7,17 @@ export function resolveFrame(story, time) {
   if (!Number.isFinite(time) || !Number.isFinite(duration) || duration <= 0) {
     throw new TypeError("Invalid timeline time or project duration");
   }
-  const t = Math.max(0, Math.min(time, duration - 1e-6));
-  const scene = activeAt(story.scenes ?? [], t);
+  const t = Math.max(0, Math.min(time, duration));
+  const sampleTime = Math.min(t, duration - 1e-6);
+  const scene = activeAt(story.scenes ?? [], sampleTime);
   if (!scene) return { time: t, scene: null, shot: null, actors: [], subtitle: null };
-  const shot = activeAt(scene.shots ?? [], t);
+  const shot = activeAt(scene.shots ?? [], sampleTime);
   const actors = (shot?.actors ?? []).map(actor => {
-    const action = activeAt(actor.actions ?? [], t);
-    const local = action ? (t - action.start) / (action.end - action.start) : 0;
+    const action = activeAt(actor.actions ?? [], sampleTime);
+    const local = action ? (sampleTime - action.start) / (action.end - action.start) : 0;
     return { ...actor, action: action?.type ?? "idle", actionProgress: Math.max(0, Math.min(1, local)) };
   });
-  return { time: t, scene, shot, actors, subtitle: activeAt(story.subtitles ?? [], t) };
+  return { time: t, scene, shot, actors, subtitle: activeAt(story.subtitles ?? [], sampleTime) };
 }
 export function hammerPose(progress) {
   // One repeatable strike cycle: lift, impact, recover.
