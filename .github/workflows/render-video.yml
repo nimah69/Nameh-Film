@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - docs/animation-pipeline-upgrade
+      - feat/hammer-motion-v2
     paths:
       - "prototype/**"
       - "schemas/**"
