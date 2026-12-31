@@ -7,6 +7,7 @@ on:
       - feat/hammer-motion-v2
     paths:
       - "prototype/**"
+      - "stories/**"
       - "schemas/**"
       - "examples/**"
       - "tools/**"
