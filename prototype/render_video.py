@@ -228,16 +228,20 @@ async def render(output: Path, story_path: Path) -> None:
 
             integrated_lufs = metric_number("I")
             peak_dbfs = metric_number("Peak")
-            if not -16.0 <= integrated_lufs <= -14.0:
-                print(
-                    "Audio warning: integrated loudness is outside the "
-                    f"recommended mobile range (-16 to -14 LUFS): {integrated_lufs:.1f} LUFS"
+            if abs(integrated_lufs - (-16.0)) > 0.5:
+                raise RuntimeError(
+                    f"Audio loudness validation failed: {integrated_lufs:.2f} LUFS; "
+                    "required -16 LUFS ±0.5 LU"
                 )
-            if peak_dbfs > -1.0:
-                print(
-                    "Audio warning: peak is above the recommended ceiling "
-                    f"of -1 dBFS: {peak_dbfs:.1f} dBFS"
+            if peak_dbfs > -1.4:
+                raise RuntimeError(
+                    f"Audio true-peak validation failed: {peak_dbfs:.2f} dBTP; "
+                    "required <= -1.5 dBTP (0.1 dB measurement tolerance)"
                 )
+            print(
+                f"Audio validation passed: {integrated_lufs:.2f} LUFS, "
+                f"{peak_dbfs:.2f} dBTP"
+            )
     finally:
         server.shutdown()
         server.server_close()
