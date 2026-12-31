@@ -205,10 +205,10 @@ async def render(output: Path) -> None:
             if not audio_streams:
                 raise RuntimeError("Rendered MP4 has no audio stream")
             actual_duration = float(metadata.get("format", {}).get("duration", 0))
-            if abs(actual_duration - float(duration)) > (1 / float(fps)) + 0.05:
+            if abs(actual_duration - float(project.get("duration"))) > (1 / float(fps)) + 0.05:
                 raise RuntimeError(
                     f"Rendered duration {actual_duration:.3f}s does not match "
-                    f"project duration {duration:.3f}s"
+                    f"project duration {float(project.get('duration')):.3f}s"
                 )
             print(
                 "Verified MP4: "
