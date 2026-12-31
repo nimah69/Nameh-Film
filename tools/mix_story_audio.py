@@ -124,7 +124,16 @@ def build_mix(ffmpeg: str, story_path: Path, story: dict[str, Any], output: Path
 
         measured = loudnorm_measure(ffmpeg, raw)
         normalized = Path(temp) / "normalized.wav"
-        measured_args = ":".join(f"{key}={value}" for key, value in measured.items())
+        ffmpeg_measurement_names = {
+            "input_i": "measured_I",
+            "input_tp": "measured_TP",
+            "input_lra": "measured_LRA",
+            "input_thresh": "measured_thresh",
+            "target_offset": "offset",
+        }
+        measured_args = ":".join(
+            f"{ffmpeg_measurement_names[key]}={value}" for key, value in measured.items()
+        )
         second_pass = (
             "loudnorm=I=-16:TP=-1.5:LRA=11:"
             + measured_args
