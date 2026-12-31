@@ -64,7 +64,9 @@ function tick(now){if(!playing)return;if(!last)last=now;const delta=Math.min((no
 function setPlaying(value){playing=value;$("play").textContent=playing?"مکث":"پخش";last=0;if(playing)raf=requestAnimationFrame(tick);else cancelAnimationFrame(raf);}
 async function start(){
  try{
-  story=await readJson("./story.json","پروژه");const errors=validateRuntime(story);if(errors.length)throw new Error(errors.join("\n"));
+  const requestedStory=new URLSearchParams(location.search).get("story");
+  const storyUrl=requestedStory?new URL(requestedStory,location.origin).href:"./story.json";
+  story=await readJson(storyUrl,"پروژه");const errors=validateRuntime(story);if(errors.length)throw new Error(errors.join("\n"));
   await loadAssets();title.textContent=story.project.title;seek.max=String(story.project.duration);render(0);
   status.textContent=`آماده اجرا · ${characters.size} شخصیت · ${backgrounds.size} پس‌زمینه · ریگ چندبخشی`;
   $("play").addEventListener("click",()=>setPlaying(!playing));$("restart").addEventListener("click",()=>{setPlaying(false);render(0);});
