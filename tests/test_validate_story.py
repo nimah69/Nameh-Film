@@ -13,7 +13,11 @@ class StoryValidationTests(unittest.TestCase):
         cls.schema = load_json(SCHEMA_PATH)
 
     def test_all_current_project_stories_validate(self):
-        for relative in ("prototype/story.json", "stories/eiffel-tower.json"):
+        for relative in (
+            "prototype/story.json",
+            "stories/eiffel-tower.json",
+            "stories/voiceover-test.json",
+        ):
             story = load_json(ROOT / relative)
             self.assertEqual(validate(story, self.schema), [], relative)
 
@@ -59,5 +63,3 @@ class StoryValidationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-# Audio-engine branch also exercises both current project story contracts.
