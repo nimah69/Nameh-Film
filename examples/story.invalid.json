@@ -12,8 +12,8 @@
   "assets": {
     "characters": [
       {
-        "id": "worker-elephant",
-        "manifest": "assets/characters/worker-elephant/character.json"
+        "id": "construction-worker",
+        "manifest": "assets/characters/construction-worker/character.json"
       }
     ],
     "backgrounds": [
