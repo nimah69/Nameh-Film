@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.0",
+  "project": {
+    "id": "mobile-worker-demo",
+    "title": "کارگر فیل - نمونه موتور موبایل",
+    "language": "fa-IR",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "duration": 10
+  },
+  "assets": {
+    "characters": [{"id":"worker-elephant","manifest":"assets/characters/worker-elephant/character.json"}],
+    "backgrounds": [{"id":"worksite","src":"assets/backgrounds/worksite.svg"}],
+    "audio": []
+  },
+  "scenes": [{
+    "id":"scene-01","start":0,"end":10,"background":"worksite",
+    "shots":[{
+      "id":"shot-01","start":0,"end":10,
+      "camera":{"x":0,"y":0,"scale":1},
+      "actors":[{
+        "character":"worker-elephant","x":540,"y":1280,"scale":1,
+        "actions":[
+          {"type":"idle","start":0,"end":2},
+          {"type":"hammer","start":2,"end":8},
+          {"type":"react","start":8,"end":10}
+        ]
+      }]
+    }]
+  }],
+  "audioCues": [],
+  "subtitles": [
+    {"start":0.4,"end":2,"text":"آماده شروع کار!","position":"bottom"},
+    {"start":2.2,"end":7.8,"text":"هر ضربه، یک قدم به ساختن نزدیک‌تر!","position":"bottom"},
+    {"start":8.2,"end":9.8,"text":"کار امروز انجام شد.","position":"bottom"}
+  ]
+}
