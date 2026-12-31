@@ -22,6 +22,9 @@ python -m http.server 8081 --bind 127.0.0.1
 رندرکننده می‌تواند هر فایل داستان سازگار با Schema نسخه ۱ را بخواند؛ لازم نیست نام آن `story.json` باشد:
 ```sh
 node tools/render_prototype.mjs --story stories/eiffel-tower.json
+python prototype/render_video.py --story stories/eiffel-tower.json --output dist/eiffel-tower.mp4
+
+داستان آزمایشی برج ایفل ۱۴ ثانیه و ۲۴ فریم‌برثانیه است؛ رندر آن باید ۳۳۶ فریم تولید کند. هم رندر مرورگری و هم رندر MP4 تعداد فریم را از `project.duration × project.fps` محاسبه می‌کنند. در رندر MP4، مسیر فایل‌های شخصیت، پس‌زمینه و صدا نسبت به پوشه فایل JSON داستان محاسبه می‌شود.
 ```
 مسیر باید داخل پوشه مخزن باشد. مسیر دارایی‌های هر داستان نسبت به محل همان فایل JSON تفسیر می‌شود. بدون گزینه `--story`، فایل پیش‌فرض `prototype/story.json` استفاده می‌شود.
 
