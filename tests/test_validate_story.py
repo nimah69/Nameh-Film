@@ -63,3 +63,5 @@ class StoryValidationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+# Audio-engine branch also exercises both current project story contracts.
