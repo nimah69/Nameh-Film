@@ -41,6 +41,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
+      - name: Generate shared audio assets
+        run: python tools/generate_audio.py
       - name: Validate both stories and referenced assets
         run: |
           python tools/validate_story.py --check-assets prototype/story.json
