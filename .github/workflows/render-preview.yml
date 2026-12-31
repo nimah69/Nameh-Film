@@ -1,0 +1,39 @@
+name: Render human worker MP4 preview
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "prototype/**"
+      - "tools/render_prototype.mjs"
+      - ".github/workflows/render-preview.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Chromium and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Render prototype frames in Chromium
+        run: node tools/render_prototype.mjs
+      - name: Encode MP4
+        run: |
+          ffmpeg -y -framerate 30 -i rendered-frames/frame_%04d.jpg -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -movflags +faststart worker-preview.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height,r_frame_rate -of json worker-preview.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: worker-preview-mp4
+          path: worker-preview.mp4
+          retention-days: 7
