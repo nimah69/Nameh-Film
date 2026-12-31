@@ -1,0 +1,212 @@
+{
+  "schemaVersion": "1.0",
+  "project": {
+    "id": "eiffel-voiceover-engine-test",
+    "title": "آزمایش روایت صوتی؛ ساخت برج ایفل",
+    "language": "fa-IR",
+    "width": 1080,
+    "height": 1920,
+    "fps": 24,
+    "duration": 14
+  },
+  "assets": {
+    "characters": [
+      {
+        "id": "construction-worker",
+        "manifest": "../prototype/assets/characters/construction-worker/character.json"
+      }
+    ],
+    "backgrounds": [
+      {
+        "id": "eiffel-worksite",
+        "src": "assets/eiffel-worksite.svg"
+      }
+    ],
+    "audio": [
+      {
+        "id": "worksite-ambience",
+        "src": "../prototype/assets/audio/worksite-ambience.wav",
+        "kind": "ambience"
+      },
+      {
+        "id": "footstep",
+        "src": "../prototype/assets/audio/footstep.wav",
+        "kind": "sfx"
+      },
+      {
+        "id": "hammer-impact",
+        "src": "../prototype/assets/audio/hammer-impact.wav",
+        "kind": "sfx"
+      },
+      {
+        "id": "eiffel-narration",
+        "src": "assets/eiffel-voiceover.wav",
+        "kind": "voiceover"
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "eiffel-construction",
+      "start": 0,
+      "end": 14,
+      "background": "eiffel-worksite",
+      "shots": [
+        {
+          "id": "arrival",
+          "start": 0,
+          "end": 4,
+          "camera": {
+            "x": 0,
+            "y": 0,
+            "scale": 1
+          },
+          "actors": [
+            {
+              "character": "construction-worker",
+              "x": 500,
+              "y": 1160,
+              "scale": 1.1,
+              "actions": [
+                {
+                  "type": "idle",
+                  "start": 0,
+                  "end": 1.2
+                },
+                {
+                  "type": "walk",
+                  "start": 1.2,
+                  "end": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "riveting",
+          "start": 4,
+          "end": 10.5,
+          "camera": {
+            "x": 0,
+            "y": 0,
+            "scale": 1.08
+          },
+          "actors": [
+            {
+              "character": "construction-worker",
+              "x": 640,
+              "y": 1160,
+              "scale": 1.1,
+              "actions": [
+                {
+                  "type": "reach",
+                  "start": 4,
+                  "end": 5.5
+                },
+                {
+                  "type": "hammer",
+                  "start": 5.5,
+                  "end": 10.5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "look-up",
+          "start": 10.5,
+          "end": 14,
+          "camera": {
+            "x": 0,
+            "y": 0,
+            "scale": 1
+          },
+          "actors": [
+            {
+              "character": "construction-worker",
+              "x": 520,
+              "y": 1160,
+              "scale": 1.1,
+              "actions": [
+                {
+                  "type": "react",
+                  "start": 10.5,
+                  "end": 14
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "audioCues": [
+    {
+      "asset": "worksite-ambience",
+      "start": 0,
+      "end": 10,
+      "gain": 0.2
+    },
+    {
+      "asset": "worksite-ambience",
+      "start": 10,
+      "end": 14,
+      "gain": 0.2
+    },
+    {
+      "asset": "footstep",
+      "start": 1.5,
+      "end": 1.92,
+      "gain": 0.7
+    },
+    {
+      "asset": "footstep",
+      "start": 2.5,
+      "end": 2.92,
+      "gain": 0.7
+    },
+    {
+      "asset": "hammer-impact",
+      "start": 6.1,
+      "end": 6.48,
+      "gain": 0.9
+    },
+    {
+      "asset": "hammer-impact",
+      "start": 8.35,
+      "end": 8.73,
+      "gain": 0.9
+    }
+  ],
+  "subtitles": [
+    {
+      "start": 0.4,
+      "end": 3.8,
+      "text": "پاریس، آغاز ساخت برجی بلندپروازانه.",
+      "position": "bottom"
+    },
+    {
+      "start": 4.2,
+      "end": 7.1,
+      "text": "کارگران، قطعات آهنی را به هم پیوند می‌زنند.",
+      "position": "bottom"
+    },
+    {
+      "start": 7.3,
+      "end": 10.3,
+      "text": "هر اتصال، بخشی از سازه‌ای بزرگ‌تر است.",
+      "position": "bottom"
+    },
+    {
+      "start": 10.8,
+      "end": 13.8,
+      "text": "برج ایفل، نماد تلاش و مهندسی.",
+      "position": "bottom"
+    }
+  ],
+  "voiceover": {
+    "asset": "eiffel-narration",
+    "start": 0.25,
+    "gain": 1
+  }
+}
