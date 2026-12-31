@@ -52,11 +52,14 @@ jobs:
       - name: Run JavaScript tests
         run: npm test
 
-      - name: Validate project story
-        run: python tools/validate_story.py prototype/story.json
+      - name: Generate procedural audio assets
+        run: python tools/generate_audio.py
+
+      - name: Validate project story and assets
+        run: python tools/validate_story.py --check-assets prototype/story.json
 
       - name: Validate Eiffel Tower story
-        run: python tools/validate_story.py stories/eiffel-tower.json
+        run: python tools/validate_story.py --check-assets stories/eiffel-tower.json
 
       - name: Validate valid fixture
         run: python tools/validate_story.py examples/story.valid.json
