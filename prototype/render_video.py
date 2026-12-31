@@ -170,7 +170,7 @@ async def render(output: Path) -> None:
             if labels:
                 filters.append(
                     "".join(labels) +
-                    f"amix=inputs={len(labels)}:duration=longest:dropout_transition=0,"
+                    f"amix=inputs={len(labels)}:duration=longest:dropout_transition=0:normalize=0,"
                     f"atrim=duration={project.get('duration'):.6f},alimiter=limit=0.95[aout]"
                 )
                 command.extend([
