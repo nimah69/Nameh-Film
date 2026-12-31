@@ -27,8 +27,14 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
-async def render(output: Path) -> None:
-    story_path = PROTOTYPE_DIR / "story.json"
+async def render(output: Path, story_path: Path) -> None:
+    story_path = story_path.expanduser().resolve()
+    try:
+        story_path.relative_to(REPOSITORY_DIR)
+    except ValueError as exc:
+        raise ValueError("--story must point to a file inside the repository") from exc
+    if not story_path.is_file():
+        raise FileNotFoundError(f"Story file not found: {story_path}")
     with story_path.open("r", encoding="utf-8") as handle:
         story = json.load(handle)
 
@@ -50,7 +56,7 @@ async def render(output: Path) -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
     server = ThreadingHTTPServer(
         ("127.0.0.1", 0),
-        partial(QuietHandler, directory=str(PROTOTYPE_DIR)),
+        partial(QuietHandler, directory=str(REPOSITORY_DIR)),
     )
     server_thread = Thread(target=server.serve_forever, daemon=True)
     server_thread.start()
@@ -66,7 +72,8 @@ async def render(output: Path) -> None:
                         viewport={"width": 1080, "height": 1920},
                         device_scale_factor=1,
                     )
-                    await page.goto(base_url, wait_until="networkidle")
+                    story_url = "/" + story_path.relative_to(REPOSITORY_DIR).as_posix()
+                    await page.goto(base_url + "prototype/?story=" + story_url, wait_until="networkidle")
                     await page.wait_for_function(
                         "() => window.__NAMEH_FILM_RENDER__ || "
                         "document.querySelector('#status')?.classList.contains('error')",
@@ -140,7 +147,7 @@ async def render(output: Path) -> None:
                 check=True,
             )
             audio_assets = {
-                item["id"]: PROTOTYPE_DIR / item["src"]
+                item["id"]: (story_path.parent / item["src"]).resolve()
                 for item in story.get("assets", {}).get("audio", [])
             }
             cues = story.get("audioCues", [])
@@ -276,10 +283,17 @@ def main() -> int:
         default=str(REPOSITORY_DIR / "dist" / "nameh-film.mp4"),
         help="Output MP4 path",
     )
+    parser.add_argument(
+        "--story", default=str(PROTOTYPE_DIR / "story.json"),
+        help="Story JSON path; asset paths are resolved relative to this file",
+    )
     args = parser.parse_args()
     output = Path(args.output).expanduser().resolve()
+    story_path = Path(args.story)
+    if not story_path.is_absolute():
+        story_path = Path.cwd() / story_path
     try:
-        asyncio.run(render(output))
+        asyncio.run(render(output, story_path))
     except Exception as error:
         print(f"RENDER FAILED: {error}", file=sys.stderr)
         return 1
