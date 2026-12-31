@@ -18,8 +18,19 @@ python -m http.server 8081 --bind 127.0.0.1
 - حرکت‌های idle، walk، hammer و react روی ریگ انسانی اجرا می‌شوند.
 - دارایی فیل نمونه قبلی حذف شده است.
 
+## ساخت ویدئوی MP4
+برای رندر فریم‌به‌فریم به MP4 (بدون صدا):
+
+```sh
+python -m pip install -r requirements-render.txt
+python -m playwright install chromium
+python prototype/render_video.py --output dist/nameh-film.mp4
+```
+
+خروجی با وضوح 1080×1920 و نرخ فریم تعریف‌شده در `story.json` ساخته می‌شود. در GitHub Actions نیز با push به شاخه توسعه، فایل MP4 به‌صورت artifact تولید می‌شود.
+
 ## محدودیت‌ها
-ریگ دوبعدی نمونه است؛ IK، mesh deformation، ویرایشگر ریگ، تماس دقیق دست با ابزار، صدا و خروجی MP4 هنوز وجود ندارند.
+ریگ دوبعدی نمونه است؛ IK، mesh deformation، ویرایشگر ریگ، تماس دقیق دست با ابزار و ترکیب صدا هنوز وجود ندارند. خروجی MP4 فعلاً بی‌صدا است.
 
 ## آزمون
 ```sh
