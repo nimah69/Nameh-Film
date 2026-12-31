@@ -20,7 +20,7 @@
       "id":"shot-01","start":0,"end":10,
       "camera":{"x":0,"y":0,"scale":1},
       "actors":[{
-        "character":"worker-elephant","x":540,"y":1280,"scale":1,
+        "character":"worker-elephant","x":540,"y":1100,"scale":1,
         "actions":[
           {"type":"idle","start":0,"end":2},
           {"type":"hammer","start":2,"end":8},
