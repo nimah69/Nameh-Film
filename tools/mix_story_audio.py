@@ -14,7 +14,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 LOUDNESS_I = -16.0
-LOUDNESS_TP = -2.5  # AAC encode headroom; final MP4 is still gated at -1.5 dBTP.
+LOUDNESS_TP = -1.5  # AAC encode headroom; final MP4 is still gated at -1.5 dBTP.
 
 
 def run(command: list[str]) -> subprocess.CompletedProcess[str]:
@@ -170,7 +170,16 @@ def build_mix(ffmpeg: str, story_path: Path, story: dict[str, Any], output: Path
                 "-i", str(conditioned), "-af", second_pass,
                 "-ar", "48000", "-ac", "2", "-c:a", "pcm_s24le", str(normalized)
             ])
-        shutil.copy2(normalized, output)
+        # Add a deliberate 1 dB AAC encoding margin after loudnorm. This
+        # fixed-level limiter is separate from the pre-normalization limiter.
+        post_limited = Path(temp) / "aac-headroom.wav"
+        run([
+            ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
+            "-i", str(normalized),
+            "-af", "alimiter=limit=0.749894:level=disabled:attack=5:release=50",
+            "-ar", "48000", "-ac", "2", "-c:a", "pcm_s24le", str(post_limited)
+        ])
+        shutil.copy2(post_limited, output)
 
 
 def main() -> int:
