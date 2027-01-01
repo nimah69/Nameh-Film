@@ -154,15 +154,22 @@ export function walkFootTargets(actor,legs,stepRatio=.7,pelvisLift=0){
   nearTarget={x:near.ankle.x-step+step*progress,y:near.ankle.y-lift};
   farTarget={x:stance.x,y:stance.y};
  }
- const requiredDrop=(geometry,target)=>{
+ const reachBounds=(geometry,target)=>{
   const dx=target.x-geometry.hip.x,dy=target.y-geometry.hip.y;
-  const maxReach=Math.hypot(geometry.knee.x-geometry.hip.x,geometry.knee.y-geometry.hip.y)+Math.hypot(geometry.ankle.x-geometry.knee.x,geometry.ankle.y-geometry.knee.y);
+  const upperLength=Math.hypot(geometry.knee.x-geometry.hip.x,geometry.knee.y-geometry.hip.y);
+  const lowerLength=Math.hypot(geometry.ankle.x-geometry.knee.x,geometry.ankle.y-geometry.knee.y);
+  const maxReach=upperLength+lowerLength-1;
   if(Math.abs(dx)>=maxReach)throw new Error("Walk foot target exceeds two-bone horizontal reach");
-  return Math.max(0,dy-Math.sqrt(maxReach*maxReach-dx*dx)+1);
+  const verticalReach=Math.sqrt(maxReach*maxReach-dx*dx);
+  return {minRootY:dy-verticalReach,maxRootY:dy+verticalReach};
  };
- const bodyDrop=Math.max(requiredDrop(legs.near,nearTarget),requiredDrop(legs.far,farTarget));
+ const nearBounds=reachBounds(legs.near,nearTarget),farBounds=reachBounds(legs.far,farTarget);
+ const minRootY=Math.max(nearBounds.minRootY,farBounds.minRootY);
+ const maxRootY=Math.min(nearBounds.maxRootY,farBounds.maxRootY);
+ if(minRootY>maxRootY)throw new Error("Walk feet have no shared reachable pelvis height");
+ const requestedLift=Math.max(0,Math.min(Number.isFinite(pelvisLift)?pelvisLift:0,4));
+ const bodyDrop=Math.max(minRootY,-requestedLift);
+ if(bodyDrop>maxRootY)throw new Error("Walk pelvis height cannot keep both feet within IK reach");
  nearTarget.y-=bodyDrop;farTarget.y-=bodyDrop;
- const liftAmount=Math.max(0,Math.min(pelvisLift,4));
- nearTarget.y+=liftAmount;farTarget.y+=liftAmount;
- return {near:nearTarget,far:farTarget,stance:stance.leg,bodyDrop:bodyDrop-liftAmount,stepLength:step};
+ return {near:nearTarget,far:farTarget,stance:stance.leg,bodyDrop,stepLength:step};
 }
