@@ -89,16 +89,22 @@ test("walk IK stays reachable across different limb lengths, stride ratios and g
   }
  }
 });
-test("walk foot targets keep each stance foot fixed in world space and respect 0.6-0.8 leg ratio",()=>{
- const legs={near:{hip:{x:190,y:286},knee:{x:204,y:350},ankle:{x:220,y:383},bendDirection:-1},far:{hip:{x:160,y:286},knee:{x:151,y:350},ankle:{x:149,y:383},bendDirection:1}};
- const actor={walkLegLength:112,walkStride:156,walkStepRatio:.7,footLift:24};
- const a=walkFootTargets({...actor,walkPhase:.2},legs,.7);
- const b=walkFootTargets({...actor,walkPhase:.3},legs,.7);
- assert.ok(Math.abs(a.near.x+(.2*156)-220)<.01);
- assert.ok(Math.abs(b.near.x+(.3*156)-220)<.01);
- assert.ok(a.stepLength>=.6*112&&a.stepLength<=.8*112);
- const c=walkFootTargets({...actor,walkPhase:.7},legs,.7);
- const d=walkFootTargets({...actor,walkPhase:.8},legs,.7);
- assert.ok(Math.abs(c.far.x+((.7-.5)*156)-220)<.01);
- assert.ok(Math.abs(d.far.x+((.8-.5)*156)-220)<.01);
+test("stance foot travels from +step/2 to -step/2 while the swing foot moves oppositely",()=>{
+ const legs={near:{hip:{x:175,y:286},knee:{x:175,y:350},ankle:{x:175,y:383},bendDirection:1},far:{hip:{x:175,y:286},knee:{x:175,y:350},ankle:{x:175,y:383},bendDirection:1}};
+ const actor={walkLegLength:112,walkStride:156.8,footLift:22};
+ const start=walkFootTargets({...actor,walkPhase:0},legs,.7);
+ const mid=walkFootTargets({...actor,walkPhase:.25},legs,.7);
+ const switchAt=walkFootTargets({...actor,walkPhase:.5},legs,.7);
+ const end=walkFootTargets({...actor,walkPhase:.75},legs,.7);
+ assert.ok(Math.abs(start.near.x-214.2)<.01);
+ assert.ok(Math.abs(mid.near.x-175)<.01);
+ assert.ok(Math.abs(switchAt.near.x-135.8)<.01);
+ assert.ok(Math.abs(start.far.x-135.8)<.01);
+ assert.ok(Math.abs(switchAt.far.x-214.2)<.01);
+ assert.equal(start.phaseName,"heel-contact");
+ assert.equal(mid.phaseName,"weight-acceptance");
+ assert.equal(switchAt.phaseName,"pass-through");
+ assert.equal(end.phaseName,"toe-off");
+ assert.ok(start.stepLength>=.6*112&&start.stepLength<=.8*112);
 });
+
