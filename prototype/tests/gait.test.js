@@ -44,3 +44,14 @@ test("foot rocker is smooth at heel-to-flat and flat-to-toe transitions",()=>{
  assert.equal(swing.contact,null);
  assert.equal(swing.ankleY,null);
 });
+
+
+import {solveTwoBoneIK} from "../engine.js";
+
+test("two-bone IK follows the bend direction declared by the rig",()=>{
+ const hip={x:0,y:0},knee={x:0,y:1},ankle={x:0,y:2},target={x:1,y:0};
+ const positive=solveTwoBoneIK(hip,knee,ankle,target,1);
+ const negative=solveTwoBoneIK(hip,knee,ankle,target,-1);
+ assert.ok(positive.knee.y>0,"positive bend direction should keep the knee on the positive side");
+ assert.ok(negative.knee.y<0,"negative bend direction should keep the knee on the negative side");
+});
