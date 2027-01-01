@@ -2,14 +2,14 @@
 <g data-rig="profile-leg-far">
  <g data-rig="profile-thigh-far"><path d="M151 278 Q130 305 139 344 L166 350 Q181 318 180 286Z" fill="#17334b" stroke="#18364e" stroke-width="8"/>
   <g data-rig="profile-shin-far"><path d="M139 341 Q132 367 132 380 L166 383 Q174 365 166 347Z" fill="#1d405b" stroke="#18364e" stroke-width="7"/>
-   <g data-rig="profile-ankle-far"><g data-rig="profile-shoe-far"><path d="M132 374 Q115 377 112 391 Q112 399 174 399 Q184 393 170 382Z" fill="#20282f" stroke="#18232b" stroke-width="6"/></g></g>
+   <g data-rig="profile-ankle-far"><g data-rig="profile-shoe-far"><path d="M132 374 Q115 377 112 391 Q112 399 174 399 Q184 393 170 382Z" fill="#20282f" stroke="#18232b" stroke-width="6"/><circle data-foot-contact="true" cx="149" cy="383" r="1" opacity="0"/></g></g>
   </g>
  </g>
 </g>
 <g data-rig="profile-leg-near">
  <g data-rig="profile-thigh-near"><path d="M181 276 Q201 303 198 344 L226 351 Q242 315 218 282Z" fill="#214662" stroke="#18364e" stroke-width="8"/>
   <g data-rig="profile-shin-near"><path d="M198 341 Q202 366 205 382 L237 383 Q240 360 226 346Z" fill="#28516f" stroke="#18364e" stroke-width="7"/>
-   <g data-rig="profile-ankle-near"><g data-rig="profile-shoe-near"><path d="M205 376 Q191 381 190 394 Q192 401 251 399 Q263 392 242 382Z" fill="#20282f" stroke="#18232b" stroke-width="6"/></g></g>
+   <g data-rig="profile-ankle-near"><g data-rig="profile-shoe-near"><path d="M205 376 Q191 381 190 394 Q192 401 251 399 Q263 392 242 382Z" fill="#20282f" stroke="#18232b" stroke-width="6"/><circle data-foot-contact="true" cx="220" cy="383" r="1" opacity="0"/></g></g>
   </g>
  </g>
 </g>
