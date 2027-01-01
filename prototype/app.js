@@ -161,7 +161,7 @@ function preflightAllFrames(){
     for(const shoeSide of ["near","far"]){
      const shoe=node.querySelector('[data-rig="profile-shoe-'+shoeSide+'"]');
      if(!shoe)throw new Error(preflightError(scene,time,"کفش پای "+shoeSide+" برای آزمون تماس زمین پیدا نشد."));
-     const shoeRect=rectInStage(shoe),shoeBottom=shoeRect.y+shoeRect.height;
+     const contact=shoe.querySelector("[data-foot-contact]")??shoe,shoeRect=rectInStage(contact),shoeBottom=rectInStage(shoe).y+rectInStage(shoe).height;
      if(Number.isFinite(groundY)&&shoeBottom>groundY+0.5)throw new Error(preflightError(scene,time,"کفش پای "+shoeSide+" به اندازه "+(shoeBottom-groundY).toFixed(2)+"px زیر groundY نفوذ کرده است."));
      if(shoeSide===side){
       const footX=shoeRect.x+shoeRect.width/2+(actor.travelX??0)*actor.scale*(1080/svg.getBoundingClientRect().width),previous=stanceSamples.get(side),phase=actor.walkPhase??0;
