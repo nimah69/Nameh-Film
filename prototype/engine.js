@@ -142,7 +142,7 @@ export function solveTwoBoneIK(hip,kneeRest,ankleRest,target,bendDirection=1){
  const hipRotation=(theta1-base1)*180/Math.PI,kneeRotation=(theta2-base2)*180/Math.PI-hipRotation;
  return {hipRotation,kneeRotation,knee,target:{x:hip.x+d*Math.cos(phi),y:hip.y+d*Math.sin(phi)},requestedReach:raw,reachable:raw<=maxReach+1e-6};
 }
-export function walkFootTargets(actor,legs,stepRatio=.7){
+export function walkFootTargets(actor,legs,stepRatio=.7,pelvisLift=0){
  const phase=((actor.walkPhase??0)%1+1)%1,step=(actor.walkStride??actor.walkLegLength*Math.max(.6,Math.min(.8,stepRatio))*2)/2,stride=step*2,near=legs.near,far=legs.far,progress=phase<.5?phase*2:(phase-.5)*2,lift=(actor.footLift??24)*Math.sin(Math.PI*progress);
  let stance,nearTarget,farTarget;
  if(phase<.5){
@@ -162,5 +162,7 @@ export function walkFootTargets(actor,legs,stepRatio=.7){
  };
  const bodyDrop=Math.max(requiredDrop(legs.near,nearTarget),requiredDrop(legs.far,farTarget));
  nearTarget.y-=bodyDrop;farTarget.y-=bodyDrop;
- return {near:nearTarget,far:farTarget,stance:stance.leg,bodyDrop,stepLength:step};
+ const liftAmount=Math.max(0,Math.min(pelvisLift,4));
+ nearTarget.y+=liftAmount;farTarget.y+=liftAmount;
+ return {near:nearTarget,far:farTarget,stance:stance.leg,bodyDrop:bodyDrop-liftAmount,stepLength:step};
 }
