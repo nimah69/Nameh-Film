@@ -71,6 +71,7 @@ function preflightAllFrames(){
  const fps=story.project.fps,total=Math.ceil(story.project.duration*fps);
  for(let i=0;i<total;i++){
   const time=i/fps,frame=resolveFrame(story,time),scene=frame.scene;
+  draw(frame);
   if(!scene)continue;
   const background=story.assets.backgrounds.find(item=>item.id===scene.background);
   for(let index=0;index<frame.actors.length;index++){
