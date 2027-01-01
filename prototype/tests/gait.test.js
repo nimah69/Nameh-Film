@@ -18,3 +18,29 @@ test("gait clock integrates a cadence change continuously",()=>{
  assert.ok(Math.abs(gaitCycles(2,{cadence:1.2})-2.4)<1e-9);
  assert.throws(()=>gaitCycles(1,{cadence:0}),TypeError);
 });
+
+
+import {footContactPose} from "../locomotion.js";
+
+test("heel, ball and toe contacts keep the active sole point on the ground",()=>{
+ const foot={groundOffset:14,heel:{x:-29,y:10},ball:{x:20,y:14},toe:{x:44,y:14}};
+ const cases=[[0,"heel"],[.1,"heel"],[.2,"ball"],[.5,"ball"],[.78,"toe"],[1,"toe"]];
+ for(const [phase,contact] of cases){
+  const pose=footContactPose(phase,foot,true),point=foot[contact];
+  const y=Math.sin(pose.pitch)*point.x+Math.cos(pose.pitch)*point.y;
+  assert.equal(pose.contact,contact);
+  assert.ok(Math.abs(pose.ankleY+y-foot.groundOffset)<1e-9);
+ }
+});
+
+test("foot rocker is smooth at heel-to-flat and flat-to-toe transitions",()=>{
+ const foot={groundOffset:14,heel:{x:-29,y:10},ball:{x:20,y:14},toe:{x:44,y:14}};
+ const e=1e-5;
+ const a=footContactPose(.2-e,foot,true).pitch,b=footContactPose(.2+e,foot,true).pitch;
+ const c=footContactPose(.78-e,foot,true).pitch,d=footContactPose(.78+e,foot,true).pitch;
+ assert.ok(Math.abs(a-b)<1e-4);
+ assert.ok(Math.abs(c-d)<1e-4);
+ const swing=footContactPose(.5,foot,false);
+ assert.equal(swing.contact,null);
+ assert.equal(swing.ankleY,null);
+});
