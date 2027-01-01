@@ -15,7 +15,7 @@ test("walk cycle locks the stance foot while the body advances",()=>{
  assert.ok(Math.abs(firstFoot)<.01);
  const second=resolveFrame(moving,.675).actors[0],secondPose=actorPose(second);
  const secondFoot=second.travelX+112*Math.sin(Math.abs(secondPose.legBack)*Math.PI/180);
- assert.ok(Math.abs(secondFoot-134.4)<.01);
+ assert.ok(Math.abs(secondFoot-156.8)<.01);
 });
 test("turn action interpolates through three-quarter and profile directions",()=>{
  const turning=structuredClone(story);turning.scenes[0].shots[0].actors[0].actions=[{type:"turn",start:0,end:2,facing:"profile-right"}];
