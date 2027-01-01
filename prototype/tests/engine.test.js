@@ -114,7 +114,7 @@ test("manifest-derived gait adapts to short, long and large-head character rigs 
  const makeManifest=(legScale,armScale)=>({locomotion:{cycleDuration:.9},views:{profile:{locomotion:{
   stepRatio:.7,footLiftRatio:.18,pelvisLiftRatio:.02,
   legs:{near:{hip:{x:0,y:0},knee:{x:0,y:legScale*.55},ankle:{x:0,y:legScale},bendDirection:1},far:{hip:{x:-8,y:0},knee:{x:-8,y:legScale*.55},ankle:{x:-8,y:legScale},bendDirection:1}},
-  arms:{near:{shoulder:{x:0,y:0},elbow:{x:armScale*.5,y:0},wrist:{x:armScale,y:0}}}
+  arms:{near:{shoulder:{x:0,y:0},elbow:{x:armScale*.5,y:0},wrist:{x:armScale,y:0}},far:{shoulder:{x:0,y:0},elbow:{x:-armScale*.5,y:0},wrist:{x:-armScale,y:0}}}
  }}}});
  const rigs=new Map([["short",makeManifest(82,62)],["tall",makeManifest(154,118)],["large-head",makeManifest(112,96)]]);
  for(const [id,manifest] of rigs){
