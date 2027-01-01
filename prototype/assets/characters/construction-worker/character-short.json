@@ -8,9 +8,7 @@
   "width": 360,
   "height": 420,
   "locomotion": {
-    "strideLength": 96,
-    "cycleDuration": 0.9,
-    "legLength": 91.48833669683178
+    "cycleDuration": 0.9
   },
   "rig": {
     "torso": {
