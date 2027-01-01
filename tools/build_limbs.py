@@ -1,47 +1,115 @@
-"""Draw every profile limb as a round-capped segment from joint pivot to joint pivot,
-so adjacent parts stay connected at any angle, for any character manifest."""
-import json, re, sys
+"""Build articulated profile limbs from one character manifest.
+
+Usage:
+    python tools/build_limbs.py path/to/character.json
+
+The profile SVG path, joint pivots, arm coordinates, and palette are all
+read from the supplied manifest. No character-specific paths or coordinates
+are embedded in this tool.
+"""
+import argparse
+import json
+import re
 from pathlib import Path
 
-ARMS = {"near": ((192, 196), (200, 242), (206, 284)), "far": ((172, 196), (166, 242), (164, 284))}
-COLORS = {"near": ("#214662", "#28516f", "#e0a52e", "#d99d75"), "far": ("#17334b", "#1d405b", "#8b5c20", "#94684f")}
 
-def seg(a, b, fill, w):
-    line = f'x1="{a[0]}" y1="{a[1]}" x2="{b[0]}" y2="{b[1]}" stroke-linecap="round"'
-    return f'<line {line} stroke="#18364e" stroke-width="{w+7}"/><line {line} stroke="{fill}" stroke-width="{w}"/>'
+def segment(start, end, fill, width, outline, outline_width):
+    line = (
+        f'x1="{start[0]}" y1="{start[1]}" '
+        f'x2="{end[0]}" y2="{end[1]}" stroke-linecap="round"'
+    )
+    return (
+        f'<line {line} stroke="{outline}" stroke-width="{width + outline_width}"/>'
+        f'<line {line} stroke="{fill}" stroke-width="{width}"/>'
+    )
+
 
 def group_end(svg, start):
     depth = 0
-    for m in re.finditer(r"<g\b|</g>", svg[start:]):
-        depth += 1 if m.group() != "</g>" else -1
+    for match in re.finditer(r"<g\b|</g>", svg[start:]):
+        depth += 1 if match.group() != "</g>" else -1
         if depth == 0:
-            return start + m.end()
+            return start + match.end()
+    raise ValueError("Unclosed SVG group")
 
-def replace_group(svg, name, new):
-    a = svg.index(f'<g data-rig="{name}"')
-    return svg[:a] + new + svg[group_end(svg, a):]
 
-def build(manifest_path, svg_path):
-    m = json.loads(manifest_path.read_text(encoding="utf-8"))
-    view, svg = m["views"]["profile"], svg_path.read_text(encoding="utf-8")
-    for side, (thigh_c, shin_c, sleeve, skin) in COLORS.items():
-        joints = view["locomotion"]["joints"][side]
-        hip, knee, ankle = (joints[k]["pivot"] for k in ("thigh", "shin", "ankle"))
-        a = svg.index(f'<g data-rig="profile-ankle-{side}"')
-        foot = svg[a:group_end(svg, a)]
-        svg = replace_group(svg, f"profile-leg-{side}",
-            f'<g data-rig="profile-leg-{side}"><g data-rig="profile-thigh-{side}">{seg(hip, knee, thigh_c, 24)}'
-            f'<g data-rig="profile-shin-{side}">{seg(knee, ankle, shin_c, 20)}{foot}</g></g></g>')
-        s, e, w = ARMS[side]
-        svg = replace_group(svg, f"profile-arm-{side}",
-            f'<g data-rig="profile-arm-{side}">{seg(s, e, sleeve, 20)}'
-            f'<g data-rig="profile-forearm-{side}">{seg(e, w, skin, 15)}'
-            f'<g data-rig="profile-hand-{side}"><circle cx="{w[0]}" cy="{w[1]}" r="11" fill="{skin}" stroke="#704c20" stroke-width="5"/></g></g></g>')
-        view["rig"][f"profile-arm-{side}"]["pivot"] = list(s)
-        view["rig"][f"profile-forearm-{side}"]["pivot"] = list(e)
+def replace_group(svg, name, replacement):
+    marker = f'<g data-rig="{name}"'
+    start = svg.find(marker)
+    if start < 0:
+        raise ValueError(f"Missing SVG rig group: {name}")
+    return svg[:start] + replacement + svg[group_end(svg, start):]
+
+
+def build(manifest_path):
+    manifest_path = manifest_path.resolve()
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    profile = manifest["views"]["profile"]
+    locomotion = profile["locomotion"]
+    palette = locomotion["palette"]
+    svg_path = (manifest_path.parent / profile["src"]).resolve()
+    svg = svg_path.read_text(encoding="utf-8")
+
+    outline = palette["outline"]
+    hand_outline = palette["handOutline"]
+    outline_width = palette.get("outlineWidth", 7)
+    hand_radius = palette.get("handRadius", 11)
+    for side in ("near", "far"):
+        colors = palette[side]
+        joints = locomotion["joints"][side]
+        hip, knee, ankle = (
+            joints[key]["pivot"] for key in ("thigh", "shin", "ankle")
+        )
+
+        ankle_marker = f'<g data-rig="profile-ankle-{side}"'
+        ankle_start = svg.find(ankle_marker)
+        if ankle_start < 0:
+            raise ValueError(f"Missing SVG ankle group: {side}")
+        foot = svg[ankle_start:group_end(svg, ankle_start)]
+        leg = (
+            f'<g data-rig="profile-leg-{side}">'
+            f'<g data-rig="profile-thigh-{side}">'
+            f'{segment(hip, knee, colors["thigh"], 24, outline, outline_width)}'
+            f'<g data-rig="profile-shin-{side}">'
+            f'{segment(knee, ankle, colors["shin"], 20, outline, outline_width)}'
+            f'{foot}</g></g></g>'
+        )
+        svg = replace_group(svg, f"profile-leg-{side}", leg)
+
+        arm = locomotion["arms"][side]
+        shoulder = [arm["shoulder"]["x"], arm["shoulder"]["y"]]
+        elbow = [arm["elbow"]["x"], arm["elbow"]["y"]]
+        wrist = [arm["wrist"]["x"], arm["wrist"]["y"]]
+        hand = (
+            f'<g data-rig="profile-hand-{side}">'
+            f'<circle cx="{wrist[0]}" cy="{wrist[1]}" r="{hand_radius}" '
+            f'fill="{colors["skin"]}" stroke="{hand_outline}" stroke-width="5"/>'
+            f'</g>'
+        )
+        arm_group = (
+            f'<g data-rig="profile-arm-{side}">'
+            f'{segment(shoulder, elbow, colors["sleeve"], 20, outline, outline_width)}'
+            f'<g data-rig="profile-forearm-{side}">'
+            f'{segment(elbow, wrist, colors["skin"], 15, outline, outline_width)}'
+            f'{hand}</g></g>'
+        )
+        svg = replace_group(svg, f"profile-arm-{side}", arm_group)
+        profile["rig"][f"profile-arm-{side}"]["pivot"] = shoulder
+        profile["rig"][f"profile-forearm-{side}"]["pivot"] = elbow
+
     svg_path.write_text(svg, encoding="utf-8")
-    manifest_path.write_text(json.dumps(m, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    manifest_path.write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
 
-d = Path("prototype/assets/characters/construction-worker")
-for suffix in ("", "-short", "-tall", "-head"):
-    build(d / f"character{suffix}.json", d / f"profile{suffix}.svg")
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("manifest", type=Path, help="path to a character JSON manifest")
+    args = parser.parse_args()
+    build(args.manifest)
+
+
+if __name__ == "__main__":
+    main()

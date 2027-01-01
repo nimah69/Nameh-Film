@@ -262,35 +262,53 @@
         "arms": {
           "near": {
             "shoulder": {
-              "x": 220,
-              "y": 190
+              "x": 192,
+              "y": 196
             },
             "elbow": {
-              "x": 258,
-              "y": 245
+              "x": 200,
+              "y": 242
             },
             "wrist": {
-              "x": 259,
-              "y": 315
+              "x": 206,
+              "y": 284
             }
           },
           "far": {
             "shoulder": {
-              "x": 155,
-              "y": 190
+              "x": 172,
+              "y": 196
             },
             "elbow": {
-              "x": 137,
-              "y": 245
+              "x": 166,
+              "y": 242
             },
             "wrist": {
-              "x": 130,
-              "y": 311
+              "x": 164,
+              "y": 284
             }
           }
         },
         "footLiftRatio": 0.2,
-        "pelvisLiftRatio": 0.02
+        "pelvisLiftRatio": 0.02,
+        "palette": {
+          "outline": "#18364e",
+          "handOutline": "#704c20",
+          "outlineWidth": 7,
+          "handRadius": 11,
+          "near": {
+            "thigh": "#214662",
+            "shin": "#28516f",
+            "sleeve": "#e0a52e",
+            "skin": "#d99d75"
+          },
+          "far": {
+            "thigh": "#17334b",
+            "shin": "#1d405b",
+            "sleeve": "#8b5c20",
+            "skin": "#94684f"
+          }
+        }
       }
     }
   }
