@@ -90,7 +90,7 @@ function intersects(a,b){return a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.heig
 function withinStage(r){return r.x>=-1&&r.y>=-1&&r.x+r.width<=1081&&r.y+r.height<=1921;}
 function preflightError(scene,time,message){return "داستان «"+story.project.title+"»، صحنه «"+(scene?.id??"نامشخص")+"»، زمان "+time.toFixed(3)+"s: "+message;}
 function preflightAllFrames(){
- const fps=story.project.fps,total=Math.ceil(story.project.duration*fps),targetHits=new Set(),requiredTargets=[];
+ const fps=story.project.fps,total=Math.ceil(story.project.duration*fps),targetHits=new Set(),targetMisses=new Map(),requiredTargets=[];
  for(const scene of story.scenes)for(const shot of scene.shots)for(const actor of shot.actors)for(const action of actor.actions)if(action.target)requiredTargets.push({scene:scene.id,shot:shot.id,character:actor.character,start:action.start,target:action.target});
  for(let i=0;i<total;i++){
   const time=i/fps,frame=resolveFrame(story,time),scene=frame.scene;
@@ -107,7 +107,14 @@ function preflightAllFrames(){
     const target=svg.querySelector('[data-target="'+actor.target+'"]'),tool=node.querySelector("[data-contact-point]")??node.querySelector('[data-role="tool"],[data-rig$="tool"]');
     if(!target)throw new Error(preflightError(scene,time,"هدف تعریف‌شده «"+actor.target+"» پیدا نشد."));
     if(!tool)throw new Error(preflightError(scene,time,"ابزار برخورد با هدف برای شخصیت «"+actor.character+"» تعریف نشده است."));
-    if(intersects(rectInStage(tool),rectInStage(target)))targetHits.add([scene.id,frame.shot.id,actor.character,actor.actionStart,actor.target].join("|"));
+    const key=[scene.id,frame.shot.id,actor.character,actor.actionStart,actor.target].join("|"),toolRect=rectInStage(tool),targetRect=rectInStage(target);
+    if(intersects(toolRect,targetRect))targetHits.add(key);
+    else{
+     const dx=Math.max(targetRect.x-toolRect.x-toolRect.width,toolRect.x-targetRect.x-targetRect.width,0);
+     const dy=Math.max(targetRect.y-toolRect.y-toolRect.height,toolRect.y-targetRect.y-targetRect.height,0);
+     const gap=Math.hypot(dx,dy),previous=targetMisses.get(key);
+     if(!previous||gap<previous.gap)targetMisses.set(key,{gap,tool:{x:toolRect.x,y:toolRect.y,width:toolRect.width,height:toolRect.height},target:{x:targetRect.x,y:targetRect.y,width:targetRect.width,height:targetRect.height}});
+    }
    }
    if(!withinStage(rectInStage(node)))throw new Error(preflightError(scene,time,"شخصیت «"+actor.character+"» از کادر خارج شده است."));
    if(Number.isFinite(background?.ground?.y)&&Math.abs(actor.y-background.ground.y)>0.5)throw new Error(preflightError(scene,time,"پای شخصیت «"+actor.character+"» روی سطح ایستادن پس‌زمینه «"+background.id+"» نیست."));
@@ -121,7 +128,10 @@ function preflightAllFrames(){
  }
  for(const required of requiredTargets){
   const key=[required.scene,required.shot,required.character,required.start,required.target].join("|");
-  if(!targetHits.has(key))throw new Error(preflightError({id:required.scene},required.start,"ابزار شخصیت «"+required.character+"» در طول کنش به هدف «"+required.target+"» برخورد نکرد."));
+  if(!targetHits.has(key)){
+   const miss=targetMisses.get(key);
+   throw new Error(preflightError({id:required.scene},required.start,"ابزار شخصیت «"+required.character+"» به هدف «"+required.target+"» برخورد نکرد؛ کمترین فاصله "+(miss?.gap?.toFixed(1)??"نامشخص")+"px، ابزار="+JSON.stringify(miss?.tool??null)+"، هدف="+JSON.stringify(miss?.target??null)));
+  }
  }
  render(0);
 }
