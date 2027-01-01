@@ -103,7 +103,7 @@ function preflightAllFrames(){
    const tools=node.querySelectorAll('[data-role="tool"],[data-rig$="tool"]');
    for(const tool of tools)if(!withinStage(rectInStage(tool)))throw new Error(preflightError(scene,time,"ابزار شخصیت «"+actor.character+"» از کادر خارج شده است."));
    if(actor.target){
-    const target=svg.querySelector('[data-target="'+actor.target+'"]'),tool=node.querySelector('[data-role="tool"],[data-rig$="tool"]');
+    const target=svg.querySelector('[data-target="'+actor.target+'"]'),tool=node.querySelector("[data-contact-point]")??node.querySelector('[data-role="tool"],[data-rig$="tool"]');
     if(!target)throw new Error(preflightError(scene,time,"هدف تعریف‌شده «"+actor.target+"» پیدا نشد."));
     if(!tool)throw new Error(preflightError(scene,time,"ابزار برخورد با هدف برای شخصیت «"+actor.character+"» تعریف نشده است."));
     if(intersects(rectInStage(tool),rectInStage(target)))targetHits.add([scene.id,frame.shot.id,actor.character,actor.actionStart,actor.target].join("|"));
