@@ -38,9 +38,10 @@ function spriteMarkup(m,action,elapsed){
 function actorMarkup(actor,index,camera={x:0,y:0,scale:1}){
  const m=characters.get(actor.character);if(!m)throw new Error(`دارایی شخصیت ${actor.character} بارگذاری نشده است.`);
  const width=m.width||360,height=m.height||420,pose=actorPose(actor,0);
- const content=m.type==="vector-svg"?`<svg x="${-width/2}" y="${-height/2}" width="${width}" height="${height}" viewBox="${m.viewBox}">${m.vector.markup}</svg>`:`<g transform="translate(${-width/2} ${-height/2})">${spriteMarkup(m,actor.action,actor.actionElapsed)}</g>`;
+ const facing=pose.facingScaleX??1,offset=width*(1-facing)/2;
+ const content=m.type==="vector-svg"?\`<svg x="\${-width/2}" y="\${-height/2}" width="\${width}" height="\${height}" viewBox="\${m.viewBox}"><g transform="translate(\${offset} 0) scale(\${facing} 1)">\${m.vector.markup}</g></svg>\`:\`<g transform="translate(\${-width/2} \${-height/2})">\${spriteMarkup(m,actor.action,actor.actionElapsed)}</g>\`;
  const groundAnchor=camera.y+960+(actor.y-960)/camera.scale;
- return `<g data-actor="${index}" transform="translate(${actor.x+actor.travelX} ${groundAnchor-(m.groundAnchorY??187)*actor.scale+pose.bodyY}) scale(${actor.scale})">${content}</g>`;
+ return \`<g data-actor="\${index}" transform="translate(\${actor.x+actor.travelX} \${groundAnchor-(m.groundAnchorY??187)*actor.scale+pose.bodyY}) scale(\${actor.scale})">\${content}</g>\`;
 }
 function setJoint(actorNode,name,angle,definition){
  const svgName=name.replace(/[A-Z]/g,letter=>`-${letter.toLowerCase()}`);
