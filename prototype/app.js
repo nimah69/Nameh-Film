@@ -1,4 +1,5 @@
 import {resolveFrame,actorPose,spriteFrame,validateRuntime,solveTwoBoneIK,walkFootTargets} from "./engine.js";
+import {measureFootContact} from "./locomotion.js";
 const $=id=>document.getElementById(id),svg=$("stage"),seek=$("seek"),clock=$("clock"),subtitle=$("subtitle"),status=$("status"),title=$("project-title");
 let story,current=0,playing=false,raf=0,last=0;
 const characters=new Map(),backgrounds=new Map();
@@ -122,7 +123,7 @@ function intersects(a,b){return a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.heig
 function withinStage(r){return r.x>=-1&&r.y>=-1&&r.x+r.width<=1081&&r.y+r.height<=1921;}
 function preflightError(scene,time,message){return "داستان «"+story.project.title+"»، صحنه «"+(scene?.id??"نامشخص")+"»، زمان "+time.toFixed(3)+"s: "+message;}
 function preflightAllFrames(){
- const fps=story.project.fps,total=Math.ceil(story.project.duration*fps),targetHits=new Set(),targetMisses=new Map(),requiredTargets=[],stanceSamples=new Map();
+ const fps=story.project.fps,total=Math.ceil(story.project.duration*fps),targetHits=new Set(),targetMisses=new Map(),requiredTargets=[],footSamples=new Map();
  for(const scene of story.scenes)for(const shot of scene.shots)for(const actor of shot.actors)for(const action of actor.actions)if(action.target)requiredTargets.push({scene:scene.id,shot:shot.id,character:actor.character,start:action.start,target:action.target});
  for(let i=0;i<total;i++){
   const time=i/fps,frame=resolveFrame(story,time,characters),scene=frame.scene;
@@ -152,16 +153,17 @@ function preflightAllFrames(){
    if(Number.isFinite(background?.ground?.y)&&Math.abs(actor.y-background.ground.y)>0.5)throw new Error(preflightError(scene,time,"پای شخصیت «"+actor.character+"» روی سطح ایستادن پس‌زمینه «"+background.id+"» نیست."));
    const manifest=characters.get(actor.character),profileWalk=actor.action==="walk"&&manifest?.views?.profile&&Math.abs(actor.facingAngle??0)>=80;
    if(profileWalk){
-    const side=(actor.walkPhase??0)<.5?"near":"far",groundY=background?.ground?.y;
+    const groundY=background?.ground?.y;
     for(const shoeSide of ["near","far"]){
      const shoe=node.querySelector('[data-rig="profile-shoe-'+shoeSide+'"]');
      if(!shoe)throw new Error(preflightError(scene,time,"کفش پای "+shoeSide+" برای آزمون تماس زمین پیدا نشد."));
-     const contact=shoe.querySelector("[data-foot-contact]")??shoe,shoeRect=rectInStage(contact),shoeBottom=rectInStage(shoe).y+rectInStage(shoe).height;
+     const contact=shoe.querySelector("[data-foot-contact]")??shoe,shoeRect=rectInStage(contact),shoeBounds=rectInStage(shoe),shoeBottom=shoeBounds.y+shoeBounds.height;
      if(Number.isFinite(groundY)&&shoeBottom>groundY+0.5)throw new Error(preflightError(scene,time,"کفش پای "+shoeSide+" به اندازه "+(shoeBottom-groundY).toFixed(2)+"px زیر groundY نفوذ کرده است."));
-     if(shoeSide===side){
-      const footX=shoeRect.x+shoeRect.width/2,previous=stanceSamples.get(side),phase=actor.walkPhase??0;
-      if(previous&&phase>previous.phase&&Math.abs(footX-previous.x)>0.75)throw new Error(preflightError(scene,time,"لغزش جهانی پای تکیه‌گاه "+side+" برابر "+Math.abs(footX-previous.x).toFixed(2)+"px است؛ مسیر تماس باید ثابت بماند."));
-      stanceSamples.set(side,{x:footX,time,phase});
+     if(Number.isFinite(groundY)){
+      const key=[scene.id,frame.shot.id,actor.character,actor.actionStart,shoeSide].join("|");
+      let record=footSamples.get(key);
+      if(!record){record={scene:scene.id,groundY,samples:[]};footSamples.set(key,record);}
+      record.samples.push({time,x:shoeRect.x+shoeRect.width/2,y:shoeBottom});
      }
     }
    }
@@ -172,6 +174,10 @@ function preflightAllFrames(){
    const subtitleRect=rectInStage(subtitle);
    for(const textNode of svg.querySelectorAll("text,[data-scene-text]"))if(intersects(subtitleRect,rectInStage(textNode)))throw new Error(preflightError(scene,time,"متن صحنه با زیرنویس همپوشانی دارد."));
   }
+ }
+ for(const record of footSamples.values()){
+  const contact=measureFootContact(record.samples,{groundY:record.groundY,tolerance:0.5});
+  if(contact.maxSlide>1.0)throw new Error(preflightError({id:record.scene},record.samples[0].time,"لغزش تجمعی کف پا در فاز تماس "+contact.maxSlide.toFixed(2)+"px است؛ حد مجاز 1px است."));
  }
  for(const required of requiredTargets){
   const key=[required.scene,required.shot,required.character,required.start,required.target].join("|");
