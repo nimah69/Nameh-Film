@@ -99,8 +99,8 @@
         "profile-arm-near": {
           "pose": "armFront",
           "pivot": [
-            220,
-            190
+            192,
+            196
           ],
           "min": -115,
           "max": 115
@@ -108,8 +108,8 @@
         "profile-forearm-near": {
           "pose": "forearm",
           "pivot": [
-            258,
-            245
+            200,
+            242
           ],
           "min": -145,
           "max": 145
@@ -117,8 +117,8 @@
         "profile-arm-far": {
           "pose": "armBack",
           "pivot": [
-            155,
-            190
+            172,
+            196
           ],
           "min": -115,
           "max": 115
@@ -126,8 +126,8 @@
         "profile-forearm-far": {
           "pose": "forearm",
           "pivot": [
-            130,
-            245
+            166,
+            242
           ],
           "min": -145,
           "max": 145

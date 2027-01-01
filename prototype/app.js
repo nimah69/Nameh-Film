@@ -37,10 +37,10 @@ function spriteMarkup(m,action,elapsed){
  return `<svg x="0" y="0" width="${m.width}" height="${m.height}" viewBox="${col*s.frameWidth} ${row*s.frameHeight} ${s.frameWidth} ${s.frameHeight}" preserveAspectRatio="none"><image href="${m.spriteUrl}" width="${width}" height="${height}"/></svg>`;
 }
 function constrainActorTravel(actor,manifest,camera){
- if(actor.action!=="walk"||!(actor.travelX>0))return actor;
+ if(actor.action!=="walk"||!(actor.walkTravelTotal>0))return actor;
  const width=manifest.width||360,scale=actor.scale||1,cameraScale=camera.scale||1;
  const rightWorld=540+(540+(camera.x||0))/cameraScale;
- const clearance=24,available=(rightWorld-actor.x-width*scale/2-clearance)/scale;
+ const clearance=width*scale*.25,available=(rightWorld-actor.x-width*scale/2-clearance)/scale;
  const plannedTravel=actor.walkTravelTotal??actor.travelX;
  if(available>=plannedTravel)return actor;
  const factor=Math.max(0,Math.min(1,available/Math.max(plannedTravel,1e-6)));
@@ -85,7 +85,7 @@ function applyProfileIK(node,actor,manifest,pose){
  const legs=locomotion.legs,targets=walkFootTargets(actor,legs,actor.walkStepRatio??locomotion.stepRatio??.7,actor.walkPelvisLiftRatio??locomotion.pelvisLiftRatio??0);
  pose.bodyY=targets.bodyDrop;
  for(const side of ["near","far"]){
-  const leg=legs[side],target=targets[side],solution=solveTwoBoneIK(leg.hip,leg.knee,leg.ankle,target,leg.bendDirection??1);
+  const leg=legs[side],target=targets[side],solution=solveTwoBoneIK(leg.hip,leg.knee,leg.ankle,target,-1);
   const thigh="profile-thigh-"+side,shin="profile-shin-"+side,ankle="profile-ankle-"+side;
   setJoint(node,thigh,solution.hipRotation,locomotion.joints[side].thigh);
   setJoint(node,shin,solution.kneeRotation,locomotion.joints[side].shin);
