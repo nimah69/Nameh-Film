@@ -102,21 +102,21 @@ export function actorPose(actor,time=0){
 }
 export function validateRuntime(story){
  const errors=[];
- if(!story||story.schemaVersion!=="1.1")errors.push("نسخه story.json پشتیبانی نمی‌شود.");
+ if(!story||story.schemaVersion!=="1.2")errors.push("نسخه story.json پشتیبانی نمی‌شود.");
  if(!story?.project||!(story.project.duration>0))errors.push("مدت پروژه معتبر نیست.");
  if(!Array.isArray(story?.scenes)||!story.scenes.length)errors.push("هیچ صحنه‌ای تعریف نشده است.");
  if(!story?.assets||!Array.isArray(story.assets.characters)||!Array.isArray(story.assets.backgrounds))errors.push("فهرست دارایی‌های پروژه معتبر نیست.");
  if(!story?.project||!(story.project.duration>0)||!Array.isArray(story?.scenes))return errors;
  const characterIds=new Set((story.assets?.characters??[]).map(x=>x.id)),backgroundIds=new Set((story.assets?.backgrounds??[]).map(x=>x.id));
- for(const background of story.assets?.backgrounds??[])if(!Number.isFinite(background.groundY)||background.groundY<0||background.groundY>1920)errors.push(`پس‌زمینه ${background.id}: groundY باید مختصات معتبر خط زمین باشد.`);
+ for(const background of story.assets?.backgrounds??[])if(!background.ground||!Number.isFinite(background.ground.y)||!Number.isFinite(background.ground.depth)||background.ground.y<0||background.ground.y>story.project.height)errors.push(`پس‌زمینه ${background.id}: سطح ایستادن معتبر نیست.`);
  for(const scene of story.scenes){
   if(!(scene.start<scene.end)||scene.end>story.project.duration)errors.push(`بازه صحنه ${scene.id} نامعتبر است.`);
   if(!Array.isArray(scene.shots))errors.push(`نماهای صحنه ${scene.id} معتبر نیستند.`);
   if(!backgroundIds.has(scene.background))errors.push(`پس‌زمینه ${scene.background} تعریف نشده است.`);
-  const background=story.assets.backgrounds.find(item=>item.id===scene.background);
+  const background=story.assets.backgrounds.find(item=>item.id===scene.background);\n  const targetIds=new Set((scene.targets??[]).map(target=>target.id));
   for(const shot of scene.shots??[])for(const actor of shot.actors??[]){
    if(!characterIds.has(actor.character))errors.push(`شخصیت ${actor.character} تعریف نشده است.`);
-   if(background&&Math.abs(actor.y-background.groundY)>0.5)errors.push(`داستان «${story.project.title}»، صحنه «${scene.id}»، زمان ${shot.start.toFixed(3)}s: پای شخصیت «${actor.character}» روی خط زمین پس‌زمینه «${background.id}» نیست.`);
+   if(background?.ground&&Math.abs(actor.y-background.ground.y)>0.5)errors.push(`داستان «${story.project.title}»، صحنه «${scene.id}»، زمان ${shot.start.toFixed(3)}s: پای شخصیت «${actor.character}» روی سطح ایستادن پس‌زمینه «${background.id}» نیست.`);\n   for(const action of actor.actions??[])if(action.target&&!targetIds.has(action.target))errors.push(`داستان «${story.project.title}»، صحنه «${scene.id}»، زمان ${action.start.toFixed(3)}s: هدف «${action.target}» تعریف نشده است.`);
   }
  }
  return errors;
