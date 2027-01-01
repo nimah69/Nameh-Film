@@ -69,5 +69,9 @@
     "strideLength": 96,
     "cycleDuration": 0.9,
     "legLength": 112
+  },
+  "orientation": {
+    "threeQuarterScale": 0.72,
+    "profileScale": 0.42
   }
 }
