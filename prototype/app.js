@@ -39,9 +39,9 @@ function actorMarkup(actor,index,camera={x:0,y:0,scale:1}){
  const m=characters.get(actor.character);if(!m)throw new Error(`دارایی شخصیت ${actor.character} بارگذاری نشده است.`);
  const width=m.width||360,height=m.height||420,pose=actorPose(actor,0);
  const facing=pose.facingScaleX??1,offset=width*(1-facing)/2;
- const content=m.type==="vector-svg"?\`<svg x="\${-width/2}" y="\${-height/2}" width="\${width}" height="\${height}" viewBox="\${m.viewBox}"><g transform="translate(\${offset} 0) scale(\${facing} 1)">\${m.vector.markup}</g></svg>\`:\`<g transform="translate(\${-width/2} \${-height/2})">\${spriteMarkup(m,actor.action,actor.actionElapsed)}</g>\`;
+ const content=m.type==="vector-svg"?`<svg x="${-width/2}" y="${-height/2}" width="${width}" height="${height}" viewBox="${m.viewBox}"><g transform="translate(${offset} 0) scale(${facing} 1)">${m.vector.markup}</g></svg>`:`<g transform="translate(${-width/2} ${-height/2})">${spriteMarkup(m,actor.action,actor.actionElapsed)}</g>`;
  const groundAnchor=camera.y+960+(actor.y-960)/camera.scale;
- return \`<g data-actor="\${index}" transform="translate(\${actor.x+actor.travelX} \${groundAnchor-(m.groundAnchorY??187)*actor.scale+pose.bodyY}) scale(\${actor.scale})">\${content}</g>\`;
+ return `<g data-actor="${index}" transform="translate(${actor.x+actor.travelX} ${groundAnchor-(m.groundAnchorY??187)*actor.scale+pose.bodyY}) scale(${actor.scale})">${content}</g>`;
 }
 function setJoint(actorNode,name,angle,definition){
  const svgName=name.replace(/[A-Z]/g,letter=>`-${letter.toLowerCase()}`);
@@ -67,14 +67,14 @@ function keepHandClearOfFace(node,manifest,pose){
 }
 function draw(frame){
  const camera=frame.shot?.camera??{x:0,y:0,scale:1},bg=frame.scene?backgrounds.get(frame.scene.background):null;
- const background=bg?\`<svg x="0" y="0" width="1080" height="1920" viewBox="\${bg.viewBox}" preserveAspectRatio="xMidY slice">\${bg.markup}</svg>\`:\`<rect width="1080" height="1920" fill="#dce8e7"/>\`;
+ const background=bg?`<svg x="0" y="0" width="1080" height="1920" viewBox="${bg.viewBox}" preserveAspectRatio="xMidY slice">${bg.markup}</svg>`:`<rect width="1080" height="1920" fill="#dce8e7"/>`;
  const ground=frame.scene?story.assets.backgrounds.find(item=>item.id===frame.scene.background)?.ground:null;
- const floor=ground?\`<path data-ground-surface="true" d="M0 \${ground.y} L1080 \${ground.y} L1080 \${Math.min(1920,ground.y+(ground.depth??470))} L0 \${Math.min(1920,ground.y+(ground.depth??470))} Z" fill="\${ground.color??"#9b8068"}" opacity="\${ground.opacity??0.72}"/><path d="M0 \${ground.y} H1080" stroke="\${ground.edgeColor??"#5f5146"}" stroke-width="8"/>\`:"";
- const targets=(frame.scene?.targets??[]).map(target=>\`<g data-target="\${target.id}"><rect x="\${target.x}" y="\${target.y}" width="\${target.width}" height="\${target.height}" rx="\${target.radius??5}" fill="\${target.color??"#e0b04b"}" stroke="\${target.stroke??"#493a2b"}" stroke-width="\${target.strokeWidth??8}"/><path d="M\${target.x+target.width/2} \${target.y+target.height*.2}V\${target.y+target.height*.8} M\${target.x+target.width*.2} \${target.y+target.height/2}H\${target.x+target.width*.8}" stroke="\${target.markColor??"#493a2b"}" stroke-width="4"/></g>\`).join("");
- svg.innerHTML=\`<rect width="1080" height="1920" fill="#dce8e7"/>\${background}\${floor}\${targets}<g transform="translate(\${-camera.x} \${-camera.y}) translate(540 960) scale(\${camera.scale}) translate(-540 -960)">\${frame.actors.map((actor,index)=>actorMarkup(actor,index,camera)).join("")}</g>\`;
+ const floor=ground?`<path data-ground-surface="true" d="M0 ${ground.y} L1080 ${ground.y} L1080 ${Math.min(1920,ground.y+(ground.depth??470))} L0 ${Math.min(1920,ground.y+(ground.depth??470))} Z" fill="${ground.color??"#9b8068"}" opacity="${ground.opacity??0.72}"/><path d="M0 ${ground.y} H1080" stroke="${ground.edgeColor??"#5f5146"}" stroke-width="8"/>`:"";
+ const targets=(frame.scene?.targets??[]).map(target=>`<g data-target="${target.id}"><rect x="${target.x}" y="${target.y}" width="${target.width}" height="${target.height}" rx="${target.radius??5}" fill="${target.color??"#e0b04b"}" stroke="${target.stroke??"#493a2b"}" stroke-width="${target.strokeWidth??8}"/><path d="M${target.x+target.width/2} ${target.y+target.height*.2}V${target.y+target.height*.8} M${target.x+target.width*.2} ${target.y+target.height/2}H${target.x+target.width*.8}" stroke="${target.markColor??"#493a2b"}" stroke-width="4"/></g>`).join("");
+ svg.innerHTML=`<rect width="1080" height="1920" fill="#dce8e7"/>${background}${floor}<g transform="translate(${-camera.x} ${-camera.y}) translate(540 960) scale(${camera.scale}) translate(-540 -960)">${targets}${frame.actors.map((actor,index)=>actorMarkup(actor,index,camera)).join("")}</g>`;
  frame.actors.forEach((actor,index)=>{
   const m=characters.get(actor.character);if(m?.type!=="vector-svg"||!m.rig)return;
-  const node=svg.querySelector(\`[data-actor="\${index}"]\`),pose=actorPose(actor,frame.time);
+  const node=svg.querySelector(`[data-actor="${index}"]`),pose=actorPose(actor,frame.time);
   if(node.querySelector('[data-rig="torso"]'))setJoint(node,"torso",0,m.rig.torso);
   for(const joint of ["head","armFront","forearm","armBack","legFront","legBack"])if(m.rig[joint])setJoint(node,joint,pose[joint]??0,m.rig[joint]);
   if(m.rig.head&&m.rig.armFront&&m.rig.forearm)keepHandClearOfFace(node,m,pose);
