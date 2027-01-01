@@ -421,6 +421,10 @@
           "type": "number",
           "exclusiveMinimum": 0,
           "maximum": 1000
+        },
+        "travel": {
+          "type": "boolean",
+          "description": "Whether a walk action translates the actor through the scene; false keeps the gait in place."
         }
       }
     },
