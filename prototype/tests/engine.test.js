@@ -134,6 +134,17 @@ test("manifest-derived gait adapts to short, long and large-head character rigs 
    assert.equal(solved.reachable,true,id+" "+side);
   }
   assert.ok(Number.isFinite(actorPose(frame).armFront));
+  for(const side of ["near","far"]){
+   const phases=side==="near"?[.05,.25,.45]:[.55,.75,.95];
+   const world=[];
+   for(const phase of phases){
+    const sample=resolveFrame(local,phase*.9,rigs).actors[0];
+    const feet=walkFootTargets(sample,manifest.views.profile.locomotion.legs,sample.walkStepRatio,sample.walkPelvisLiftRatio);
+    world.push(feet[side].x+sample.travelX);
+   }
+   const tolerance=legLength*1e-4;
+   assert.ok(Math.max(...world)-Math.min(...world)<=tolerance,id+" "+side+" stance-foot slip");
+  }
  }
 });
 test("walk action can animate in place without translating the actor",()=>{
