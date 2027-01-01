@@ -37,14 +37,9 @@ function spriteMarkup(m,action,elapsed){
  return `<svg x="0" y="0" width="${m.width}" height="${m.height}" viewBox="${col*s.frameWidth} ${row*s.frameHeight} ${s.frameWidth} ${s.frameHeight}" preserveAspectRatio="none"><image href="${m.spriteUrl}" width="${width}" height="${height}"/></svg>`;
 }
 function constrainActorTravel(actor,manifest,camera){
- if(actor.action!=="walk"||!(actor.walkTravelTotal>0))return actor;
- const width=manifest.width||360,scale=actor.scale||1,cameraScale=camera.scale||1;
- const rightWorld=540+(540+(camera.x||0))/cameraScale;
- const clearance=width*scale*.25,available=(rightWorld-actor.x-width*scale/2-clearance)/scale;
- const plannedTravel=actor.walkTravelTotal??actor.travelX;
- if(available>=plannedTravel)return actor;
- const factor=Math.max(0,Math.min(1,available/Math.max(plannedTravel,1e-6)));
- return {...actor,travelX:actor.travelX*factor,walkStride:(actor.walkStride??0)*factor,walkStepRatio:Math.max(Number.EPSILON,(actor.walkStepRatio??manifest.views?.profile?.locomotion?.stepRatio??.7)*factor)};
+ // Gait geometry is character data, never compressed to hide a framing error.
+ // Keep this compatibility hook as a no-op; preflight must reject out-of-frame motion.
+ return actor;
 }
 function actorMarkup(actor,index,camera={x:0,y:0,scale:1}){
  const m=characters.get(actor.character);if(!m)throw new Error(`دارایی شخصیت ${actor.character} بارگذاری نشده است.`);

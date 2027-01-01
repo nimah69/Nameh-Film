@@ -7,6 +7,7 @@ on:
       - feat/hammer-motion-v2
       - feat/audio-engine
       - feat/gait-rebuild
+      - feat/visual-overhaul
     paths:
       - "prototype/**"
       - "stories/**"
@@ -75,22 +76,26 @@ jobs:
       - name: Run JavaScript tests
         run: npm test
 
-      - name: Validate and render the three gait acceptance stories locally
+      - name: Validate and render every story in the repository
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p dist
-          for story in stories/gait-short-leg.json stories/gait-long-leg.json stories/gait-big-head.json stories/profile-walk.json; do
-            test -f "$story"
-            python tools/generate_audio.py --story "$story"
+          mapfile -d '' stories < <(find stories -type f -name '*.json' -print0 | sort -z)
+          if ((${#stories[@]} == 0)); then
+            echo 'No story JSON files found' >&2
+            exit 1
+          fi
+          for story in "${stories[@]}"; do
             python tools/validate_story.py --check-assets "$story"
-            safe_name="${story##*/}"
+            python tools/generate_audio.py --story "$story"
+            safe_name="${story#stories/}"
             safe_name="${safe_name%.json}"
+            safe_name="${safe_name//\//__}"
             python prototype/render_video.py --story "$story" --output "dist/$safe_name.mp4"
             test -s "dist/$safe_name.mp4"
             test -s "dist/$safe_name-framesheet.jpg"
           done
-
       - name: Upload all story renders and frame sheets
         uses: actions/upload-artifact@v4
         with:
