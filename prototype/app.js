@@ -37,11 +37,11 @@ function spriteMarkup(m,action,elapsed){
 }
 function actorMarkup(actor,index,camera={x:0,y:0,scale:1}){
  const m=characters.get(actor.character);if(!m)throw new Error(`دارایی شخصیت ${actor.character} بارگذاری نشده است.`);
- const width=m.width||360,height=m.height||420,pose=actorPose(actor,0);
+ const width=m.width||360,height=m.height||420,pose=actorPose(actor,0,m.orientation);
  const facing=pose.facingScaleX??1,offset=width*(1-facing)/2;
  const content=m.type==="vector-svg"?`<svg x="${-width/2}" y="${-height/2}" width="${width}" height="${height}" viewBox="${m.viewBox}"><g transform="translate(${offset} 0) scale(${facing} 1)">${m.vector.markup}</g></svg>`:`<g transform="translate(${-width/2} ${-height/2})">${spriteMarkup(m,actor.action,actor.actionElapsed)}</g>`;
  const groundAnchor=camera.y+960+(actor.y-960)/camera.scale;
- return `<g data-actor="${index}" transform="translate(${actor.x+actor.travelX} ${groundAnchor-(m.groundAnchorY??187)*actor.scale+pose.bodyY}) scale(${actor.scale})">${content}</g>`;
+ return `<g data-actor="${index}" transform="translate(${actor.x+actor.travelX} ${groundAnchor-m.groundAnchorY*actor.scale+pose.bodyY}) scale(${actor.scale})">${content}</g>`;
 }
 function setJoint(actorNode,name,angle,definition){
  const svgName=name.replace(/[A-Z]/g,letter=>`-${letter.toLowerCase()}`);
@@ -74,7 +74,7 @@ function draw(frame){
  svg.innerHTML=`<rect width="1080" height="1920" fill="#dce8e7"/>${background}${floor}<g transform="translate(${-camera.x} ${-camera.y}) translate(540 960) scale(${camera.scale}) translate(-540 -960)">${targets}${frame.actors.map((actor,index)=>actorMarkup(actor,index,camera)).join("")}</g>`;
  frame.actors.forEach((actor,index)=>{
   const m=characters.get(actor.character);if(m?.type!=="vector-svg"||!m.rig)return;
-  const node=svg.querySelector(`[data-actor="${index}"]`),pose=actorPose(actor,frame.time);
+  const node=svg.querySelector(`[data-actor="${index}"]`),pose=actorPose(actor,frame.time,m.orientation);
   if(node.querySelector('[data-rig="torso"]'))setJoint(node,"torso",0,m.rig.torso);
   for(const joint of ["head","armFront","forearm","armBack","legFront","legBack"])if(m.rig[joint])setJoint(node,joint,pose[joint]??0,m.rig[joint]);
   if(m.rig.head&&m.rig.armFront&&m.rig.forearm)keepHandClearOfFace(node,m,pose);
