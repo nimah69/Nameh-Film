@@ -123,6 +123,7 @@ async def render(output: Path, story_path: Path) -> None:
                     await page.evaluate(
                         "() => document.fonts.ready.then(() => true)"
                     )
+                    await page.evaluate("() => window.__NAMEH_FILM_RENDER__.preflight()")
                     viewer = page.locator(".viewer")
                     for index in range(frame_count):
                         timestamp = index / fps
