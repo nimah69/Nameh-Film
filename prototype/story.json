@@ -133,8 +133,14 @@
               "scale": 1.2,
               "actions": [
                 {
-                  "type": "react",
+                  "type": "turn",
                   "start": 8,
+                  "end": 9,
+                  "facing": "profile-right"
+                },
+                {
+                  "type": "react",
+                  "start": 9,
                   "end": 10
                 }
               ],
