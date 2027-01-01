@@ -148,7 +148,8 @@
             "additionalProperties": false,
             "required": [
               "id",
-              "src"
+              "src",
+              "groundY"
             ],
             "properties": {
               "id": {
@@ -156,6 +157,11 @@
               },
               "src": {
                 "$ref": "#/$defs/relativePath"
+              },
+              "groundY": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1920
               }
             }
           }
