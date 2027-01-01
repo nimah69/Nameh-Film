@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.1",
+  "schemaVersion": "1.2",
   "project": {
     "id": "mobile-worker-demo",
     "title": "کارگر ساختمانی - نمونه موتور موبایل",
@@ -20,7 +20,13 @@
       {
         "id": "worksite",
         "src": "assets/backgrounds/worksite.svg",
-        "groundY": 1390
+        "ground": {
+          "y": 1390,
+          "depth": 530,
+          "color": "#c6a77d",
+          "opacity": 1,
+          "edgeColor": "#5f5146"
+        }
       }
     ],
     "audio": [
@@ -74,7 +80,10 @@
                   "start": 2,
                   "end": 3.5
                 }
-              ]
+              ],
+              "strideLength": 96,
+              "cycleDuration": 0.9,
+              "legLength": 112
             }
           ]
         },
@@ -97,9 +106,13 @@
                 {
                   "type": "hammer",
                   "start": 3.5,
-                  "end": 8
+                  "end": 8,
+                  "target": "worksite-bolt"
                 }
-              ]
+              ],
+              "strideLength": 96,
+              "cycleDuration": 0.9,
+              "legLength": 112
             }
           ]
         },
@@ -124,9 +137,24 @@
                   "start": 8,
                   "end": 10
                 }
-              ]
+              ],
+              "strideLength": 96,
+              "cycleDuration": 0.9,
+              "legLength": 112
             }
           ]
+        }
+      ],
+      "targets": [
+        {
+          "id": "worksite-bolt",
+          "x": 950,
+          "y": 1320,
+          "width": 90,
+          "height": 70,
+          "color": "#d8a24a",
+          "stroke": "#493a2b",
+          "markColor": "#493a2b"
         }
       ]
     }
