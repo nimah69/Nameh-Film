@@ -49,15 +49,35 @@ function setJoint(actorNode,name,angle,definition){
  const [x,y]=definition.pivot,clamped=Math.max(definition.min??-180,Math.min(definition.max??180,angle));
  node.setAttribute("transform",`rotate(${clamped} ${x} ${y})`);
 }
+function keepHandClearOfFace(node,manifest,pose){
+ const head=node.querySelector('[data-rig="head"]'),hand=node.querySelector('[data-rig="forearm"]');
+ if(!head||!hand)return;
+ const overlaps=()=>intersects(rectInStage(head),rectInStage(hand));
+ if(!overlaps())return;
+ const armBase=pose.armFront??0,foreBase=pose.forearm??0,limits=manifest.rig;
+ const offsets=[0,-15,15,-30,30,-45,45,-60,60,-90,90,-120,120,180,-180];
+ let best=null;
+ for(const armOffset of offsets)for(const foreOffset of offsets){
+  const arm=armBase+armOffset,fore=foreBase+foreOffset;
+  setJoint(node,"armFront",arm,limits.armFront);setJoint(node,"forearm",fore,limits.forearm);
+  if(!overlaps()){const cost=armOffset*armOffset+foreOffset*foreOffset;if(!best||cost<best.cost)best={arm,fore,cost};}
+ }
+ if(best){setJoint(node,"armFront",best.arm,limits.armFront);setJoint(node,"forearm",best.fore,limits.forearm);}
+ else{setJoint(node,"armFront",armBase,limits.armFront);setJoint(node,"forearm",foreBase,limits.forearm);}
+}
 function draw(frame){
  const camera=frame.shot?.camera??{x:0,y:0,scale:1},bg=frame.scene?backgrounds.get(frame.scene.background):null;
- const background=bg?`<svg x="0" y="0" width="1080" height="1920" viewBox="${bg.viewBox}" preserveAspectRatio="xMidYMid slice">${bg.markup}</svg>`:`<rect width="1080" height="1920" fill="#dce8e7"/>`;
- svg.innerHTML=`<rect width="1080" height="1920" fill="#dce8e7"/>${background}<g transform="translate(${-camera.x} ${-camera.y}) translate(540 960) scale(${camera.scale}) translate(-540 -960)">${frame.actors.map((actor,index)=>actorMarkup(actor,index,camera)).join("")}</g>`;
+ const background=bg?\`<svg x="0" y="0" width="1080" height="1920" viewBox="\${bg.viewBox}" preserveAspectRatio="xMidY slice">\${bg.markup}</svg>\`:\`<rect width="1080" height="1920" fill="#dce8e7"/>\`;
+ const ground=frame.scene?story.assets.backgrounds.find(item=>item.id===frame.scene.background)?.ground:null;
+ const floor=ground?\`<path data-ground-surface="true" d="M0 \${ground.y} L1080 \${ground.y} L1080 \${Math.min(1920,ground.y+(ground.depth??470))} L0 \${Math.min(1920,ground.y+(ground.depth??470))} Z" fill="\${ground.color??"#9b8068"}" opacity="\${ground.opacity??0.72}"/><path d="M0 \${ground.y} H1080" stroke="\${ground.edgeColor??"#5f5146"}" stroke-width="8"/>\`:"";
+ const targets=(frame.scene?.targets??[]).map(target=>\`<g data-target="\${target.id}"><rect x="\${target.x}" y="\${target.y}" width="\${target.width}" height="\${target.height}" rx="\${target.radius??5}" fill="\${target.color??"#e0b04b"}" stroke="\${target.stroke??"#493a2b"}" stroke-width="\${target.strokeWidth??8}"/><path d="M\${target.x+target.width/2} \${target.y+target.height*.2}V\${target.y+target.height*.8} M\${target.x+target.width*.2} \${target.y+target.height/2}H\${target.x+target.width*.8}" stroke="\${target.markColor??"#493a2b"}" stroke-width="4"/></g>\`).join("");
+ svg.innerHTML=\`<rect width="1080" height="1920" fill="#dce8e7"/>\${background}\${floor}\${targets}<g transform="translate(\${-camera.x} \${-camera.y}) translate(540 960) scale(\${camera.scale}) translate(-540 -960)">\${frame.actors.map((actor,index)=>actorMarkup(actor,index,camera)).join("")}</g>\`;
  frame.actors.forEach((actor,index)=>{
   const m=characters.get(actor.character);if(m?.type!=="vector-svg"||!m.rig)return;
-  const node=svg.querySelector(`[data-actor="${index}"]`),pose=actorPose(actor,frame.time);
+  const node=svg.querySelector(\`[data-actor="\${index}"]\`),pose=actorPose(actor,frame.time);
   if(node.querySelector('[data-rig="torso"]'))setJoint(node,"torso",0,m.rig.torso);
   for(const joint of ["head","armFront","forearm","armBack","legFront","legBack"])if(m.rig[joint])setJoint(node,joint,pose[joint]??0,m.rig[joint]);
+  if(m.rig.head&&m.rig.armFront&&m.rig.forearm)keepHandClearOfFace(node,m,pose);
  });
  subtitle.textContent=frame.subtitle?.text??"";subtitle.hidden=!frame.subtitle;
 }
