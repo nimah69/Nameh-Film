@@ -69,7 +69,8 @@ test("two-bone IK reaches the requested ankle and returns stable joint rotations
  assert.equal(solved.reachable,true);
  assert.ok(Number.isFinite(solved.hipRotation));
  assert.ok(Number.isFinite(solved.kneeRotation));
- assert.ok(Math.abs(Math.hypot(solved.target.x-leg.hip.x,solved.target.y-leg.hip.y)-Math.hypot(solved.knee.x-leg.hip.x,solved.knee.y-leg.hip.y)-Math.hypot(solved.target.x-solved.knee.x,solved.target.y-solved.knee.y))<.01);
+ assert.ok(Math.abs(Math.hypot(solved.knee.x-leg.hip.x,solved.knee.y-leg.hip.y)-Math.hypot(leg.knee.x-leg.hip.x,leg.knee.y-leg.hip.y))<.01);
+ assert.ok(Math.abs(Math.hypot(solved.target.x-solved.knee.x,solved.target.y-solved.knee.y)-Math.hypot(leg.ankle.x-leg.knee.x,leg.ankle.y-leg.knee.y))<.01);
 });
 test("walk foot targets keep each stance foot fixed in world space and respect 0.6-0.8 leg ratio",()=>{
  const legs={near:{hip:{x:190,y:286},knee:{x:204,y:350},ankle:{x:220,y:383},bendDirection:-1},far:{hip:{x:160,y:286},knee:{x:151,y:350},ankle:{x:149,y:383},bendDirection:1}};
