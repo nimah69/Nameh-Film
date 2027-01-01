@@ -58,13 +58,9 @@
                 {
                   "type": "walk",
                   "start": 0,
-                  "end": 3.6,
-                  "cycleDuration": 0.9
+                  "end": 3.6
                 }
-              ],
-              "cycleDuration": 0.9,
-              "strideLength": 156.8,
-              "legLength": 112
+              ]
             }
           ]
         }
