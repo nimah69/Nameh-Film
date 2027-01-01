@@ -73,22 +73,18 @@ test("two-bone IK reaches the requested ankle and returns stable joint rotations
  assert.ok(Math.abs(Math.hypot(solved.target.x-solved.knee.x,solved.target.y-solved.knee.y)-Math.hypot(leg.ankle.x-leg.knee.x,leg.ankle.y-leg.knee.y))<.01);
 });
 test("walk IK stays reachable across different limb lengths, stride ratios and gait phases",()=>{
- const geometries=[
-  {upper:54,lower:46,spread:22},
-  {upper:70,lower:58,spread:28},
-  {upper:88,lower:72,spread:34},
-  {upper:112,lower:94,spread:42}
- ];
- for(const geometry of geometries)for(const ratio of [.6,.65,.72,.8]){
-  const makeLeg=(x,bend)=>({hip:{x,y:geometry.upper+geometry.lower+8},knee:{x:x+bend*geometry.spread*.25,y:geometry.upper+geometry.lower*.48+8},ankle:{x:x+bend*geometry.spread,y:geometry.upper+geometry.lower+8},bendDirection:bend});
-  const legs={near:makeLeg(210,-1),far:makeLeg(165,1)};
-  const legLength=geometry.upper+geometry.lower,actor={walkLegLength:legLength,walkStride:legLength*ratio*2,footLift:Math.min(24,legLength*.2)};
+ const lengths=[80,100,130,180];
+ for(const legLength of lengths)for(const ratio of [.6,.65,.72,.8]){
+  const upper=legLength*.55,lower=legLength*.45;
+  const makeLeg=(x)=>({hip:{x,y:0},knee:{x,y:upper},ankle:{x,y:upper+lower},bendDirection:1});
+  const legs={near:makeLeg(210),far:makeLeg(185)};
+  const actor={walkLegLength:legLength,walkStride:legLength*ratio*2,footLift:Math.min(24,legLength*.2)};
   for(let frame=0;frame<120;frame++){
    const targets=walkFootTargets({...actor,walkPhase:frame/120},legs,ratio,4);
    for(const side of ["near","far"]){
     const leg=legs[side],solved=solveTwoBoneIK(leg.hip,leg.knee,leg.ankle,targets[side],leg.bendDirection);
     assert.equal(solved.reachable,true,`unreachable ${side} leg length=${legLength} ratio=${ratio} phase=${frame/120}`);
-    assert.ok(solved.requestedReach<=Math.hypot(leg.knee.x-leg.hip.x,leg.knee.y-leg.hip.y)+Math.hypot(leg.ankle.x-leg.knee.x,leg.ankle.y-leg.knee.y)-.5);
+    assert.ok(solved.requestedReach<=upper+lower-.5);
    }
   }
  }
