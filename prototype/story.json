@@ -83,7 +83,7 @@
               ],
               "strideLength": 96,
               "cycleDuration": 0.9,
-              "legLength": 112
+              "legLength": 94
             }
           ]
         },
@@ -112,7 +112,7 @@
               ],
               "strideLength": 96,
               "cycleDuration": 0.9,
-              "legLength": 112
+              "legLength": 94
             }
           ]
         },
@@ -140,7 +140,7 @@
               ],
               "strideLength": 96,
               "cycleDuration": 0.9,
-              "legLength": 112
+              "legLength": 94
             }
           ]
         }
