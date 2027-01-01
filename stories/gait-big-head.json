@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "1.2",
+  "project": {
+    "id": "gait-big-head",
+    "title": "آزمون راه‌رفتن شخصیت سر‌بزرگ",
+    "language": "fa-IR",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "duration": 3.6
+  },
+  "assets": {
+    "characters": [
+      {
+        "id": "large-head",
+        "manifest": "../prototype/assets/characters/construction-worker/character-head.json"
+      }
+    ],
+    "backgrounds": [
+      {
+        "id": "worksite",
+        "src": "../prototype/assets/backgrounds/worksite.svg",
+        "ground": {
+          "y": 1390,
+          "depth": 530,
+          "color": "#c6a77d",
+          "opacity": 0.24,
+          "edgeColor": "#5f5146"
+        }
+      }
+    ],
+    "audio": []
+  },
+  "scenes": [
+    {
+      "id": "gait-big-head",
+      "start": 0,
+      "end": 3.6,
+      "background": "worksite",
+      "shots": [
+        {
+          "id": "walk-moving",
+          "start": 0,
+          "end": 3.6,
+          "camera": {
+            "x": 0,
+            "y": 0,
+            "scale": 1
+          },
+          "actors": [
+            {
+              "character": "large-head",
+              "x": 280,
+              "y": 1390,
+              "scale": 1.2,
+              "facing": "profile-right",
+              "actions": [
+                {
+                  "type": "walk",
+                  "start": 0,
+                  "end": 3.6,
+                  "travel": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "audioCues": [],
+  "subtitles": []
+}
