@@ -37,6 +37,7 @@ try {
  const ready=await page.evaluate(()=>Boolean(window.__NAMEH_FILM_RENDER__));
  if(!ready)throw new Error("Animation app failed to load: "+(await page.locator("#status").innerText()));
  await page.addStyleTag({content:".app{width:560px!important;padding:0!important;display:block!important}.app>header,.controls,footer{display:none!important}.viewer{width:540px!important;height:960px!important;max-height:none!important;aspect-ratio:auto!important;margin:0!important;border:0!important;border-radius:0!important}body{margin:0!important;background:#000!important}"});
+ await page.evaluate("() => window.__NAMEH_FILM_RENDER__.preflight()");
  const viewer=page.locator(".viewer");
  for(let i=0;i<frameCount;i++){
   const t=i/fps;
