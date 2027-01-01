@@ -49,21 +49,20 @@ function setJoint(actorNode,name,angle,definition){
  const [x,y]=definition.pivot,clamped=Math.max(definition.min??-180,Math.min(definition.max??180,angle));
  node.setAttribute("transform",`rotate(${clamped} ${x} ${y})`);
 }
+const handClearanceOffsets=[0,-15,15,-30,30,-45,45,-60,60,-90,90,-120,120,180,-180];
+const handClearancePairs=handClearanceOffsets.flatMap(armOffset=>handClearanceOffsets.map(foreOffset=>({armOffset,foreOffset,cost:armOffset*armOffset+foreOffset*foreOffset}))).sort((a,b)=>a.cost-b.cost);
 function keepHandClearOfFace(node,manifest,pose){
  const head=node.querySelector('[data-rig="head"]'),hand=node.querySelector('[data-rig="forearm"]');
  if(!head||!hand)return;
  const overlaps=()=>intersects(rectInStage(head),rectInStage(hand));
  if(!overlaps())return;
  const armBase=pose.armFront??0,foreBase=pose.forearm??0,limits=manifest.rig;
- const offsets=[0,-15,15,-30,30,-45,45,-60,60,-90,90,-120,120,180,-180];
- let best=null;
- for(const armOffset of offsets)for(const foreOffset of offsets){
-  const arm=armBase+armOffset,fore=foreBase+foreOffset;
-  setJoint(node,"armFront",arm,limits.armFront);setJoint(node,"forearm",fore,limits.forearm);
-  if(!overlaps()){const cost=armOffset*armOffset+foreOffset*foreOffset;if(!best||cost<best.cost)best={arm,fore,cost};}
+ for(const candidate of handClearancePairs){
+  setJoint(node,"armFront",armBase+candidate.armOffset,limits.armFront);
+  setJoint(node,"forearm",foreBase+candidate.foreOffset,limits.forearm);
+  if(!overlaps())return;
  }
- if(best){setJoint(node,"armFront",best.arm,limits.armFront);setJoint(node,"forearm",best.fore,limits.forearm);}
- else{setJoint(node,"armFront",armBase,limits.armFront);setJoint(node,"forearm",foreBase,limits.forearm);}
+ setJoint(node,"armFront",armBase,limits.armFront);setJoint(node,"forearm",foreBase,limits.forearm);
 }
 function draw(frame){
  const camera=frame.shot?.camera??{x:0,y:0,scale:1},bg=frame.scene?backgrounds.get(frame.scene.background):null;
