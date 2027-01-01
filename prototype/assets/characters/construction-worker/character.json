@@ -188,7 +188,7 @@
             },
             "bendDirection": 1,
             "foot": {
-              "groundOffset": 19.6,
+              "groundOffset": 20.8,
               "heel": {
                 "x": -29,
                 "y": 19
@@ -218,7 +218,7 @@
             },
             "bendDirection": 1,
             "foot": {
-              "groundOffset": 19.6,
+              "groundOffset": 20.8,
               "heel": {
                 "x": -33,
                 "y": 19
