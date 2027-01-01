@@ -3,7 +3,7 @@
   "id": "long-leg",
   "name": "شخصیت پابلند",
   "type": "vector-svg",
-  "src": "character.svg",
+  "src": "character-tall.svg",
   "viewBox": "0 0 360 420",
   "width": 360,
   "height": 450,
@@ -67,7 +67,7 @@
     }
   },
   "notes": "شخصیت مرجع موتور ۰.۴؛ کارگر انسانی دوبعدی با سر، تنه، دو بازو، ساعد و دو پا در گروه‌های SVG مستقل.",
-  "groundAnchorY": 384,
+  "groundAnchorY": 401,
   "orientation": {
     "threeQuarterScale": 0.72,
     "profileScale": 0.42
