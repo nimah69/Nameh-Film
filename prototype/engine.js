@@ -13,22 +13,23 @@ export function resolveFrame(story,time,characterManifests){
   const segmentLength=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
   const measuredLeg=limbs?.near?segmentLength(limbs.near.hip,limbs.near.knee)+segmentLength(limbs.near.knee,limbs.near.ankle):undefined;
   const measuredArm=gait?.arms?.near?segmentLength(gait.arms.near.shoulder,gait.arms.near.elbow)+segmentLength(gait.arms.near.elbow,gait.arms.near.wrist):undefined;
-  const characterLegLength=measuredLeg??manifest?.locomotion?.legLength??actor.legLength;
+  const characterLegLength=measuredLeg;
+  if(action?.type==="walk"&&(!(characterLegLength>0)||!(measuredArm>0)||!(characterStepRatio>0)||!(gait?.footLiftRatio>0)))throw new Error(`Character ${actor.character} is missing valid limb proportions in its manifest`);
   if(action?.type==="walk"&&!(characterLegLength>0))throw new Error(`Character ${actor.character} is missing measured leg geometry in its manifest`);
-  const characterStepRatio=gait?.stepRatio??manifest?.locomotion?.stepRatio??actor.stepRatio??.7;
-  const characterCycle=manifest?.locomotion?.cycleDuration??actor.cycleDuration??.9;
+  const characterStepRatio=gait?.stepRatio??manifest?.locomotion?.stepRatio??.7;
+  const characterCycle=manifest?.locomotion?.cycleDuration??.9;
   const previous=action?(actor.actions??[]).find(item=>Math.abs(item.end-action.start)<1e-6):null;
   const transitionDuration=Math.min(.2,duration*.25),actionProgress=duration>0?Math.max(0,Math.min(1,elapsed/duration)):0;
   let travelX=0,walkPhase=0,walkTravelTotal=0,walkLegLength=characterLegLength,walkStepRatio=characterStepRatio;
   let walkStride=walkLegLength*walkStepRatio*2;
-  for(const item of actor.actions??[])if(item.type==="walk"&&item.end<=sampleTime&&item.travel!==false){const cycle=item.cycleDuration??characterCycle,ratio=item.stepRatio??walkStepRatio,stride=walkLegLength*ratio*2;travelX+=(item.end-item.start)/cycle*stride;}
-  if(action?.type==="walk"){const cycle=action.cycleDuration??characterCycle;walkStepRatio=action.stepRatio??walkStepRatio;walkStride=walkLegLength*walkStepRatio*2;const walkElapsed=Math.max(0,elapsed/cycle);walkPhase=walkElapsed%1;if(action.travel!==false){travelX+=walkElapsed*walkStride;walkTravelTotal=travelX+Math.max(0,duration-elapsed)/cycle*walkStride;}else{walkTravelTotal=0;}}
+  for(const item of actor.actions??[])if(item.type==="walk"&&item.end<=sampleTime&&item.travel!==false){const cycle=characterCycle,stride=walkLegLength*walkStepRatio*2;travelX+=(item.end-item.start)/cycle*stride;}
+  if(action?.type==="walk"){const cycle=characterCycle;walkStride=walkLegLength*walkStepRatio*2;const walkElapsed=Math.max(0,elapsed/cycle);walkPhase=walkElapsed%1;if(action.travel!==false){travelX+=walkElapsed*walkStride;walkTravelTotal=travelX+Math.max(0,duration-elapsed)/cycle*walkStride;}else{walkTravelTotal=0;}}
   const facingNames={front:0,"three-quarter-left":-45,"profile-left":-90,"three-quarter-right":45,"profile-right":90};
   const completedTurn=[...(actor.actions??[])].filter(item=>item.type==="turn"&&item.end<=sampleTime).at(-1);
   const baseFacing=completedTurn?.facing??actor.facing??"front";
   const fromFacing=facingNames[baseFacing]??0,toFacing=facingNames[action?.facing??baseFacing]??fromFacing;
   const facingAngle=action?.type==="turn"?fromFacing+(toFacing-fromFacing)*actionProgress:fromFacing;
-  return {...actor,action:action?.type??"idle",actionProgress,travelX,walkPhase,walkStride,walkLegLength,walkStepRatio,walkTravelTotal,walkArmLength:measuredArm??manifest?.locomotion?.armLength??null,walkFootLiftRatio:gait?.footLiftRatio??.2,walkPelvisLiftRatio:gait?.pelvisLiftRatio??0,facingAngle,target:action?.target??null,actionStart:action?.start??null,actionElapsed:elapsed,actionDuration:duration,previousAction:previous?.type??null,transitionProgress:previous&&transitionDuration>0?Math.max(0,Math.min(1,elapsed/transitionDuration)):1};
+  return {...actor,action:action?.type??"idle",actionProgress,travelX,walkPhase,walkStride,walkLegLength,walkStepRatio,walkTravelTotal,walkArmLength:measuredArm??manifest?.locomotion?.armLength??null,walkFootLiftRatio:gait?.footLiftRatio,walkPelvisLiftRatio:gait?.pelvisLiftRatio??0,facingAngle,target:action?.target??null,actionStart:action?.start??null,actionElapsed:elapsed,actionDuration:duration,previousAction:previous?.type??null,transitionProgress:previous&&transitionDuration>0?Math.max(0,Math.min(1,elapsed/transitionDuration)):1};
  });
  return{time:t,scene,shot,actors,subtitle:activeAt(story.subtitles??[],sampleTime)};
 }
@@ -114,7 +115,8 @@ export function actorPose(actor,time=0,orientation={}){
   }
   pose.bodyY=-legLength*(1-Math.cos(supportAngle));pose.torsoLean=-3;
   const armLength=actor.walkArmLength;
-  const armSwing=Number.isFinite(armLength)?Math.atan2(armLength*.22,legLength)*180/Math.PI:24;
+  if(!(armLength>0))throw new Error("Walking pose requires manifest-derived arm length");
+  const armSwing=Math.atan2(armLength*.22,legLength)*180/Math.PI;
   pose.armFront=-Math.sin(phase*Math.PI*2)*armSwing;pose.armBack=-pose.armFront;pose.forearm=Math.max(0,Math.sin(phase*Math.PI*2))*armSwing*.375;
  }
  const direction=facingAngle<0?-1:1,angle=Math.min(90,Math.abs(facingAngle)),threeQuarter=orientation.threeQuarterScale??.72,profile=orientation.profileScale??.42,profileScale=angle<=45?1+(threeQuarter-1)*(angle/45):threeQuarter+(profile-threeQuarter)*((angle-45)/45);
