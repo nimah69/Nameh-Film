@@ -42,11 +42,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg espeak-ng
           espeak-ng --voices=fa
-      - name: Generate shared audio and story-configured voiceover
-        run: |
-          python tools/generate_audio.py --story prototype/story.json
-          python tools/generate_audio.py --story stories/eiffel-tower.json
-          python tools/generate_audio.py --story stories/voiceover-test.json
+      - name: Generate shared audio and voiceover fixtures
+        run: python tools/generate_audio.py
       - name: Validate all stories and referenced assets
         run: |
           python tools/validate_story.py --check-assets prototype/story.json
