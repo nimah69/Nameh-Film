@@ -40,10 +40,11 @@ function constrainActorTravel(actor,manifest,camera){
  if(actor.action!=="walk"||!(actor.travelX>0))return actor;
  const width=manifest.width||360,scale=actor.scale||1,cameraScale=camera.scale||1;
  const rightWorld=540+(540+(camera.x||0))/cameraScale;
- const available=(rightWorld-actor.x-width*scale/2)/scale;
- if(available>=actor.travelX)return actor;
- const factor=Math.max(0,Math.min(1,available/actor.travelX));
- return {...actor,travelX:Math.max(0,available),walkStride:(actor.walkStride??0)*factor};
+ const clearance=24,available=(rightWorld-actor.x-width*scale/2-clearance)/scale;
+ const plannedTravel=actor.walkTravelTotal??actor.travelX;
+ if(available>=plannedTravel)return actor;
+ const factor=Math.max(0,Math.min(1,available/Math.max(plannedTravel,1e-6)));
+ return {...actor,travelX:actor.travelX*factor,walkStride:(actor.walkStride??0)*factor};
 }
 function actorMarkup(actor,index,camera={x:0,y:0,scale:1}){
  const m=characters.get(actor.character);if(!m)throw new Error(`دارایی شخصیت ${actor.character} بارگذاری نشده است.`);
