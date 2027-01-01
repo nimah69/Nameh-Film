@@ -50,7 +50,7 @@
           "actors": [
             {
               "character": "construction-worker",
-              "x": 480,
+              "x": 280,
               "y": 1390,
               "scale": 1.2,
               "facing": "profile-right",

@@ -19,7 +19,7 @@
 <g data-rig="profile-arm-far"><path d="M157 190 Q130 211 130 239 L145 258 L169 244 L179 211Z" fill="#8b5c20" stroke="#704c20" stroke-width="8"/>
  <g data-rig="profile-forearm-far"><path d="M137 245 Q124 267 128 292 L145 302 Q161 280 155 255Z" fill="#94684f" stroke="#704c20" stroke-width="7"/><g data-rig="profile-hand-far"><path d="M130 288 Q119 297 130 311 L151 307 L151 292Z" fill="#94684f" stroke="#704c20" stroke-width="6"/></g></g>
 </g>
-<g data-rig="profile-torso"><path d="M145 178 Q178 154 213 177 L232 286 Q184 309 136 286Z" fill="#e0a52e" stroke="#704c20" stroke-width="9"/><path d="M153 198 L214 194 L222 271 L145 274Z" fill="#e9b33f"/><path d="M163 218 L214 216" stroke="#fff0c8" stroke-width="7" stroke-linecap="round"/><rect x="168" y="235" width="42" height="38" rx="6" fill="#315c7b" stroke="#18364e" stroke-width="5"/></g>
+<g data-rig="profile-torso"><path d="M157 180 Q180 158 204 179 L218 286 Q184 302 149 286Z" fill="#e0a52e" stroke="#704c20" stroke-width="9"/><path d="M164 199 L204 195 L210 273 L158 275Z" fill="#e9b33f"/><path d="M174 207 L176 270" stroke="#fff0c8" stroke-width="6" stroke-linecap="round"/><path d="M184 238 L204 235 L205 267 L184 269Z" fill="#315c7b" stroke="#18364e" stroke-width="4"/></g>
 <g data-rig="profile-arm-near"><path d="M207 188 Q236 199 246 228 L231 253 L207 239 L190 211Z" fill="#e0a52e" stroke="#704c20" stroke-width="8"/>
  <g data-rig="profile-forearm-near"><path d="M235 239 Q257 252 264 277 L248 299 Q226 287 222 263Z" fill="#d99d75" stroke="#704c20" stroke-width="7"/><g data-rig="profile-hand-near"><path d="M246 286 Q265 283 270 300 L259 315 L241 307Z" fill="#d99d75" stroke="#704c20" stroke-width="6"/></g></g>
 </g>
