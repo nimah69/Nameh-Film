@@ -116,3 +116,31 @@ export function measureTemporalPop(samples) {
   }
   return worst;
 }
+
+
+// Character-relative heel/ball/toe rocker. Geometry is supplied by the rig manifest.
+// During stance the active contact point is kept on the local ground plane.
+export function footContactPose(progress, foot, stance = true) {
+  const u = clamp01(progress);
+  if (!foot || ![foot.groundOffset, foot.heel?.x, foot.heel?.y,
+    foot.ball?.x, foot.ball?.y, foot.toe?.x, foot.toe?.y].every(Number.isFinite)) {
+    throw new TypeError("Foot contact requires manifest heel, ball, toe and groundOffset geometry");
+  }
+  const smooth = value => { const x = clamp01(value); return x * x * (3 - 2 * x); };
+  if (!stance) {
+    const pitch = -0.12 * Math.sin(Math.PI * u);
+    return { pitch, pitchDegrees: pitch * 180 / Math.PI, contact: null, ankleY: null };
+  }
+  const pitch = u < 0.2
+    ? -0.18 * (1 - smooth(u / 0.2))
+    : u < 0.78 ? 0 : 0.28 * smooth((u - 0.78) / 0.22);
+  const contact = u < 0.2 ? "heel" : u < 0.78 ? "ball" : "toe";
+  const point = foot[contact];
+  const rotatedY = Math.sin(pitch) * point.x + Math.cos(pitch) * point.y;
+  return {
+    pitch,
+    pitchDegrees: pitch * 180 / Math.PI,
+    contact,
+    ankleY: foot.groundOffset - rotatedY
+  };
+}
