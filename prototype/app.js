@@ -80,7 +80,7 @@ function applyProfileIK(node,actor,manifest,pose){
  const legs=locomotion.legs,targets=walkFootTargets(actor,legs,actor.walkStepRatio??locomotion.stepRatio??.7,actor.walkPelvisLiftRatio??locomotion.pelvisLiftRatio??0);
  pose.bodyY=targets.bodyDrop;
  for(const side of ["near","far"]){
-  const leg=legs[side],target=targets[side],solution=solveTwoBoneIK(leg.hip,leg.knee,leg.ankle,target,-1);
+  const leg=legs[side],target=targets[side],solution=solveTwoBoneIK(leg.hip,leg.knee,leg.ankle,target,leg.bendDirection??-1);
   const thigh="profile-thigh-"+side,shin="profile-shin-"+side,ankle="profile-ankle-"+side;
   setJoint(node,thigh,solution.hipRotation,locomotion.joints[side].thigh);
   setJoint(node,shin,solution.kneeRotation,locomotion.joints[side].shin);
