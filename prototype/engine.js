@@ -97,6 +97,7 @@ export function actorPose(actor,time=0,orientation={}){
   if(phase<.5){pose.legFront=stanceAngle*180/Math.PI;pose.legBack=swingAngle*180/Math.PI;pose.kneeFront=0;pose.kneeBack=knee;}
   else{pose.legBack=stanceAngle*180/Math.PI;pose.legFront=swingAngle*180/Math.PI;pose.kneeBack=0;pose.kneeFront=knee;}
   pose.bodyY=legLength*(1-Math.cos(maxAngle));pose.torsoLean=-3;
+  pose.armFront=Math.sin(phase*Math.PI*2)*24;pose.armBack=-pose.armFront;pose.forearm=Math.max(0,Math.sin(phase*Math.PI*2))*9;
  }
  const direction=facingAngle<0?-1:1,angle=Math.min(90,Math.abs(facingAngle)),threeQuarter=orientation.threeQuarterScale??.72,profile=orientation.profileScale??.42,profileScale=angle<=45?1+(threeQuarter-1)*(angle/45):threeQuarter+(profile-threeQuarter)*((angle-45)/45);
  return {...pose,arm:pose.armFront*Math.PI/180,tool:actor.action==="hammer",facingAngle,facingScaleX:direction*profileScale,time};
