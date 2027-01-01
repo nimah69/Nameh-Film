@@ -372,6 +372,12 @@
           "exclusiveMinimum": 0,
           "maximum": 10
         },
+        "cadence": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 10,
+          "description": "Walk cycles per second; overrides cycleDuration when both are supplied."
+        },
         "legLength": {
           "type": "number",
           "exclusiveMinimum": 0,
