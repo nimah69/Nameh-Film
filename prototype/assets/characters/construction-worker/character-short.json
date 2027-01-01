@@ -76,7 +76,7 @@
     "profile": {
       "src": "profile-short.svg",
       "viewBox": "0 0 360 420",
-      "groundAnchorY": 382,
+      "groundAnchorY": 382.6,
       "rig": {
         "profile-torso": {
           "pose": "torsoLean",
