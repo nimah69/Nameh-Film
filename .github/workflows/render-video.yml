@@ -54,7 +54,7 @@ jobs:
         run: npm test
 
       - name: Generate procedural audio assets
-        run: python tools/generate_audio.py
+        run: python tools/generate_audio.py --story prototype/story.json
 
       - name: Validate project story and assets
         run: python tools/validate_story.py --check-assets prototype/story.json
