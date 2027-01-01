@@ -11,9 +11,10 @@ export function resolveFrame(story,time){
   const action=activeAt(actor.actions??[],sampleTime),elapsed=action?sampleTime-action.start:0,duration=action?action.end-action.start:0;
   const previous=action?(actor.actions??[]).find(item=>Math.abs(item.end-action.start)<1e-6):null;
   const transitionDuration=Math.min(.2,duration*.25),actionProgress=duration>0?Math.max(0,Math.min(1,elapsed/duration)):0;
-  let travelX=0,walkPhase=0,walkLegLength=actor.legLength??112,walkStepRatio=actor.stepRatio??.72,walkStride=actor.strideLength??(actor.stepRatio!==undefined?walkLegLength*walkStepRatio*2:96);
-  for(const item of actor.actions??[])if(item.type==="walk"&&item.end<=sampleTime){const cycle=item.cycleDuration??.9,stride=item.strideLength??walkStride;travelX+=(item.end-item.start)/cycle*stride;}
-  if(action?.type==="walk"){const cycle=action.cycleDuration??.9;walkStepRatio=action.stepRatio??walkStepRatio;walkStride=action.strideLength??(action.stepRatio!==undefined?walkLegLength*walkStepRatio*2:walkStride);const walkElapsed=Math.max(0,elapsed/cycle);walkPhase=walkElapsed%1;travelX+=walkElapsed*walkStride;}
+  let travelX=0,walkPhase=0,walkLegLength=actor.legLength??112,walkStepRatio=actor.stepRatio??(actor.strideLength!==undefined?actor.strideLength/(walkLegLength*2):.72);
+  walkStepRatio=Math.max(.6,Math.min(.8,walkStepRatio));let walkStride=walkLegLength*walkStepRatio*2;
+  for(const item of actor.actions??[])if(item.type==="walk"&&item.end<=sampleTime){const cycle=item.cycleDuration??.9,ratio=Math.max(.6,Math.min(.8,item.stepRatio??(item.strideLength!==undefined?item.strideLength/(walkLegLength*2):walkStepRatio))),stride=walkLegLength*ratio*2;travelX+=(item.end-item.start)/cycle*stride;}
+  if(action?.type==="walk"){const cycle=action.cycleDuration??.9;walkStepRatio=Math.max(.6,Math.min(.8,action.stepRatio??(action.strideLength!==undefined?action.strideLength/(walkLegLength*2):walkStepRatio)));walkStride=walkLegLength*walkStepRatio*2;const walkElapsed=Math.max(0,elapsed/cycle);walkPhase=walkElapsed%1;travelX+=walkElapsed*walkStride;}
   const facingNames={front:0,"three-quarter-left":-45,"profile-left":-90,"three-quarter-right":45,"profile-right":90};
   const completedTurn=[...(actor.actions??[])].filter(item=>item.type==="turn"&&item.end<=sampleTime).at(-1);
   const baseFacing=completedTurn?.facing??actor.facing??"front";
@@ -142,7 +143,7 @@ export function solveTwoBoneIK(hip,kneeRest,ankleRest,target,bendDirection=1){
  return {hipRotation,kneeRotation,knee,target:{x:hip.x+d*Math.cos(phi),y:hip.y+d*Math.sin(phi)},requestedReach:raw,reachable:raw<=maxReach+1e-6};
 }
 export function walkFootTargets(actor,legs,stepRatio=.7){
- const phase=((actor.walkPhase??0)%1+1)%1,step=actor.walkLegLength*Math.max(.6,Math.min(.8,stepRatio)),stride=step*2,near=legs.near,far=legs.far,progress=phase<.5?phase*2:(phase-.5)*2,lift=(actor.footLift??24)*Math.sin(Math.PI*progress);
+ const phase=((actor.walkPhase??0)%1+1)%1,step=(actor.walkStride??actor.walkLegLength*Math.max(.6,Math.min(.8,stepRatio))*2)/2,stride=step*2,near=legs.near,far=legs.far,progress=phase<.5?phase*2:(phase-.5)*2,lift=(actor.footLift??24)*Math.sin(Math.PI*progress);
  let stance,nearTarget,farTarget;
  if(phase<.5){
   stance={leg:"near",x:near.ankle.x-phase*stride,y:near.ankle.y};
