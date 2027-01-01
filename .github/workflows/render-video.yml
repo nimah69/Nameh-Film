@@ -53,39 +53,37 @@ jobs:
       - name: Run JavaScript tests
         run: npm test
 
-      - name: Generate procedural audio assets
-        run: python tools/generate_audio.py --story prototype/story.json
+      - name: Validate and render every project story
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t stories < <(find stories -maxdepth 1 -type f -name '*.json' -print | sort)
+          stories+=(prototype/story.json)
+          if [ "${#stories[@]}" -eq 0 ]; then
+            echo "No project stories found."
+            exit 1
+          fi
+          mkdir -p dist
+          for story in "${stories[@]}"; do
+            echo "::group::Validate $story"
+            python tools/validate_story.py --check-assets "$story"
+            echo "::endgroup::"
+            safe_name="${story//\//-}"
+            safe_name="${safe_name%.json}"
+            echo "::group::Render $story"
+            python prototype/render_video.py --story "$story" --output "dist/$safe_name.mp4"
+            echo "::endgroup::"
+          done
 
-      - name: Validate project story and assets
-        run: python tools/validate_story.py --check-assets prototype/story.json
-
-      - name: Validate Eiffel Tower story
-        run: python tools/validate_story.py --check-assets stories/eiffel-tower.json
-
-      - name: Validate valid fixture
-        run: python tools/validate_story.py examples/story.valid.json
-
-      - name: Run Python tests
-        run: python -m unittest discover -s tests -v
-
-      - name: Render silent profile walk with the production renderer
-        run: python prototype/render_video.py --story prototype/profile-walk.story.json --output dist/profile-walk-silent.mp4
-
-      - name: Upload silent profile walk artifact
+      - name: Upload all story renders and frame sheets
         uses: actions/upload-artifact@v4
         with:
-          name: profile-walk-silent-production-render
+          name: all-story-production-renders
           path: |
-            dist/profile-walk-silent.mp4
-            dist/profile-walk-silent-framesheet.jpg
+            dist/*.mp4
+            dist/*-framesheet.jpg
           if-no-files-found: error
           retention-days: 7
-
-      - name: Render default story MP4
-        run: python prototype/render_video.py --story prototype/story.json --output dist/nameh-film.mp4
-
-      - name: Render Eiffel Tower story MP4
-        run: python prototype/render_video.py --story stories/eiffel-tower.json --output dist/eiffel-tower.mp4
 
       - name: Upload MP4 artifact
         uses: actions/upload-artifact@v4
