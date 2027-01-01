@@ -65,6 +65,9 @@ jobs:
           fi
           mkdir -p dist
           for story in "${stories[@]}"; do
+            echo "::group::Generate shared audio assets for $story"
+            python tools/generate_audio.py --story "$story"
+            echo "::endgroup::"
             echo "::group::Validate $story"
             python tools/validate_story.py --check-assets "$story"
             echo "::endgroup::"
