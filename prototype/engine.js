@@ -94,14 +94,14 @@ export function actorPose(actor,time=0,orientation={}){
    const progress=phase*stride;
    supportAngle=Math.asin(Math.min(.95,progress/legLength));
    swingAngle=-Math.sin(phase*Math.PI)*28*Math.PI/180;
-   knee=Math.sin(phase*2*Math.PI)*34;
+   knee=Math.sin(phase*2*Math.PI)*55;
    pose.legFront=supportAngle*180/Math.PI;pose.legBack=swingAngle*180/Math.PI;
    pose.kneeFront=0;pose.kneeBack=Math.max(0,knee);
   }else{
    const progress=(phase-.5)*stride,localFoot=Math.max(0,stepLength-progress);
    supportAngle=Math.asin(Math.min(.95,localFoot/legLength));
    swingAngle=Math.sin((phase-.5)*Math.PI*2)*28*Math.PI/180;
-   knee=Math.sin((phase-.5)*2*Math.PI)*34;
+   knee=Math.sin((phase-.5)*2*Math.PI)*55;
    pose.legBack=-supportAngle*180/Math.PI;pose.legFront=swingAngle*180/Math.PI;
    pose.kneeBack=0;pose.kneeFront=Math.max(0,knee);
   }
