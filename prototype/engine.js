@@ -85,7 +85,7 @@ export function actorPose(actor,time=0){
 }
 export function validateRuntime(story){
  const errors=[];
- if(!story||story.schemaVersion!=="1.0")errors.push("نسخه story.json پشتیبانی نمی‌شود.");
+ if(!story||story.schemaVersion!=="1.1")errors.push("نسخه story.json پشتیبانی نمی‌شود.");
  if(!story?.project||!(story.project.duration>0))errors.push("مدت پروژه معتبر نیست.");
  if(!Array.isArray(story?.scenes)||!story.scenes.length)errors.push("هیچ صحنه‌ای تعریف نشده است.");
  if(!story?.assets||!Array.isArray(story.assets.characters)||!Array.isArray(story.assets.backgrounds))errors.push("فهرست دارایی‌های پروژه معتبر نیست.");
