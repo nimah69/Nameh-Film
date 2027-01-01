@@ -60,11 +60,11 @@
                   "start": 0,
                   "end": 3.6,
                   "cycleDuration": 0.9,
-                  "stepRatio": 0.72
+                  "stepRatio": 0.6
                 }
               ],
               "cycleDuration": 0.9,
-              "legLength": 94,
+              "legLength": 112,
               "stepRatio": 0.72
             }
           ]

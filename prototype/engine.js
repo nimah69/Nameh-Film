@@ -105,7 +105,7 @@ export function actorPose(actor,time=0,orientation={}){
    pose.legBack=-supportAngle*180/Math.PI;pose.legFront=swingAngle*180/Math.PI;
    pose.kneeBack=0;pose.kneeFront=Math.max(0,knee);
   }
-  pose.bodyY=legLength*(1-Math.cos(supportAngle));pose.torsoLean=-3;
+  pose.bodyY=-legLength*(1-Math.cos(supportAngle));pose.torsoLean=-3;
   pose.armFront=-Math.sin(phase*Math.PI*2)*24;pose.armBack=-pose.armFront;pose.forearm=Math.max(0,Math.sin(phase*Math.PI*2))*9;
  }
  const direction=facingAngle<0?-1:1,angle=Math.min(90,Math.abs(facingAngle)),threeQuarter=orientation.threeQuarterScale??.72,profile=orientation.profileScale??.42,profileScale=angle<=45?1+(threeQuarter-1)*(angle/45):threeQuarter+(profile-threeQuarter)*((angle-45)/45);
