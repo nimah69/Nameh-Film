@@ -189,8 +189,8 @@ export function walkFootTargets(actor,legs,stepRatio,pelvisLift=0){
  const swingY=-liftHeight*swingHeight(swingProgress);
  const nearFoot=legs.near.foot?footContactPose(swingProgress,legs.near.foot,nearStance):{pitchDegrees:0,contact:null,ankleY:legs.near.ankle.y};
  const farFoot=legs.far.foot?footContactPose(swingProgress,legs.far.foot,!nearStance):{pitchDegrees:0,contact:null,ankleY:legs.far.ankle.y};
- const nearTarget=nearStance?{x:stanceTargetX,y:nearFoot.ankleY}:{x:swingTargetX,y:legs.near.ankle.y+swingY};
- const farTarget=nearStance?{x:swingTargetX,y:legs.far.ankle.y+swingY}:{x:stanceTargetX,y:farFoot.ankleY};
+ const nearTarget=nearStance?{x:stanceTargetX,y:legs.near.ankle.y+nearFoot.ankleY}:{x:swingTargetX,y:legs.near.ankle.y+swingY};
+ const farTarget=nearStance?{x:swingTargetX,y:legs.far.ankle.y+swingY}:{x:stanceTargetX,y:legs.far.ankle.y+farFoot.ankleY};
  const phaseName=phase<.125?"heel-contact":phase<.375?"weight-acceptance":phase<.625?"pass-through":"toe-off";
  const anklePitch={near:nearFoot.pitchDegrees,far:farFoot.pitchDegrees};
  const reachBounds=(geometry,target)=>{
