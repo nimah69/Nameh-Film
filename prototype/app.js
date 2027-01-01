@@ -90,8 +90,16 @@ function applyProfileIK(node,actor,manifest,pose){
   if(!solution.reachable)throw new Error("IK target outside reach for "+side+" leg");
  }
 }
+function cameraForFrame(frame){
+ const camera=frame.shot?.camera??{x:0,y:0,scale:1},follow= camera.follow;
+ if(!follow)return camera;
+ const actor=frame.actors.find(item=>item.character===follow);
+ if(!actor)throw new Error(`Camera follow target ${follow} is not present in the active shot`);
+ const scale=camera.scale??1,worldX=actor.x+(actor.travelX??0)*actor.scale;
+ return {...camera,x:(worldX-540)*scale+540-(camera.anchorX??540)};
+}
 function draw(frame){
- const camera=frame.shot?.camera??{x:0,y:0,scale:1},bg=frame.scene?backgrounds.get(frame.scene.background):null;
+ const camera=cameraForFrame(frame),bg=frame.scene?backgrounds.get(frame.scene.background):null;
  const background=bg?`<svg x="0" y="0" width="1080" height="1920" viewBox="${bg.viewBox}" preserveAspectRatio="xMidY slice">${bg.markup}</svg>`:`<rect width="1080" height="1920" fill="#dce8e7"/>`;
  const ground=frame.scene?story.assets.backgrounds.find(item=>item.id===frame.scene.background)?.ground:null;
  const floor=ground?`<path data-ground-surface="true" d="M0 ${ground.y} L1080 ${ground.y} L1080 ${Math.min(1920,ground.y+(ground.depth??470))} L0 ${Math.min(1920,ground.y+(ground.depth??470))} Z" fill="${ground.color??"#9b8068"}" opacity="${ground.opacity??0.72}"/><path d="M0 ${ground.y} H1080" stroke="${ground.edgeColor??"#5f5146"}" stroke-width="8"/>`:"";
@@ -150,7 +158,7 @@ function preflightAllFrames(){
     }
    }
    const actorBounds=rectInStage(node);
-   if(!withinStage(actorBounds))throw new Error(preflightError(scene,time,"شخصیت «"+actor.character+"» از کادر خارج شده است؛ محدوده="+JSON.stringify(Object.fromEntries(Object.entries(actorBounds).map(([key,value])=>[key,Number(value.toFixed(2))])))+"، موقعیت="+JSON.stringify({x:actor.x,travelX:Number((actor.travelX??0).toFixed(2)),scale:actor.scale,camera:frame.shot?.camera??{x:0,y:0,scale:1}})));
+   if(!withinStage(actorBounds))throw new Error(preflightError(scene,time,"شخصیت «"+actor.character+"» از کادر خارج شده است؛ محدوده="+JSON.stringify(Object.fromEntries(Object.entries(actorBounds).map(([key,value])=>[key,Number(value.toFixed(2))])))+"، موقعیت="+JSON.stringify({x:actor.x,travelX:Number((actor.travelX??0).toFixed(2)),scale:actor.scale,camera:cameraForFrame(frame)})));
    if(Number.isFinite(background?.ground?.y)&&Math.abs(actor.y-background.ground.y)>0.5)throw new Error(preflightError(scene,time,"پای شخصیت «"+actor.character+"» روی سطح ایستادن پس‌زمینه «"+background.id+"» نیست."));
    const manifest=characters.get(actor.character),profileWalk=actor.action==="walk"&&manifest?.views?.profile&&Math.abs(actor.facingAngle??0)>=80;
    if(profileWalk){
