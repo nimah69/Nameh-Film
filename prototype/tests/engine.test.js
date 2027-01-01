@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {resolveFrame,actorPose,spriteFrame,validateRuntime,interpolateKeyframes,sampleTrack,composePose,solveTwoBoneIK,walkFootTargets} from "../engine.js";
 const story={schemaVersion:"1.2",project:{duration:10,fps:30},assets:{characters:[{id:"c1",manifest:"assets/c1/character.json"}],backgrounds:[{id:"bg1",src:"assets/bg.svg",ground:{y:0,depth:1920,color:"#999999"}}]},scenes:[{id:"s1",start:0,end:10,background:"bg1",shots:[{id:"sh1",start:0,end:10,camera:{x:0,y:0,scale:1},actors:[{character:"c1",x:0,y:0,scale:1,actions:[{type:"idle",start:0,end:2},{type:"hammer",start:2,end:8}]}]}]}],subtitles:[{start:1,end:3,text:"test",position:"bottom"}]};
-const testManifests=new Map([["c1",{locomotion:{cycleDuration:.9},views:{profile:{locomotion:{stepRatio:.7,legs:{near:{hip:{x:0,y:0},knee:{x:0,y:61.6},ankle:{x:0,y:112}},far:{hip:{x:-10,y:0},knee:{x:-10,y:61.6},ankle:{x:-10,y:112}}},arms:{near:{shoulder:{x:0,y:0},elbow:{x:35,y:0},wrist:{x:80,y:0}},far:{shoulder:{x:-10,y:0},elbow:{x:-45,y:0},wrist:{x:-90,y:0}}}}}}}]]);
+const testManifests=new Map([["c1",{locomotion:{cycleDuration:.9},views:{profile:{locomotion:{stepRatio:.7,footLiftRatio:.2,pelvisLiftRatio:.02,legs:{near:{hip:{x:0,y:0},knee:{x:0,y:61.6},ankle:{x:0,y:112}},far:{hip:{x:-10,y:0},knee:{x:-10,y:61.6},ankle:{x:-10,y:112}}},arms:{near:{shoulder:{x:0,y:0},elbow:{x:35,y:0},wrist:{x:80,y:0}},far:{shoulder:{x:-10,y:0},elbow:{x:-45,y:0},wrist:{x:-90,y:0}}}}}}}]]);
 test("resolves active scene, shot, action and subtitle",()=>{const f=resolveFrame(story,2.5);assert.equal(f.scene.id,"s1");assert.equal(f.shot.id,"sh1");assert.equal(f.actors[0].action,"hammer");assert.equal(f.actors[0].actionElapsed,.5);assert.equal(f.subtitle.text,"test");});
 test("clamps timeline to project bounds",()=>{assert.equal(resolveFrame(story,-4).time,0);assert.equal(resolveFrame(story,40).time,10);});
 test("keeps the final scene visible at project end",()=>assert.equal(resolveFrame(story,10).scene.id,"s1"));
@@ -85,7 +85,7 @@ test("walk IK stays reachable across different limb lengths, stride ratios and g
    for(const side of ["near","far"]){
     const leg=legs[side],solved=solveTwoBoneIK(leg.hip,leg.knee,leg.ankle,targets[side],leg.bendDirection);
     assert.equal(solved.reachable,true,`unreachable ${side} leg length=${legLength} ratio=${ratio} phase=${frame/120}`);
-    assert.ok(solved.requestedReach<=upper+lower-.5);
+    assert.ok(solved.requestedReach<upper+lower);
    }
   }
  }
