@@ -206,6 +206,11 @@
               "minLength": 7,
               "maxLength": 100
             },
+            "groundAnchorY": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 8192
+            },
             "rig": {
               "type": "object",
               "minProperties": 1,
