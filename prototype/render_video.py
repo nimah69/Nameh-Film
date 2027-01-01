@@ -157,14 +157,15 @@ async def render(output: Path, story_path: Path) -> None:
             print(f"Storyboard contact sheet created: {frame_sheet}")
 
             audio_cues = story.get("audioCues") or []
-            if audio_cues:
-                # Generate and mix audio only when the story actually references audio cues.
+            has_audio = bool(audio_cues or story.get("voiceover"))
+            if has_audio:
+                # Voiceover-only stories must enter the same normalized audio pipeline.
                 subprocess.run([sys.executable, str(REPOSITORY_DIR / "tools" / "generate_audio.py"), "--story", str(story_path)], check=True)
                 normalized_audio = frame_dir / "normalized-audio.wav"
                 subprocess.run([sys.executable, str(REPOSITORY_DIR / "tools" / "mix_story_audio.py"), "--story", str(story_path), "--output", str(normalized_audio)], check=True)
                 command = [ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-framerate", str(fps), "-i", str(frame_dir / "frame_%06d.png"), "-i", str(normalized_audio), "-map", "0:v:0", "-map", "1:a:0", "-c:a", "aac", "-b:a", "320k"]
             else:
-                print("Story has no audio cues; rendering a silent MP4.")
+                print("Story has no audio cues or voiceover; rendering a silent MP4.")
                 command = [ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-framerate", str(fps), "-i", str(frame_dir / "frame_%06d.png"), "-map", "0:v:0", "-an"]
             command.extend(["-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(output)])
             subprocess.run(command, check=True)
@@ -184,9 +185,9 @@ async def render(output: Path, story_path: Path) -> None:
             metadata = json.loads(probe.stdout)
             streams = metadata.get("streams", [])
             audio_streams = [stream for stream in streams if stream.get("codec_type") == "audio"]
-            if audio_cues and not audio_streams:
+            if has_audio and not audio_streams:
                 raise RuntimeError("Rendered MP4 has no audio stream")
-            if not audio_cues and audio_streams:
+            if not has_audio and audio_streams:
                 raise RuntimeError("Silent story unexpectedly produced an audio stream")
             actual_duration = float(metadata.get("format", {}).get("duration", 0))
             if abs(actual_duration - float(project.get("duration"))) > (1 / float(fps)) + 0.05:
@@ -203,7 +204,7 @@ async def render(output: Path, story_path: Path) -> None:
                 )
             else:
                 print(f"Verified silent MP4: {actual_duration:.3f}s, no audio stream")
-            if audio_cues:
+            if has_audio:
                 loudness = subprocess.run([ffmpeg, "-hide_banner", "-i", str(output), "-filter_complex", "ebur128=peak=true", "-f", "null", "-"], check=True, capture_output=True, text=True)
                 summary = loudness.stderr.rsplit("Summary:", 1)
                 if len(summary) != 2:
