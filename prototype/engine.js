@@ -16,27 +16,32 @@ export function resolveFrame(story,time,characterManifests){
   const armLength=arm=>segmentLength(arm.shoulder,arm.elbow)+segmentLength(arm.elbow,arm.wrist);
   const measuredLeg=limbs?.near&&limbs?.far?(limbLength(limbs.near)+limbLength(limbs.far))/2:undefined;
   const measuredArm=gait?.arms?.near&&gait?.arms?.far?(armLength(gait.arms.near)+armLength(gait.arms.far))/2:undefined;
-  const characterLegLength=measuredLeg;
+  const characterLegLength=actor.legLength??measuredLeg;
   const characterStepRatio=gait?.stepRatio??manifest?.locomotion?.stepRatio??.7;
   if(action?.type==="walk"&&(!(characterLegLength>0)||!(measuredArm>0)||!(characterStepRatio>0)||!(gait?.footLiftRatio>0)))throw new Error(`Character ${actor.character} is missing valid limb proportions in its manifest`);
   const characterCycle=actor.cycleDuration??manifest?.locomotion?.cycleDuration??.9;
   const previous=action?(actor.actions??[]).find(item=>Math.abs(item.end-action.start)<1e-6):null;
   const transitionDuration=Math.min(.2,duration*.25),actionProgress=duration>0?Math.max(0,Math.min(1,elapsed/duration)):0;
   let travelX=0,walkPhase=0,walkTravelTotal=0,walkLegLength=characterLegLength,walkStepRatio=characterStepRatio;
-  let walkStride=walkLegLength*walkStepRatio*2;
+  let walkStride=actor.strideLength??walkLegLength*walkStepRatio*2;
   // Back-to-back walk actions share one phase clock, so a cadence change never resets the feet.
   const walks=(actor.actions??[]).filter(item=>item.type==="walk").sort((a,b)=>a.start-b.start);
   let carry=null;
   for(const item of walks){
    const isCurrent=item===action;
    if(!isCurrent&&!(item.end<=sampleTime))continue;
+   const itemLegLength=item.legLength??characterLegLength;
+   const itemStride=item.strideLength??actor.strideLength??itemLegLength*characterStepRatio*2;
+   const itemStepRatio=itemStride/(itemLegLength*2);
+   if(!(itemLegLength>0)||!(itemStride>0)||!(itemStepRatio>0)||itemStepRatio>1)throw new Error(`Character ${actor.character} has invalid walk stride or leg length`);
    const joined=carry!==null&&Math.abs(carry.end-item.start)<1e-6,cadence=item.cadence??1/(item.cycleDuration??characterCycle);
    const clock={cadence,fromCadence:joined?carry.cadence:cadence,ramp:Math.min(.4,item.end-item.start)};
    const startPhase=joined?carry.phase:0,cycles=gaitCycles(isCurrent?elapsed:item.end-item.start,clock);
    if(isCurrent){
     walkPhase=(startPhase+cycles)%1;
-    if(item.travel!==false){walkTravelTotal=travelX+gaitCycles(duration,clock)*walkStride;travelX+=cycles*walkStride;}
-   }else if(item.travel!==false)travelX+=cycles*walkStride;
+    walkLegLength=itemLegLength;walkStride=itemStride;walkStepRatio=itemStepRatio;
+    if(item.travel!==false){walkTravelTotal=travelX+gaitCycles(duration,clock)*itemStride;travelX+=cycles*itemStride;}
+   }else if(item.travel!==false)travelX+=cycles*itemStride;
    carry={end:item.end,cadence,phase:(startPhase+cycles)%1};
   }
   const facingNames={front:0,"three-quarter-left":-45,"profile-left":-90,"three-quarter-right":45,"profile-right":90};
