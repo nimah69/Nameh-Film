@@ -25,6 +25,7 @@ async function loadAssets(baseUrl){
   if(m.type==="vector-svg"){if(!m.src||!m.viewBox)throw new Error(`تعریف SVG شخصیت ${item.id} ناقص است.`);m.vector=await loadSvg(m.src,`شخصیت ${item.id}`,item.manifest);}
   else if(m.type==="sprite-sheet"){const s=m.spriteSheet;if(!s?.src||!(s.frameWidth>0)||!(s.frameHeight>0)||!(s.columns>0)||!(s.rows>0))throw new Error(`تعریف شیت حرکتی ${item.id} ناقص است.`);m.spriteUrl=assetUrl(s.src,item.manifest);const check=await fetch(m.spriteUrl,{method:"HEAD"});if(!check.ok)throw new Error(`فایل شیت حرکتی ${item.id} پیدا نشد.`);}
   else throw new Error(`نوع دارایی شخصیت ${item.id} ناشناخته است.`);
+  if(m.views?.profile?.src){m.profileVector=await loadSvg(m.views.profile.src,`نمای نیم‌رخ شخصیت ${item.id}`,item.manifest);}
   characters.set(item.id,m);
  }
  for(const item of story.assets.backgrounds)backgrounds.set(item.id,await loadSvg(item.src,`پس‌زمینه ${item.id}`,baseUrl));
@@ -38,8 +39,9 @@ function spriteMarkup(m,action,elapsed){
 function actorMarkup(actor,index,camera={x:0,y:0,scale:1}){
  const m=characters.get(actor.character);if(!m)throw new Error(`دارایی شخصیت ${actor.character} بارگذاری نشده است.`);
  const width=m.width||360,height=m.height||420,pose=actorPose(actor,0,m.orientation);
- const facing=pose.facingScaleX??1,offset=width*(1-facing)/2;
- const content=m.type==="vector-svg"?`<svg x="${-width/2}" y="${-height/2}" width="${width}" height="${height}" viewBox="${m.viewBox}"><g transform="translate(${offset} 0) scale(${facing} 1)">${m.vector.markup}</g></svg>`:`<g transform="translate(${-width/2} ${-height/2})">${spriteMarkup(m,actor.action,actor.actionElapsed)}</g>`;
+ const useProfile=Boolean(m.views?.profile&&m.profileVector&&Math.abs(pose.facingAngle)>=80);
+ const vector=useProfile?m.profileVector:m.vector;
+ const content=m.type==="vector-svg"?`<svg x="${-width/2}" y="${-height/2}" width="${width}" height="${height}" viewBox="${useProfile?(m.views.profile.viewBox||m.viewBox):m.viewBox}">${useProfile?vector.markup:m.vector.markup}</svg>`:`<g transform="translate(${-width/2} ${-height/2})">${spriteMarkup(m,actor.action,actor.actionElapsed)}</g>`;
  const groundAnchor=camera.y+960+(actor.y-960)/camera.scale;
  return `<g data-actor="${index}" transform="translate(${actor.x+actor.travelX} ${groundAnchor-(m.groundAnchorY-height/2)*actor.scale+pose.bodyY}) scale(${actor.scale})">${content}</g>`;
 }
@@ -74,9 +76,15 @@ function draw(frame){
  frame.actors.forEach((actor,index)=>{
   const m=characters.get(actor.character);if(m?.type!=="vector-svg"||!m.rig)return;
   const node=svg.querySelector(`[data-actor="${index}"]`),pose=actorPose(actor,frame.time,m.orientation);
-  if(node.querySelector('[data-rig="torso"]'))setJoint(node,"torso",0,m.rig.torso);
-  for(const joint of ["head","armFront","forearm","armBack","legFront","legBack"])if(m.rig[joint])setJoint(node,joint,pose[joint]??0,m.rig[joint]);
-  if(m.rig.head&&m.rig.armFront&&m.rig.forearm)keepHandClearOfFace(node,m,pose);
+  const profile=Boolean(m.views?.profile&&m.profileVector&&Math.abs(pose.facingAngle)>=80);
+  if(profile){
+   const rig=m.views.profile.rig||{};
+   for(const [joint,channel] of Object.entries(rig))setJoint(node,joint,pose[channel.pose]??0,channel);
+  }else{
+   if(node.querySelector('[data-rig="torso"]'))setJoint(node,"torso",0,m.rig.torso);
+   for(const joint of ["head","armFront","forearm","armBack","legFront","legBack"])if(m.rig[joint])setJoint(node,joint,pose[joint]??0,m.rig[joint]);
+   if(m.rig.head&&m.rig.armFront&&m.rig.forearm)keepHandClearOfFace(node,m,pose);
+  }
  });
  subtitle.textContent=frame.subtitle?.text??"";subtitle.hidden=!frame.subtitle;
 }

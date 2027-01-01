@@ -73,5 +73,103 @@
   "orientation": {
     "threeQuarterScale": 0.72,
     "profileScale": 0.42
+  },
+  "views": {
+    "profile": {
+      "src": "profile.svg",
+      "viewBox": "0 0 360 420",
+      "rig": {
+        "profile-torso": {
+          "pose": "bodyY",
+          "pivot": [
+            178,
+            240
+          ],
+          "min": -12,
+          "max": 12
+        },
+        "profile-head": {
+          "pose": "head",
+          "pivot": [
+            181,
+            132
+          ],
+          "min": -30,
+          "max": 30
+        },
+        "profile-arm-near": {
+          "pose": "armFront",
+          "pivot": [
+            220,
+            190
+          ],
+          "min": -115,
+          "max": 115
+        },
+        "profile-forearm-near": {
+          "pose": "forearm",
+          "pivot": [
+            258,
+            245
+          ],
+          "min": -145,
+          "max": 145
+        },
+        "profile-arm-far": {
+          "pose": "armBack",
+          "pivot": [
+            155,
+            190
+          ],
+          "min": -115,
+          "max": 115
+        },
+        "profile-forearm-far": {
+          "pose": "forearm",
+          "pivot": [
+            130,
+            245
+          ],
+          "min": -145,
+          "max": 145
+        },
+        "profile-thigh-near": {
+          "pose": "legFront",
+          "pivot": [
+            190,
+            286
+          ],
+          "min": -75,
+          "max": 75
+        },
+        "profile-shin-near": {
+          "pose": "kneeFront",
+          "pivot": [
+            204,
+            350
+          ],
+          "min": 0,
+          "max": 120
+        },
+        "profile-thigh-far": {
+          "pose": "legBack",
+          "pivot": [
+            160,
+            286
+          ],
+          "min": -75,
+          "max": 75
+        },
+        "profile-shin-far": {
+          "pose": "kneeBack",
+          "pivot": [
+            151,
+            350
+          ],
+          "min": 0,
+          "max": 120
+        }
+      }
+    }
   }
 }

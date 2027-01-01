@@ -186,6 +186,71 @@
           "maximum": 0.8
         }
       }
+    },
+    "views": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "type": "object",
+          "required": [
+            "src",
+            "viewBox",
+            "rig"
+          ],
+          "properties": {
+            "src": {
+              "$ref": "#/$defs/relativePath"
+            },
+            "viewBox": {
+              "type": "string",
+              "minLength": 7,
+              "maxLength": 100
+            },
+            "rig": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "object",
+                "required": [
+                  "pose",
+                  "pivot"
+                ],
+                "properties": {
+                  "pose": {
+                    "type": "string"
+                  },
+                  "pivot": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ],
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "min": {
+                    "type": "number",
+                    "minimum": -360,
+                    "maximum": 360
+                  },
+                  "max": {
+                    "type": "number",
+                    "minimum": -360,
+                    "maximum": 360
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
     }
   },
   "allOf": [
