@@ -54,6 +54,25 @@ jobs:
           python tools/validate_story.py --check-assets stories/voiceover-test.json
       - name: Run Python tests
         run: python -m unittest discover -s tests -v
+      - name: Confirm all layout failure fixtures are rejected
+        shell: bash
+        run: |
+          check_failure() {
+            local story="$1" expected="$2" title="$3"
+            local output
+            if output=$(python prototype/render_video.py --story "$story" --output /tmp/should-not-render.mp4 2>&1); then
+              echo "Expected preflight failure but render succeeded: $story"
+              exit 1
+            fi
+            printf "%s\n" "$output"
+            grep -F "$expected" <<<"$output"
+            grep -F "$title" <<<"$output"
+            grep -F "eiffel-construction" <<<"$output"
+          }
+          check_failure tests/fixtures/character-out-of-frame.json "از کادر خارج شده است" "آزمون خروج شخصیت از کادر"
+          check_failure tests/fixtures/tool-out-of-frame.json "ابزار شخصیت" "آزمون خروج ابزار از کادر"
+          check_failure tests/fixtures/ground-misaligned.json "خط زمین" "آزمون ناهماهنگی خط زمین"
+          check_failure tests/fixtures/scene-text-overlap.json "همپوشانی" "آزمون همپوشانی متن و زیرنویس"
       - name: Render worker story
         run: python prototype/render_video.py --story prototype/story.json --output dist/worker.mp4
       - name: Render Eiffel Tower story
