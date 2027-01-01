@@ -12,8 +12,8 @@
   "assets": {
     "characters": [
       {
-        "id": "large-head",
-        "manifest": "../prototype/assets/characters/construction-worker/character-head.json"
+        "id": "long-leg",
+        "manifest": "../prototype/assets/characters/construction-worker/character-tall.json"
       }
     ],
     "backgrounds": [
@@ -49,7 +49,7 @@
           },
           "actors": [
             {
-              "character": "large-head",
+              "character": "long-leg",
               "x": 200,
               "y": 1390,
               "scale": 1.2,
