@@ -45,13 +45,12 @@
           "camera": {
             "x": 0,
             "y": 0,
-            "scale": 1,
-            "follow": "long-leg"
+            "scale": 0.95
           },
           "actors": [
             {
               "character": "long-leg",
-              "x": 280,
+              "x": 150,
               "y": 1390,
               "scale": 1.2,
               "facing": "profile-right",

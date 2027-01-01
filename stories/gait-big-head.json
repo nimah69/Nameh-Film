@@ -43,14 +43,14 @@
           "start": 0,
           "end": 3.6,
           "camera": {
-            "x": 32,
+            "x": 0,
             "y": 0,
             "scale": 1
           },
           "actors": [
             {
               "character": "large-head",
-              "x": 200,
+              "x": 180,
               "y": 1390,
               "scale": 1.2,
               "facing": "profile-right",

@@ -71,7 +71,7 @@
           "actors": [
             {
               "character": "construction-worker",
-              "x": 500,
+              "x": 320,
               "y": 1450,
               "scale": 1.1,
               "actions": [
