@@ -59,13 +59,12 @@
                   "type": "walk",
                   "start": 0,
                   "end": 3.6,
-                  "cycleDuration": 0.9,
-                  "stepRatio": 0.6
+                  "cycleDuration": 0.9
                 }
               ],
               "cycleDuration": 0.9,
-              "legLength": 112,
-              "stepRatio": 0.72
+              "strideLength": 156.8,
+              "legLength": 112
             }
           ]
         }
