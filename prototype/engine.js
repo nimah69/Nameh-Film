@@ -11,16 +11,16 @@ export function resolveFrame(story,time){
   const action=activeAt(actor.actions??[],sampleTime),elapsed=action?sampleTime-action.start:0,duration=action?action.end-action.start:0;
   const previous=action?(actor.actions??[]).find(item=>Math.abs(item.end-action.start)<1e-6):null;
   const transitionDuration=Math.min(.2,duration*.25),actionProgress=duration>0?Math.max(0,Math.min(1,elapsed/duration)):0;
-  let travelX=0,walkPhase=0,walkLegLength=actor.legLength??112,walkStepRatio=actor.stepRatio??(actor.strideLength!==undefined?actor.strideLength/(walkLegLength*2):.72);
+  let travelX=0,walkPhase=0,walkTravelTotal=0,walkLegLength=actor.legLength??112,walkStepRatio=actor.stepRatio??(actor.strideLength!==undefined?actor.strideLength/(walkLegLength*2):.72);
   walkStepRatio=Math.max(.6,Math.min(.8,walkStepRatio));let walkStride=walkLegLength*walkStepRatio*2;
   for(const item of actor.actions??[])if(item.type==="walk"&&item.end<=sampleTime){const cycle=item.cycleDuration??.9,ratio=Math.max(.6,Math.min(.8,item.stepRatio??(item.strideLength!==undefined?item.strideLength/(walkLegLength*2):walkStepRatio))),stride=walkLegLength*ratio*2;travelX+=(item.end-item.start)/cycle*stride;}
-  if(action?.type==="walk"){const cycle=action.cycleDuration??.9;walkStepRatio=Math.max(.6,Math.min(.8,action.stepRatio??(action.strideLength!==undefined?action.strideLength/(walkLegLength*2):walkStepRatio)));walkStride=walkLegLength*walkStepRatio*2;const walkElapsed=Math.max(0,elapsed/cycle);walkPhase=walkElapsed%1;travelX+=walkElapsed*walkStride;}
+  if(action?.type==="walk"){const cycle=action.cycleDuration??.9;walkStepRatio=Math.max(.6,Math.min(.8,action.stepRatio??(action.strideLength!==undefined?action.strideLength/(walkLegLength*2):walkStepRatio)));walkStride=walkLegLength*walkStepRatio*2;const walkElapsed=Math.max(0,elapsed/cycle);walkPhase=walkElapsed%1;travelX+=walkElapsed*walkStride;walkTravelTotal=travelX+Math.max(0,duration-elapsed)/cycle*walkStride;}
   const facingNames={front:0,"three-quarter-left":-45,"profile-left":-90,"three-quarter-right":45,"profile-right":90};
   const completedTurn=[...(actor.actions??[])].filter(item=>item.type==="turn"&&item.end<=sampleTime).at(-1);
   const baseFacing=completedTurn?.facing??actor.facing??"front";
   const fromFacing=facingNames[baseFacing]??0,toFacing=facingNames[action?.facing??baseFacing]??fromFacing;
   const facingAngle=action?.type==="turn"?fromFacing+(toFacing-fromFacing)*actionProgress:fromFacing;
-  return {...actor,action:action?.type??"idle",actionProgress,travelX,walkPhase,walkStride,walkLegLength,walkStepRatio,facingAngle,target:action?.target??null,actionStart:action?.start??null,actionElapsed:elapsed,actionDuration:duration,previousAction:previous?.type??null,transitionProgress:previous&&transitionDuration>0?Math.max(0,Math.min(1,elapsed/transitionDuration)):1};
+  return {...actor,action:action?.type??"idle",actionProgress,travelX,walkPhase,walkStride,walkLegLength,walkStepRatio,walkTravelTotal,facingAngle,target:action?.target??null,actionStart:action?.start??null,actionElapsed:elapsed,actionDuration:duration,previousAction:previous?.type??null,transitionProgress:previous&&transitionDuration>0?Math.max(0,Math.min(1,elapsed/transitionDuration)):1};
  });
  return{time:t,scene,shot,actors,subtitle:activeAt(story.subtitles??[],sampleTime)};
 }
