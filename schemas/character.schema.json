@@ -8,7 +8,8 @@
     "id",
     "type",
     "width",
-    "height"
+    "height",
+    "groundAnchorY"
   ],
   "properties": {
     "format": {
@@ -167,6 +168,22 @@
           "type": "number",
           "exclusiveMinimum": 0,
           "maximum": 1000
+        }
+      }
+    },
+    "orientation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "threeQuarterScale": {
+          "type": "number",
+          "minimum": 0.4,
+          "maximum": 1
+        },
+        "profileScale": {
+          "type": "number",
+          "minimum": 0.3,
+          "maximum": 0.8
         }
       }
     }
