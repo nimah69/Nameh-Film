@@ -78,8 +78,8 @@ function preflightAllFrames(){
   for(let index=0;index<frame.actors.length;index++){
    const actor=frame.actors[index],node=svg.querySelector('[data-actor="'+index+'"]');
    if(!node)throw new Error(preflightError(scene,time,"شخصیت «"+actor.character+"» در DOM رندر نشد."));
-   const tool=node.querySelector('[data-rig="hand-tool"]');
-   if(tool&&!withinStage(rectInStage(tool)))throw new Error(preflightError(scene,time,"ابزار شخصیت «"+actor.character+"» از کادر خارج شده است."));
+   const tools=node.querySelectorAll('[data-role="tool"],[data-rig$="tool"]');
+   for(const tool of tools)if(!withinStage(rectInStage(tool)))throw new Error(preflightError(scene,time,"ابزار شخصیت «"+actor.character+"» از کادر خارج شده است."));
    if(!withinStage(rectInStage(node)))throw new Error(preflightError(scene,time,"شخصیت «"+actor.character+"» از کادر خارج شده است."));
    if(Number.isFinite(background?.groundY)&&Math.abs(actor.y-background.groundY)>0.5)throw new Error(preflightError(scene,time,"پای شخصیت «"+actor.character+"» روی خط زمین پس‌زمینه «"+background.id+"» نیست (پای="+actor.y+"، زمین="+background.groundY+")."));
   }
