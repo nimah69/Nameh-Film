@@ -75,7 +75,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: profile-walk-silent-production-render
-          path: dist/profile-walk-silent.mp4
+          path: |
+            dist/profile-walk-silent.mp4
+            dist/profile-walk-silent-framesheet.jpg
           if-no-files-found: error
           retention-days: 7
 
