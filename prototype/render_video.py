@@ -142,6 +142,20 @@ async def render(output: Path, story_path: Path) -> None:
                 finally:
                     await browser.close()
 
+            # Build a 4x4 storyboard contact sheet from evenly sampled rendered frames.
+            frame_sheet = output.with_name(output.stem + "-framesheet.jpg")
+            sample_rate = 16.0 / float(duration)
+            subprocess.run(
+                [
+                    ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
+                    "-framerate", str(fps), "-i", str(frame_dir / "frame_%06d.png"),
+                    "-vf", f"fps={sample_rate},scale=270:-1,tile=4x4:padding=8:margin=8",
+                    "-frames:v", "1", str(frame_sheet),
+                ],
+                check=True,
+            )
+            print(f"Storyboard contact sheet created: {frame_sheet}")
+
             # Generate the shared procedural ambience and effects referenced by story cues.
             subprocess.run(
                 [
