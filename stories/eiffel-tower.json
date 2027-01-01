@@ -12,8 +12,8 @@
   "assets": {
     "characters": [
       {
-        "id": "construction-worker",
-        "manifest": "../prototype/assets/characters/construction-worker/character.json"
+        "id": "short-leg",
+        "manifest": "../prototype/assets/characters/construction-worker/character-short.json"
       }
     ],
     "backgrounds": [
@@ -65,7 +65,7 @@
           },
           "actors": [
             {
-              "character": "construction-worker",
+              "character": "short-leg",
               "x": 300,
               "y": 1450,
               "scale": 1.1,
@@ -95,7 +95,7 @@
           },
           "actors": [
             {
-              "character": "construction-worker",
+              "character": "short-leg",
               "x": 640,
               "y": 1450,
               "scale": 1.1,
@@ -126,7 +126,7 @@
           },
           "actors": [
             {
-              "character": "construction-worker",
+              "character": "short-leg",
               "x": 520,
               "y": 1450,
               "scale": 1.1,
