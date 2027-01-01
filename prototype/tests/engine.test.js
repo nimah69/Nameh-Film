@@ -108,3 +108,11 @@ test("stance foot travels from +step/2 to -step/2 while the swing foot moves opp
  assert.ok(start.stepLength>=.6*112&&start.stepLength<=.8*112);
 });
 
+
+test("walk action can animate in place without translating the actor",()=>{
+ const inPlace=structuredClone(story);
+ inPlace.scenes[0].shots[0].actors[0].actions=[{type:"walk",start:0,end:2,cycleDuration:.9,strideLength:156.8,travel:false}];
+ const first=resolveFrame(inPlace,.2).actors[0],later=resolveFrame(inPlace,1.1).actors[0];
+ assert.equal(first.travelX,0);assert.equal(later.travelX,0);
+ assert.notEqual(first.walkPhase,later.walkPhase);
+});
