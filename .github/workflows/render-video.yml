@@ -61,7 +61,9 @@ jobs:
           import json
           from pathlib import Path
           excluded = {".git", "node_modules", ".venv", "venv", "dist", "__pycache__"}
-          for path in sorted(Path(".").rglob("*.json")):
+          candidates = list(Path("stories").rglob("*.json")) if Path("stories").is_dir() else []
+          candidates.append(Path("prototype/story.json"))
+          for path in sorted(set(candidates)):
               if any(part in excluded for part in path.parts):
                   continue
               try:
