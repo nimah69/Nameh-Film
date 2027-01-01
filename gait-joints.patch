@@ -1,0 +1,387 @@
+diff --git a/prototype/app.js b/prototype/app.js
+index e9a6b8c..d435ba5 100644
+--- a/prototype/app.js
++++ b/prototype/app.js
+@@ -37,10 +37,10 @@ function spriteMarkup(m,action,elapsed){
+  return `<svg x="0" y="0" width="${m.width}" height="${m.height}" viewBox="${col*s.frameWidth} ${row*s.frameHeight} ${s.frameWidth} ${s.frameHeight}" preserveAspectRatio="none"><image href="${m.spriteUrl}" width="${width}" height="${height}"/></svg>`;
+ }
+ function constrainActorTravel(actor,manifest,camera){
+- if(actor.action!=="walk"||!(actor.travelX>0))return actor;
++ if(actor.action!=="walk"||!(actor.walkTravelTotal>0))return actor;
+  const width=manifest.width||360,scale=actor.scale||1,cameraScale=camera.scale||1;
+  const rightWorld=540+(540+(camera.x||0))/cameraScale;
+- const clearance=24,available=(rightWorld-actor.x-width*scale/2-clearance)/scale;
++ const clearance=width*scale*.25,available=(rightWorld-actor.x-width*scale/2-clearance)/scale;
+  const plannedTravel=actor.walkTravelTotal??actor.travelX;
+  if(available>=plannedTravel)return actor;
+  const factor=Math.max(0,Math.min(1,available/Math.max(plannedTravel,1e-6)));
+@@ -85,7 +85,7 @@ function applyProfileIK(node,actor,manifest,pose){
+  const legs=locomotion.legs,targets=walkFootTargets(actor,legs,actor.walkStepRatio??locomotion.stepRatio??.7,actor.walkPelvisLiftRatio??locomotion.pelvisLiftRatio??0);
+  pose.bodyY=targets.bodyDrop;
+  for(const side of ["near","far"]){
+-  const leg=legs[side],target=targets[side],solution=solveTwoBoneIK(leg.hip,leg.knee,leg.ankle,target,leg.bendDirection??1);
++  const leg=legs[side],target=targets[side],solution=solveTwoBoneIK(leg.hip,leg.knee,leg.ankle,target,-1);
+   const thigh="profile-thigh-"+side,shin="profile-shin-"+side,ankle="profile-ankle-"+side;
+   setJoint(node,thigh,solution.hipRotation,locomotion.joints[side].thigh);
+   setJoint(node,shin,solution.kneeRotation,locomotion.joints[side].shin);
+diff --git a/prototype/assets/characters/construction-worker/character-head.json b/prototype/assets/characters/construction-worker/character-head.json
+index f05ace3..05839f0 100644
+--- a/prototype/assets/characters/construction-worker/character-head.json
++++ b/prototype/assets/characters/construction-worker/character-head.json
+@@ -99,8 +99,8 @@
+         "profile-arm-near": {
+           "pose": "armFront",
+           "pivot": [
+-            220,
+-            190
++            192,
++            196
+           ],
+           "min": -115,
+           "max": 115
+@@ -108,8 +108,8 @@
+         "profile-forearm-near": {
+           "pose": "forearm",
+           "pivot": [
+-            258,
+-            245
++            200,
++            242
+           ],
+           "min": -145,
+           "max": 145
+@@ -117,8 +117,8 @@
+         "profile-arm-far": {
+           "pose": "armBack",
+           "pivot": [
+-            155,
+-            190
++            172,
++            196
+           ],
+           "min": -115,
+           "max": 115
+@@ -126,8 +126,8 @@
+         "profile-forearm-far": {
+           "pose": "forearm",
+           "pivot": [
+-            130,
+-            245
++            166,
++            242
+           ],
+           "min": -145,
+           "max": 145
+diff --git a/prototype/assets/characters/construction-worker/character-short.json b/prototype/assets/characters/construction-worker/character-short.json
+index 4a6e967..38460e5 100644
+--- a/prototype/assets/characters/construction-worker/character-short.json
++++ b/prototype/assets/characters/construction-worker/character-short.json
+@@ -99,8 +99,8 @@
+         "profile-arm-near": {
+           "pose": "armFront",
+           "pivot": [
+-            220,
+-            190
++            192,
++            196
+           ],
+           "min": -115,
+           "max": 115
+@@ -108,8 +108,8 @@
+         "profile-forearm-near": {
+           "pose": "forearm",
+           "pivot": [
+-            258,
+-            245
++            200,
++            242
+           ],
+           "min": -145,
+           "max": 145
+@@ -117,8 +117,8 @@
+         "profile-arm-far": {
+           "pose": "armBack",
+           "pivot": [
+-            155,
+-            190
++            172,
++            196
+           ],
+           "min": -115,
+           "max": 115
+@@ -126,8 +126,8 @@
+         "profile-forearm-far": {
+           "pose": "forearm",
+           "pivot": [
+-            130,
+-            245
++            166,
++            242
+           ],
+           "min": -145,
+           "max": 145
+diff --git a/prototype/assets/characters/construction-worker/character-tall.json b/prototype/assets/characters/construction-worker/character-tall.json
+index 779f319..638a3d5 100644
+--- a/prototype/assets/characters/construction-worker/character-tall.json
++++ b/prototype/assets/characters/construction-worker/character-tall.json
+@@ -99,8 +99,8 @@
+         "profile-arm-near": {
+           "pose": "armFront",
+           "pivot": [
+-            220,
+-            190
++            192,
++            196
+           ],
+           "min": -115,
+           "max": 115
+@@ -108,8 +108,8 @@
+         "profile-forearm-near": {
+           "pose": "forearm",
+           "pivot": [
+-            258,
+-            245
++            200,
++            242
+           ],
+           "min": -145,
+           "max": 145
+@@ -117,8 +117,8 @@
+         "profile-arm-far": {
+           "pose": "armBack",
+           "pivot": [
+-            155,
+-            190
++            172,
++            196
+           ],
+           "min": -115,
+           "max": 115
+@@ -126,8 +126,8 @@
+         "profile-forearm-far": {
+           "pose": "forearm",
+           "pivot": [
+-            130,
+-            245
++            166,
++            242
+           ],
+           "min": -145,
+           "max": 145
+diff --git a/prototype/assets/characters/construction-worker/character.json b/prototype/assets/characters/construction-worker/character.json
+index 6ac784e..668b193 100644
+--- a/prototype/assets/characters/construction-worker/character.json
++++ b/prototype/assets/characters/construction-worker/character.json
+@@ -99,8 +99,8 @@
+         "profile-arm-near": {
+           "pose": "armFront",
+           "pivot": [
+-            220,
+-            190
++            192,
++            196
+           ],
+           "min": -115,
+           "max": 115
+@@ -108,8 +108,8 @@
+         "profile-forearm-near": {
+           "pose": "forearm",
+           "pivot": [
+-            258,
+-            245
++            200,
++            242
+           ],
+           "min": -145,
+           "max": 145
+@@ -117,8 +117,8 @@
+         "profile-arm-far": {
+           "pose": "armBack",
+           "pivot": [
+-            155,
+-            190
++            172,
++            196
+           ],
+           "min": -115,
+           "max": 115
+@@ -126,8 +126,8 @@
+         "profile-forearm-far": {
+           "pose": "forearm",
+           "pivot": [
+-            130,
+-            245
++            166,
++            242
+           ],
+           "min": -145,
+           "max": 145
+diff --git a/prototype/assets/characters/construction-worker/profile-head.svg b/prototype/assets/characters/construction-worker/profile-head.svg
+index 1b1b934..db0c5dc 100644
+--- a/prototype/assets/characters/construction-worker/profile-head.svg
++++ b/prototype/assets/characters/construction-worker/profile-head.svg
+@@ -1,9 +1,9 @@
+ <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 420" role="img" aria-label="کارگر ساختمانی در نمای نیم‌رخ با پاهای بلند و کفش‌های مفصلی">
+ <ellipse cx="180" cy="405" rx="104" ry="8" fill="#263746" opacity=".12"/>
+-<g data-rig="profile-leg-far"><g data-rig="profile-thigh-far"><path d="M160 278 Q147 306 151 343 L174 349 Q188 315 184 282Z" fill="#17334b" stroke="#18364e" stroke-width="8"/><g data-rig="profile-shin-far"><path d="M151 342 Q151 365 157 389 L180 393 Q184 365 174 347Z" fill="#1d405b" stroke="#18364e" stroke-width="7"/><g data-rig="profile-ankle-far"><g data-rig="profile-shoe-far"><path d="M157 386 Q140 388 136 399 Q139 406 194 405 Q204 399 185 390Z" fill="#20282f" stroke="#18232b" stroke-width="6"/><path d="M145 399H190" stroke="#d7a640" stroke-width="3"/><circle data-foot-contact="true" cx="169" cy="391" r="1" opacity="0"/></g></g></g></g></g>
+-<g data-rig="profile-leg-near"><g data-rig="profile-thigh-near"><path d="M178 278 Q197 307 191 343 L215 350 Q231 313 202 281Z" fill="#214662" stroke="#18364e" stroke-width="8"/><g data-rig="profile-shin-near"><path d="M191 342 Q198 365 202 389 L226 393 Q230 365 215 348Z" fill="#28516f" stroke="#18364e" stroke-width="7"/><g data-rig="profile-ankle-near"><g data-rig="profile-shoe-near"><path d="M202 386 Q186 390 185 401 Q188 407 246 405 Q258 398 238 390Z" fill="#20282f" stroke="#18232b" stroke-width="6"/><path d="M195 399H244" stroke="#d7a640" stroke-width="3"/><circle data-foot-contact="true" cx="214" cy="391" r="1" opacity="0"/></g></g></g></g></g>
+-<g data-rig="profile-arm-far"><path d="M157 190 Q130 211 130 239 L145 258 L169 244 L179 211Z" fill="#8b5c20" stroke="#704c20" stroke-width="8"/><g data-rig="profile-forearm-far"><path d="M137 245 Q124 267 128 292 L145 302 Q161 280 155 255Z" fill="#94684f" stroke="#704c20" stroke-width="7"/><g data-rig="profile-hand-far"><path d="M130 288 Q119 297 130 311 L151 307 L151 292Z" fill="#94684f" stroke="#704c20" stroke-width="6"/></g></g></g>
++<g data-rig="profile-leg-far"><g data-rig="profile-thigh-far"><line x1="160" y1="280" x2="162" y2="347" stroke-linecap="round" stroke="#18364e" stroke-width="31"/><line x1="160" y1="280" x2="162" y2="347" stroke-linecap="round" stroke="#17334b" stroke-width="24"/><g data-rig="profile-shin-far"><line x1="162" y1="347" x2="169" y2="391" stroke-linecap="round" stroke="#18364e" stroke-width="27"/><line x1="162" y1="347" x2="169" y2="391" stroke-linecap="round" stroke="#1d405b" stroke-width="20"/><g data-rig="profile-ankle-far"><g data-rig="profile-shoe-far"><path d="M157 386 Q140 388 136 399 Q139 406 194 405 Q204 399 185 390Z" fill="#20282f" stroke="#18232b" stroke-width="6"/><path d="M145 399H190" stroke="#d7a640" stroke-width="3"/><circle data-foot-contact="true" cx="169" cy="391" r="1" opacity="0"/></g></g></g></g></g>
++<g data-rig="profile-leg-near"><g data-rig="profile-thigh-near"><line x1="178" y1="280" x2="195" y2="347" stroke-linecap="round" stroke="#18364e" stroke-width="31"/><line x1="178" y1="280" x2="195" y2="347" stroke-linecap="round" stroke="#214662" stroke-width="24"/><g data-rig="profile-shin-near"><line x1="195" y1="347" x2="214" y2="391" stroke-linecap="round" stroke="#18364e" stroke-width="27"/><line x1="195" y1="347" x2="214" y2="391" stroke-linecap="round" stroke="#28516f" stroke-width="20"/><g data-rig="profile-ankle-near"><g data-rig="profile-shoe-near"><path d="M202 386 Q186 390 185 401 Q188 407 246 405 Q258 398 238 390Z" fill="#20282f" stroke="#18232b" stroke-width="6"/><path d="M195 399H244" stroke="#d7a640" stroke-width="3"/><circle data-foot-contact="true" cx="214" cy="391" r="1" opacity="0"/></g></g></g></g></g>
++<g data-rig="profile-arm-far"><line x1="172" y1="196" x2="166" y2="242" stroke-linecap="round" stroke="#18364e" stroke-width="27"/><line x1="172" y1="196" x2="166" y2="242" stroke-linecap="round" stroke="#8b5c20" stroke-width="20"/><g data-rig="profile-forearm-far"><line x1="166" y1="242" x2="164" y2="284" stroke-linecap="round" stroke="#18364e" stroke-width="22"/><line x1="166" y1="242" x2="164" y2="284" stroke-linecap="round" stroke="#94684f" stroke-width="15"/><g data-rig="profile-hand-far"><circle cx="164" cy="284" r="11" fill="#94684f" stroke="#704c20" stroke-width="5"/></g></g></g>
+ <g data-rig="profile-torso"><path d="M157 180 Q180 158 204 179 L218 282 Q184 298 149 282Z" fill="#e0a52e" stroke="#704c20" stroke-width="9"/><path d="M164 199 L204 195 L210 270 L158 271Z" fill="#e9b33f"/><path d="M174 207 L176 267" stroke="#fff0c8" stroke-width="6" stroke-linecap="round"/><path d="M184 238 L204 235 L205 267 L184 269Z" fill="#315c7b" stroke="#18364e" stroke-width="4"/></g>
+-<g data-rig="profile-arm-near"><path d="M207 188 Q236 199 246 228 L231 253 L207 239 L190 211Z" fill="#e0a52e" stroke="#704c20" stroke-width="8"/><g data-rig="profile-forearm-near"><path d="M235 239 Q257 252 264 277 L248 299 Q226 287 222 263Z" fill="#d99d75" stroke="#704c20" stroke-width="7"/><g data-rig="profile-hand-near"><path d="M246 286 Q265 283 270 300 L259 315 L241 307Z" fill="#d99d75" stroke="#704c20" stroke-width="6"/></g></g></g>
++<g data-rig="profile-arm-near"><line x1="192" y1="196" x2="200" y2="242" stroke-linecap="round" stroke="#18364e" stroke-width="27"/><line x1="192" y1="196" x2="200" y2="242" stroke-linecap="round" stroke="#e0a52e" stroke-width="20"/><g data-rig="profile-forearm-near"><line x1="200" y1="242" x2="206" y2="284" stroke-linecap="round" stroke="#18364e" stroke-width="22"/><line x1="200" y1="242" x2="206" y2="284" stroke-linecap="round" stroke="#d99d75" stroke-width="15"/><g data-rig="profile-hand-near"><circle cx="206" cy="284" r="11" fill="#d99d75" stroke="#704c20" stroke-width="5"/></g></g></g>
+ <g data-rig="profile-head"><g transform="translate(181 132) scale(1.25) translate(-181 -132)"><path d="M149 95 Q151 43 194 39 Q236 42 240 91 L232 148 Q216 179 180 177 Q153 166 145 139Z" fill="#d99d75" stroke="#704c20" stroke-width="9"/><path d="M215 111 Q231 113 228 127 Q222 138 212 128" fill="#fff" stroke="#704c20" stroke-width="4"/><circle cx="222" cy="122" r="4" fill="#243746"/><path d="M232 137 L247 143 L230 151" fill="#c88967" stroke="#704c20" stroke-width="4"/><path d="M151 85 Q157 25 197 20 Q240 24 251 78 L244 88 Q195 75 151 94Z" fill="#f2c343" stroke="#704c20" stroke-width="8"/><path d="M143 87 Q200 77 260 90 L258 105 Q198 96 143 101Z" fill="#e5a92f" stroke="#704c20" stroke-width="7"/></g></g>
+ </svg>
+\ No newline at end of file
+diff --git a/prototype/assets/characters/construction-worker/profile-short.svg b/prototype/assets/characters/construction-worker/profile-short.svg
+index a276f34..00c5bc1 100644
+--- a/prototype/assets/characters/construction-worker/profile-short.svg
++++ b/prototype/assets/characters/construction-worker/profile-short.svg
+@@ -1,9 +1,9 @@
+ <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 420" role="img" aria-label="کارگر ساختمانی در نمای نیم‌رخ با پاهای بلند و کفش‌های مفصلی">
+ <ellipse cx="180" cy="378" rx="104" ry="8" fill="#263746" opacity=".12"/>
+-<g data-rig="profile-leg-far"><g data-rig="profile-thigh-far"><path transform="translate(0 61.6) scale(1 0.78) translate(0 -280)" d="M160 278 Q147 306 151 343 L174 349 Q188 315 184 282Z" fill="#17334b" stroke="#18364e" stroke-width="8"/><g data-rig="profile-shin-far"><path transform="translate(0 61.6) scale(1 0.78) translate(0 -280)" d="M151 342 Q151 365 157 389 L180 393 Q184 365 174 347Z" fill="#1d405b" stroke="#18364e" stroke-width="7"/><g data-rig="profile-ankle-far"><g data-rig="profile-shoe-far"><path transform="translate(0 61.6) scale(1 0.78) translate(0 -280)" d="M157 386 Q140 388 136 399 Q139 406 194 405 Q204 399 185 390Z" fill="#20282f" stroke="#18232b" stroke-width="6"/><path transform="translate(0 61.6) scale(1 0.78) translate(0 -280)" d="M145 399H190" stroke="#d7a640" stroke-width="3"/><circle transform="translate(0 61.6) scale(1 0.78) translate(0 -280)" data-foot-contact="true" cx="169" cy="391" r="1" opacity="0"/></g></g></g></g></g>
+-<g data-rig="profile-leg-near"><g data-rig="profile-thigh-near"><path transform="translate(0 61.6) scale(1 0.78) translate(0 -280)" d="M178 278 Q197 307 191 343 L215 350 Q231 313 202 281Z" fill="#214662" stroke="#18364e" stroke-width="8"/><g data-rig="profile-shin-near"><path transform="translate(0 61.6) scale(1 0.78) translate(0 -280)" d="M191 342 Q198 365 202 389 L226 393 Q230 365 215 348Z" fill="#28516f" stroke="#18364e" stroke-width="7"/><g data-rig="profile-ankle-near"><g data-rig="profile-shoe-near"><path transform="translate(0 61.6) scale(1 0.78) translate(0 -280)" d="M202 386 Q186 390 185 401 Q188 407 246 405 Q258 398 238 390Z" fill="#20282f" stroke="#18232b" stroke-width="6"/><path transform="translate(0 61.6) scale(1 0.78) translate(0 -280)" d="M195 399H244" stroke="#d7a640" stroke-width="3"/><circle transform="translate(0 61.6) scale(1 0.78) translate(0 -280)" data-foot-contact="true" cx="214" cy="391" r="1" opacity="0"/></g></g></g></g></g>
+-<g data-rig="profile-arm-far"><path transform="translate(0 61.6) scale(1 0.78) translate(0 -280)" d="M157 190 Q130 211 130 239 L145 258 L169 244 L179 211Z" fill="#8b5c20" stroke="#704c20" stroke-width="8"/><g data-rig="profile-forearm-far"><path transform="translate(0 61.6) scale(1 0.78) translate(0 -280)" d="M137 245 Q124 267 128 292 L145 302 Q161 280 155 255Z" fill="#94684f" stroke="#704c20" stroke-width="7"/><g data-rig="profile-hand-far"><path transform="translate(0 61.6) scale(1 0.78) translate(0 -280)" d="M130 288 Q119 297 130 311 L151 307 L151 292Z" fill="#94684f" stroke="#704c20" stroke-width="6"/></g></g></g>
++<g data-rig="profile-leg-far"><g data-rig="profile-thigh-far"><line x1="160" y1="280" x2="162" y2="332.26" stroke-linecap="round" stroke="#18364e" stroke-width="31"/><line x1="160" y1="280" x2="162" y2="332.26" stroke-linecap="round" stroke="#17334b" stroke-width="24"/><g data-rig="profile-shin-far"><line x1="162" y1="332.26" x2="169" y2="366.58" stroke-linecap="round" stroke="#18364e" stroke-width="27"/><line x1="162" y1="332.26" x2="169" y2="366.58" stroke-linecap="round" stroke="#1d405b" stroke-width="20"/><g data-rig="profile-ankle-far"><g data-rig="profile-shoe-far"><path transform="translate(0 61.6) scale(1 0.78)" d="M157 386 Q140 388 136 399 Q139 406 194 405 Q204 399 185 390Z" fill="#20282f" stroke="#18232b" stroke-width="6"/><path transform="translate(0 61.6) scale(1 0.78)" d="M145 399H190" stroke="#d7a640" stroke-width="3"/><circle transform="translate(0 61.6) scale(1 0.78)" data-foot-contact="true" cx="169" cy="391" r="1" opacity="0"/></g></g></g></g></g>
++<g data-rig="profile-leg-near"><g data-rig="profile-thigh-near"><line x1="178" y1="280" x2="195" y2="332.26" stroke-linecap="round" stroke="#18364e" stroke-width="31"/><line x1="178" y1="280" x2="195" y2="332.26" stroke-linecap="round" stroke="#214662" stroke-width="24"/><g data-rig="profile-shin-near"><line x1="195" y1="332.26" x2="214" y2="366.58" stroke-linecap="round" stroke="#18364e" stroke-width="27"/><line x1="195" y1="332.26" x2="214" y2="366.58" stroke-linecap="round" stroke="#28516f" stroke-width="20"/><g data-rig="profile-ankle-near"><g data-rig="profile-shoe-near"><path transform="translate(0 61.6) scale(1 0.78)" d="M202 386 Q186 390 185 401 Q188 407 246 405 Q258 398 238 390Z" fill="#20282f" stroke="#18232b" stroke-width="6"/><path transform="translate(0 61.6) scale(1 0.78)" d="M195 399H244" stroke="#d7a640" stroke-width="3"/><circle transform="translate(0 61.6) scale(1 0.78)" data-foot-contact="true" cx="214" cy="391" r="1" opacity="0"/></g></g></g></g></g>
++<g data-rig="profile-arm-far"><line x1="172" y1="196" x2="166" y2="242" stroke-linecap="round" stroke="#18364e" stroke-width="27"/><line x1="172" y1="196" x2="166" y2="242" stroke-linecap="round" stroke="#8b5c20" stroke-width="20"/><g data-rig="profile-forearm-far"><line x1="166" y1="242" x2="164" y2="284" stroke-linecap="round" stroke="#18364e" stroke-width="22"/><line x1="166" y1="242" x2="164" y2="284" stroke-linecap="round" stroke="#94684f" stroke-width="15"/><g data-rig="profile-hand-far"><circle cx="164" cy="284" r="11" fill="#94684f" stroke="#704c20" stroke-width="5"/></g></g></g>
+ <g data-rig="profile-torso"><path d="M157 180 Q180 158 204 179 L218 282 Q184 298 149 282Z" fill="#e0a52e" stroke="#704c20" stroke-width="9"/><path d="M164 199 L204 195 L210 270 L158 271Z" fill="#e9b33f"/><path d="M174 207 L176 267" stroke="#fff0c8" stroke-width="6" stroke-linecap="round"/><path d="M184 238 L204 235 L205 267 L184 269Z" fill="#315c7b" stroke="#18364e" stroke-width="4"/></g>
+-<g data-rig="profile-arm-near"><path d="M207 188 Q236 199 246 228 L231 253 L207 239 L190 211Z" fill="#e0a52e" stroke="#704c20" stroke-width="8"/><g data-rig="profile-forearm-near"><path d="M235 239 Q257 252 264 277 L248 299 Q226 287 222 263Z" fill="#d99d75" stroke="#704c20" stroke-width="7"/><g data-rig="profile-hand-near"><path d="M246 286 Q265 283 270 300 L259 315 L241 307Z" fill="#d99d75" stroke="#704c20" stroke-width="6"/></g></g></g>
++<g data-rig="profile-arm-near"><line x1="192" y1="196" x2="200" y2="242" stroke-linecap="round" stroke="#18364e" stroke-width="27"/><line x1="192" y1="196" x2="200" y2="242" stroke-linecap="round" stroke="#e0a52e" stroke-width="20"/><g data-rig="profile-forearm-near"><line x1="200" y1="242" x2="206" y2="284" stroke-linecap="round" stroke="#18364e" stroke-width="22"/><line x1="200" y1="242" x2="206" y2="284" stroke-linecap="round" stroke="#d99d75" stroke-width="15"/><g data-rig="profile-hand-near"><circle cx="206" cy="284" r="11" fill="#d99d75" stroke="#704c20" stroke-width="5"/></g></g></g>
+ <g data-rig="profile-head" transform="translate(181 132) scale(.86) translate(-181 -132)"><path d="M149 95 Q151 43 194 39 Q236 42 240 91 L232 148 Q216 179 180 177 Q153 166 145 139Z" fill="#d99d75" stroke="#704c20" stroke-width="9"/><path d="M215 111 Q231 113 228 127 Q222 138 212 128" fill="#fff" stroke="#704c20" stroke-width="4"/><circle cx="222" cy="122" r="4" fill="#243746"/><path d="M232 137 L247 143 L230 151" fill="#c88967" stroke="#704c20" stroke-width="4"/><path d="M151 85 Q157 25 197 20 Q240 24 251 78 L244 88 Q195 75 151 94Z" fill="#f2c343" stroke="#704c20" stroke-width="8"/><path d="M143 87 Q200 77 260 90 L258 105 Q198 96 143 101Z" fill="#e5a92f" stroke="#704c20" stroke-width="7"/></g>
+ </svg>
+\ No newline at end of file
+diff --git a/prototype/assets/characters/construction-worker/profile-tall.svg b/prototype/assets/characters/construction-worker/profile-tall.svg
+index 9efe239..b70a9d3 100644
+--- a/prototype/assets/characters/construction-worker/profile-tall.svg
++++ b/prototype/assets/characters/construction-worker/profile-tall.svg
+@@ -1,9 +1,9 @@
+ <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 450" role="img" aria-label="کارگر ساختمانی در نمای نیم‌رخ با پاهای بلند و کفش‌های مفصلی">
+ <ellipse cx="180" cy="416.5" rx="104" ry="8" fill="#263746" opacity=".12"/>
+-<g data-rig="profile-leg-far"><g data-rig="profile-thigh-far"><path transform="translate(0 -29) scale(1 1.1)" d="M160 278 Q147 306 151 343 L174 349 Q188 315 184 282Z" fill="#17334b" stroke="#18364e" stroke-width="8"/><g data-rig="profile-shin-far"><path transform="translate(0 -29) scale(1 1.1)" d="M151 342 Q151 365 157 389 L180 393 Q184 365 174 347Z" fill="#1d405b" stroke="#18364e" stroke-width="7"/><g data-rig="profile-ankle-far"><g data-rig="profile-shoe-far"><path transform="translate(0 -29) scale(1 1.1)" d="M157 386 Q140 388 136 399 Q139 406 194 405 Q204 399 185 390Z" fill="#20282f" stroke="#18232b" stroke-width="6"/><path transform="translate(0 -29) scale(1 1.1)" d="M145 399H190" stroke="#d7a640" stroke-width="3"/><circle transform="translate(0 -29) scale(1 1.1)" data-foot-contact="true" cx="169" cy="391" r="1" opacity="0"/></g></g></g></g></g>
+-<g data-rig="profile-leg-near"><g data-rig="profile-thigh-near"><path transform="translate(0 -29) scale(1 1.1)" d="M178 278 Q197 307 191 343 L215 350 Q231 313 202 281Z" fill="#214662" stroke="#18364e" stroke-width="8"/><g data-rig="profile-shin-near"><path transform="translate(0 -29) scale(1 1.1)" d="M191 342 Q198 365 202 389 L226 393 Q230 365 215 348Z" fill="#28516f" stroke="#18364e" stroke-width="7"/><g data-rig="profile-ankle-near"><g data-rig="profile-shoe-near"><path transform="translate(0 -29) scale(1 1.1)" d="M202 386 Q186 390 185 401 Q188 407 246 405 Q258 398 238 390Z" fill="#20282f" stroke="#18232b" stroke-width="6"/><path transform="translate(0 -29) scale(1 1.1)" d="M195 399H244" stroke="#d7a640" stroke-width="3"/><circle transform="translate(0 -29) scale(1 1.1)" data-foot-contact="true" cx="214" cy="391" r="1" opacity="0"/></g></g></g></g></g>
+-<g data-rig="profile-arm-far"><path transform="translate(0 -29) scale(1 1.1)" d="M157 190 Q130 211 130 239 L145 258 L169 244 L179 211Z" fill="#8b5c20" stroke="#704c20" stroke-width="8"/><g data-rig="profile-forearm-far"><path transform="translate(0 -29) scale(1 1.1)" d="M137 245 Q124 267 128 292 L145 302 Q161 280 155 255Z" fill="#94684f" stroke="#704c20" stroke-width="7"/><g data-rig="profile-hand-far"><path transform="translate(0 -29) scale(1 1.1)" d="M130 288 Q119 297 130 311 L151 307 L151 292Z" fill="#94684f" stroke="#704c20" stroke-width="6"/></g></g></g>
++<g data-rig="profile-leg-far"><g data-rig="profile-thigh-far"><line x1="160" y1="280" x2="162" y2="353.7" stroke-linecap="round" stroke="#18364e" stroke-width="31"/><line x1="160" y1="280" x2="162" y2="353.7" stroke-linecap="round" stroke="#17334b" stroke-width="24"/><g data-rig="profile-shin-far"><line x1="162" y1="353.7" x2="169" y2="402.1" stroke-linecap="round" stroke="#18364e" stroke-width="27"/><line x1="162" y1="353.7" x2="169" y2="402.1" stroke-linecap="round" stroke="#1d405b" stroke-width="20"/><g data-rig="profile-ankle-far"><g data-rig="profile-shoe-far"><path transform="translate(0 -29) scale(1 1.1)" d="M157 386 Q140 388 136 399 Q139 406 194 405 Q204 399 185 390Z" fill="#20282f" stroke="#18232b" stroke-width="6"/><path transform="translate(0 -29) scale(1 1.1)" d="M145 399H190" stroke="#d7a640" stroke-width="3"/><circle transform="translate(0 -29) scale(1 1.1)" data-foot-contact="true" cx="169" cy="391" r="1" opacity="0"/></g></g></g></g></g>
++<g data-rig="profile-leg-near"><g data-rig="profile-thigh-near"><line x1="178" y1="280" x2="195" y2="353.7" stroke-linecap="round" stroke="#18364e" stroke-width="31"/><line x1="178" y1="280" x2="195" y2="353.7" stroke-linecap="round" stroke="#214662" stroke-width="24"/><g data-rig="profile-shin-near"><line x1="195" y1="353.7" x2="214" y2="402.1" stroke-linecap="round" stroke="#18364e" stroke-width="27"/><line x1="195" y1="353.7" x2="214" y2="402.1" stroke-linecap="round" stroke="#28516f" stroke-width="20"/><g data-rig="profile-ankle-near"><g data-rig="profile-shoe-near"><path transform="translate(0 -29) scale(1 1.1)" d="M202 386 Q186 390 185 401 Q188 407 246 405 Q258 398 238 390Z" fill="#20282f" stroke="#18232b" stroke-width="6"/><path transform="translate(0 -29) scale(1 1.1)" d="M195 399H244" stroke="#d7a640" stroke-width="3"/><circle transform="translate(0 -29) scale(1 1.1)" data-foot-contact="true" cx="214" cy="391" r="1" opacity="0"/></g></g></g></g></g>
++<g data-rig="profile-arm-far"><line x1="172" y1="196" x2="166" y2="242" stroke-linecap="round" stroke="#18364e" stroke-width="27"/><line x1="172" y1="196" x2="166" y2="242" stroke-linecap="round" stroke="#8b5c20" stroke-width="20"/><g data-rig="profile-forearm-far"><line x1="166" y1="242" x2="164" y2="284" stroke-linecap="round" stroke="#18364e" stroke-width="22"/><line x1="166" y1="242" x2="164" y2="284" stroke-linecap="round" stroke="#94684f" stroke-width="15"/><g data-rig="profile-hand-far"><circle cx="164" cy="284" r="11" fill="#94684f" stroke="#704c20" stroke-width="5"/></g></g></g>
+ <g data-rig="profile-torso"><path d="M157 180 Q180 158 204 179 L218 282 Q184 298 149 282Z" fill="#e0a52e" stroke="#704c20" stroke-width="9"/><path d="M164 199 L204 195 L210 270 L158 271Z" fill="#e9b33f"/><path d="M174 207 L176 267" stroke="#fff0c8" stroke-width="6" stroke-linecap="round"/><path d="M184 238 L204 235 L205 267 L184 269Z" fill="#315c7b" stroke="#18364e" stroke-width="4"/></g>
+-<g data-rig="profile-arm-near"><path d="M207 188 Q236 199 246 228 L231 253 L207 239 L190 211Z" fill="#e0a52e" stroke="#704c20" stroke-width="8"/><g data-rig="profile-forearm-near"><path d="M235 239 Q257 252 264 277 L248 299 Q226 287 222 263Z" fill="#d99d75" stroke="#704c20" stroke-width="7"/><g data-rig="profile-hand-near"><path d="M246 286 Q265 283 270 300 L259 315 L241 307Z" fill="#d99d75" stroke="#704c20" stroke-width="6"/></g></g></g>
++<g data-rig="profile-arm-near"><line x1="192" y1="196" x2="200" y2="242" stroke-linecap="round" stroke="#18364e" stroke-width="27"/><line x1="192" y1="196" x2="200" y2="242" stroke-linecap="round" stroke="#e0a52e" stroke-width="20"/><g data-rig="profile-forearm-near"><line x1="200" y1="242" x2="206" y2="284" stroke-linecap="round" stroke="#18364e" stroke-width="22"/><line x1="200" y1="242" x2="206" y2="284" stroke-linecap="round" stroke="#d99d75" stroke-width="15"/><g data-rig="profile-hand-near"><circle cx="206" cy="284" r="11" fill="#d99d75" stroke="#704c20" stroke-width="5"/></g></g></g>
+ <g data-rig="profile-head" transform="translate(181 132) scale(.86) translate(-181 -132)"><path d="M149 95 Q151 43 194 39 Q236 42 240 91 L232 148 Q216 179 180 177 Q153 166 145 139Z" fill="#d99d75" stroke="#704c20" stroke-width="9"/><path d="M215 111 Q231 113 228 127 Q222 138 212 128" fill="#fff" stroke="#704c20" stroke-width="4"/><circle cx="222" cy="122" r="4" fill="#243746"/><path d="M232 137 L247 143 L230 151" fill="#c88967" stroke="#704c20" stroke-width="4"/><path d="M151 85 Q157 25 197 20 Q240 24 251 78 L244 88 Q195 75 151 94Z" fill="#f2c343" stroke="#704c20" stroke-width="8"/><path d="M143 87 Q200 77 260 90 L258 105 Q198 96 143 101Z" fill="#e5a92f" stroke="#704c20" stroke-width="7"/></g>
+ </svg>
+\ No newline at end of file
+diff --git a/prototype/assets/characters/construction-worker/profile.svg b/prototype/assets/characters/construction-worker/profile.svg
+index 614001f..af4d15a 100644
+--- a/prototype/assets/characters/construction-worker/profile.svg
++++ b/prototype/assets/characters/construction-worker/profile.svg
+@@ -1,9 +1,9 @@
+ <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 420" role="img" aria-label="کارگر ساختمانی در نمای نیم‌رخ با پاهای بلند و کفش‌های مفصلی">
+ <ellipse cx="180" cy="405" rx="104" ry="8" fill="#263746" opacity=".12"/>
+-<g data-rig="profile-leg-far"><g data-rig="profile-thigh-far"><path d="M160 278 Q147 306 151 343 L174 349 Q188 315 184 282Z" fill="#17334b" stroke="#18364e" stroke-width="8"/><g data-rig="profile-shin-far"><path d="M151 342 Q151 365 157 389 L180 393 Q184 365 174 347Z" fill="#1d405b" stroke="#18364e" stroke-width="7"/><g data-rig="profile-ankle-far"><g data-rig="profile-shoe-far"><path d="M157 386 Q140 388 136 399 Q139 406 194 405 Q204 399 185 390Z" fill="#20282f" stroke="#18232b" stroke-width="6"/><path d="M145 399H190" stroke="#d7a640" stroke-width="3"/><circle data-foot-contact="true" cx="169" cy="391" r="1" opacity="0"/></g></g></g></g></g>
+-<g data-rig="profile-leg-near"><g data-rig="profile-thigh-near"><path d="M178 278 Q197 307 191 343 L215 350 Q231 313 202 281Z" fill="#214662" stroke="#18364e" stroke-width="8"/><g data-rig="profile-shin-near"><path d="M191 342 Q198 365 202 389 L226 393 Q230 365 215 348Z" fill="#28516f" stroke="#18364e" stroke-width="7"/><g data-rig="profile-ankle-near"><g data-rig="profile-shoe-near"><path d="M202 386 Q186 390 185 401 Q188 407 246 405 Q258 398 238 390Z" fill="#20282f" stroke="#18232b" stroke-width="6"/><path d="M195 399H244" stroke="#d7a640" stroke-width="3"/><circle data-foot-contact="true" cx="214" cy="391" r="1" opacity="0"/></g></g></g></g></g>
+-<g data-rig="profile-arm-far"><path d="M157 190 Q130 211 130 239 L145 258 L169 244 L179 211Z" fill="#8b5c20" stroke="#704c20" stroke-width="8"/><g data-rig="profile-forearm-far"><path d="M137 245 Q124 267 128 292 L145 302 Q161 280 155 255Z" fill="#94684f" stroke="#704c20" stroke-width="7"/><g data-rig="profile-hand-far"><path d="M130 288 Q119 297 130 311 L151 307 L151 292Z" fill="#94684f" stroke="#704c20" stroke-width="6"/></g></g></g>
++<g data-rig="profile-leg-far"><g data-rig="profile-thigh-far"><line x1="160" y1="280" x2="162" y2="347" stroke-linecap="round" stroke="#18364e" stroke-width="31"/><line x1="160" y1="280" x2="162" y2="347" stroke-linecap="round" stroke="#17334b" stroke-width="24"/><g data-rig="profile-shin-far"><line x1="162" y1="347" x2="169" y2="391" stroke-linecap="round" stroke="#18364e" stroke-width="27"/><line x1="162" y1="347" x2="169" y2="391" stroke-linecap="round" stroke="#1d405b" stroke-width="20"/><g data-rig="profile-ankle-far"><g data-rig="profile-shoe-far"><path d="M157 386 Q140 388 136 399 Q139 406 194 405 Q204 399 185 390Z" fill="#20282f" stroke="#18232b" stroke-width="6"/><path d="M145 399H190" stroke="#d7a640" stroke-width="3"/><circle data-foot-contact="true" cx="169" cy="391" r="1" opacity="0"/></g></g></g></g></g>
++<g data-rig="profile-leg-near"><g data-rig="profile-thigh-near"><line x1="178" y1="280" x2="195" y2="347" stroke-linecap="round" stroke="#18364e" stroke-width="31"/><line x1="178" y1="280" x2="195" y2="347" stroke-linecap="round" stroke="#214662" stroke-width="24"/><g data-rig="profile-shin-near"><line x1="195" y1="347" x2="214" y2="391" stroke-linecap="round" stroke="#18364e" stroke-width="27"/><line x1="195" y1="347" x2="214" y2="391" stroke-linecap="round" stroke="#28516f" stroke-width="20"/><g data-rig="profile-ankle-near"><g data-rig="profile-shoe-near"><path d="M202 386 Q186 390 185 401 Q188 407 246 405 Q258 398 238 390Z" fill="#20282f" stroke="#18232b" stroke-width="6"/><path d="M195 399H244" stroke="#d7a640" stroke-width="3"/><circle data-foot-contact="true" cx="214" cy="391" r="1" opacity="0"/></g></g></g></g></g>
++<g data-rig="profile-arm-far"><line x1="172" y1="196" x2="166" y2="242" stroke-linecap="round" stroke="#18364e" stroke-width="27"/><line x1="172" y1="196" x2="166" y2="242" stroke-linecap="round" stroke="#8b5c20" stroke-width="20"/><g data-rig="profile-forearm-far"><line x1="166" y1="242" x2="164" y2="284" stroke-linecap="round" stroke="#18364e" stroke-width="22"/><line x1="166" y1="242" x2="164" y2="284" stroke-linecap="round" stroke="#94684f" stroke-width="15"/><g data-rig="profile-hand-far"><circle cx="164" cy="284" r="11" fill="#94684f" stroke="#704c20" stroke-width="5"/></g></g></g>
+ <g data-rig="profile-torso"><path d="M157 180 Q180 158 204 179 L218 282 Q184 298 149 282Z" fill="#e0a52e" stroke="#704c20" stroke-width="9"/><path d="M164 199 L204 195 L210 270 L158 271Z" fill="#e9b33f"/><path d="M174 207 L176 267" stroke="#fff0c8" stroke-width="6" stroke-linecap="round"/><path d="M184 238 L204 235 L205 267 L184 269Z" fill="#315c7b" stroke="#18364e" stroke-width="4"/></g>
+-<g data-rig="profile-arm-near"><path d="M207 188 Q236 199 246 228 L231 253 L207 239 L190 211Z" fill="#e0a52e" stroke="#704c20" stroke-width="8"/><g data-rig="profile-forearm-near"><path d="M235 239 Q257 252 264 277 L248 299 Q226 287 222 263Z" fill="#d99d75" stroke="#704c20" stroke-width="7"/><g data-rig="profile-hand-near"><path d="M246 286 Q265 283 270 300 L259 315 L241 307Z" fill="#d99d75" stroke="#704c20" stroke-width="6"/></g></g></g>
++<g data-rig="profile-arm-near"><line x1="192" y1="196" x2="200" y2="242" stroke-linecap="round" stroke="#18364e" stroke-width="27"/><line x1="192" y1="196" x2="200" y2="242" stroke-linecap="round" stroke="#e0a52e" stroke-width="20"/><g data-rig="profile-forearm-near"><line x1="200" y1="242" x2="206" y2="284" stroke-linecap="round" stroke="#18364e" stroke-width="22"/><line x1="200" y1="242" x2="206" y2="284" stroke-linecap="round" stroke="#d99d75" stroke-width="15"/><g data-rig="profile-hand-near"><circle cx="206" cy="284" r="11" fill="#d99d75" stroke="#704c20" stroke-width="5"/></g></g></g>
+ <g data-rig="profile-head" transform="translate(181 132) scale(.86) translate(-181 -132)"><path d="M149 95 Q151 43 194 39 Q236 42 240 91 L232 148 Q216 179 180 177 Q153 166 145 139Z" fill="#d99d75" stroke="#704c20" stroke-width="9"/><path d="M215 111 Q231 113 228 127 Q222 138 212 128" fill="#fff" stroke="#704c20" stroke-width="4"/><circle cx="222" cy="122" r="4" fill="#243746"/><path d="M232 137 L247 143 L230 151" fill="#c88967" stroke="#704c20" stroke-width="4"/><path d="M151 85 Q157 25 197 20 Q240 24 251 78 L244 88 Q195 75 151 94Z" fill="#f2c343" stroke="#704c20" stroke-width="8"/><path d="M143 87 Q200 77 260 90 L258 105 Q198 96 143 101Z" fill="#e5a92f" stroke="#704c20" stroke-width="7"/></g>
+ </svg>
+\ No newline at end of file
+diff --git a/prototype/engine.js b/prototype/engine.js
+index 7f3ec87..c2d7505 100644
+--- a/prototype/engine.js
++++ b/prototype/engine.js
+@@ -119,7 +119,7 @@ export function actorPose(actor,time=0,orientation={}){
+   const armLength=actor.walkArmLength;
+   if(!(armLength>0))throw new Error("Walking pose requires manifest-derived arm length");
+   const armSwing=Math.atan2(armLength*.22,legLength)*180/Math.PI;
+-  pose.armFront=-Math.sin(phase*Math.PI*2)*armSwing;pose.armBack=-pose.armFront;pose.forearm=Math.max(0,Math.sin(phase*Math.PI*2))*armSwing*.375;
++  pose.armFront=Math.cos(phase*Math.PI*2)*armSwing;pose.armBack=-pose.armFront;pose.forearm=-armSwing*.4;
+  }
+  const direction=facingAngle<0?-1:1,angle=Math.min(90,Math.abs(facingAngle)),threeQuarter=orientation.threeQuarterScale??.72,profile=orientation.profileScale??.42,profileScale=angle<=45?1+(threeQuarter-1)*(angle/45):threeQuarter+(profile-threeQuarter)*((angle-45)/45);
+  return {...pose,arm:pose.armFront*Math.PI/180,tool:actor.action==="hammer",facingAngle,facingScaleX:direction*profileScale,time};
+@@ -171,12 +171,12 @@ export function walkFootTargets(actor,legs,stepRatio,pelvisLift=0){
+  const smooth=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);};
+  const nearStance=phase<.5,stanceProgress=nearStance?phase*2:(phase-.5)*2,swingProgress=stanceProgress;
+  const stanceTargetX=centerX+step/2-stanceProgress*step;
+- const swingTargetX=centerX-step/2+swingProgress*step;
++ const swingTargetX=centerX-step/2+smooth(swingProgress)*step;
+  const swingY=-liftHeight*Math.sin(Math.PI*swingProgress);
+  const nearTarget=nearStance?{x:stanceTargetX,y:legs.near.ankle.y}:{x:swingTargetX,y:legs.near.ankle.y+swingY};
+  const farTarget=nearStance?{x:swingTargetX,y:legs.far.ankle.y+swingY}:{x:stanceTargetX,y:legs.far.ankle.y};
+  const phaseName=phase<.125?"heel-contact":phase<.375?"weight-acceptance":phase<.625?"pass-through":"toe-off";
+- const swingAnklePitch=-12+30*smooth(stanceProgress);
++ const swingAnklePitch=15*Math.sin(2*Math.PI*swingProgress);
+  const anklePitch=nearStance?0:swingAnklePitch;
+  const farPitch=nearStance?swingAnklePitch:0;
+  const reachBounds=(geometry,target)=>{
+@@ -191,8 +191,9 @@ export function walkFootTargets(actor,legs,stepRatio,pelvisLift=0){
+  const nearBounds=reachBounds(legs.near,nearTarget),farBounds=reachBounds(legs.far,farTarget);
+  const minRootY=Math.max(nearBounds.minRootY,farBounds.minRootY),maxRootY=Math.min(nearBounds.maxRootY,farBounds.maxRootY);
+  if(minRootY>maxRootY)throw new Error("Walk feet have no shared reachable pelvis height");
+- const requestedLift=legLength*Math.max(0,Number.isFinite(pelvisLift)?pelvisLift:(actor.walkPelvisLiftRatio??0));
+- const bodyDrop=Math.max(minRootY,-requestedLift);
++ const stanceLeg=nearStance?legs.near:legs.far,stanceTarget=nearStance?nearTarget:farTarget,reachX=stanceTarget.x-stanceLeg.hip.x;
++ const straight=legLength*.985,stanceDrop=stanceTarget.y-stanceLeg.hip.y-Math.sqrt(Math.max(0,straight*straight-reachX*reachX));
++ const bodyDrop=Math.max(minRootY,stanceDrop);
+  if(bodyDrop>maxRootY)throw new Error("Walk pelvis height cannot keep both feet within IK reach");
+  nearTarget.y-=bodyDrop;farTarget.y-=bodyDrop;
+  return {near:nearTarget,far:farTarget,stance:nearStance?"near":"far",bodyDrop,stepLength:step,strideLength:stride,phaseName,anklePitch:{near:anklePitch,far:farPitch}};
+diff --git a/tools/build_limbs.py b/tools/build_limbs.py
+new file mode 100644
+index 0000000..eb3b77c
+--- /dev/null
++++ b/tools/build_limbs.py
+@@ -0,0 +1,47 @@
++"""Draw every profile limb as a round-capped segment from joint pivot to joint pivot,
++so adjacent parts stay connected at any angle, for any character manifest."""
++import json, re, sys
++from pathlib import Path
++
++ARMS = {"near": ((192, 196), (200, 242), (206, 284)), "far": ((172, 196), (166, 242), (164, 284))}
++COLORS = {"near": ("#214662", "#28516f", "#e0a52e", "#d99d75"), "far": ("#17334b", "#1d405b", "#8b5c20", "#94684f")}
++
++def seg(a, b, fill, w):
++    line = f'x1="{a[0]}" y1="{a[1]}" x2="{b[0]}" y2="{b[1]}" stroke-linecap="round"'
++    return f'<line {line} stroke="#18364e" stroke-width="{w+7}"/><line {line} stroke="{fill}" stroke-width="{w}"/>'
++
++def group_end(svg, start):
++    depth = 0
++    for m in re.finditer(r"<g\b|</g>", svg[start:]):
++        depth += 1 if m.group() != "</g>" else -1
++        if depth == 0:
++            return start + m.end()
++
++def replace_group(svg, name, new):
++    a = svg.index(f'<g data-rig="{name}"')
++    return svg[:a] + new + svg[group_end(svg, a):]
++
++def build(manifest_path, svg_path):
++    m = json.loads(manifest_path.read_text(encoding="utf-8"))
++    view, svg = m["views"]["profile"], svg_path.read_text(encoding="utf-8")
++    for side, (thigh_c, shin_c, sleeve, skin) in COLORS.items():
++        joints = view["locomotion"]["joints"][side]
++        hip, knee, ankle = (joints[k]["pivot"] for k in ("thigh", "shin", "ankle"))
++        a = svg.index(f'<g data-rig="profile-ankle-{side}"')
++        foot = svg[a:group_end(svg, a)]
++        svg = replace_group(svg, f"profile-leg-{side}",
++            f'<g data-rig="profile-leg-{side}"><g data-rig="profile-thigh-{side}">{seg(hip, knee, thigh_c, 24)}'
++            f'<g data-rig="profile-shin-{side}">{seg(knee, ankle, shin_c, 20)}{foot}</g></g></g>')
++        s, e, w = ARMS[side]
++        svg = replace_group(svg, f"profile-arm-{side}",
++            f'<g data-rig="profile-arm-{side}">{seg(s, e, sleeve, 20)}'
++            f'<g data-rig="profile-forearm-{side}">{seg(e, w, skin, 15)}'
++            f'<g data-rig="profile-hand-{side}"><circle cx="{w[0]}" cy="{w[1]}" r="11" fill="{skin}" stroke="#704c20" stroke-width="5"/></g></g></g>')
++        view["rig"][f"profile-arm-{side}"]["pivot"] = list(s)
++        view["rig"][f"profile-forearm-{side}"]["pivot"] = list(e)
++    svg_path.write_text(svg, encoding="utf-8")
++    manifest_path.write_text(json.dumps(m, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
++
++d = Path("prototype/assets/characters/construction-worker")
++for suffix in ("", "-short", "-tall", "-head"):
++    build(d / f"character{suffix}.json", d / f"profile{suffix}.svg")
