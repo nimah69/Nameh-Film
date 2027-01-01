@@ -91,6 +91,7 @@ export function validateRuntime(story){
  if(!story?.assets||!Array.isArray(story.assets.characters)||!Array.isArray(story.assets.backgrounds))errors.push("فهرست دارایی‌های پروژه معتبر نیست.");
  if(!story?.project||!(story.project.duration>0)||!Array.isArray(story?.scenes))return errors;
  const characterIds=new Set((story.assets?.characters??[]).map(x=>x.id)),backgroundIds=new Set((story.assets?.backgrounds??[]).map(x=>x.id));
+ for(const background of story.assets?.backgrounds??[])if(!Number.isFinite(background.groundY)||background.groundY<0||background.groundY>1920)errors.push(`پس‌زمینه ${background.id}: groundY باید مختصات معتبر خط زمین باشد.`);
  for(const scene of story.scenes){
   if(!(scene.start<scene.end)||scene.end>story.project.duration)errors.push(`بازه صحنه ${scene.id} نامعتبر است.`);
   if(!Array.isArray(scene.shots))errors.push(`نماهای صحنه ${scene.id} معتبر نیستند.`);
