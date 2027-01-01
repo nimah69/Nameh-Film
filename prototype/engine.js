@@ -1,4 +1,4 @@
-import { smoothStep5, swingHeight, swingOffset, gaitCycles } from "./locomotion.js";
+import { smoothStep5, swingHeight, swingOffset, gaitCycles, footContactPose } from "./locomotion.js";
 // Deterministic timeline, keyframe sampling and 2D rig pose composition.
 export function activeAt(items,time){return items.find(item=>time>=item.start&&time<item.end)??null;}
 export function resolveFrame(story,time,characterManifests){
@@ -187,12 +187,12 @@ export function walkFootTargets(actor,legs,stepRatio,pelvisLift=0){
  const stanceTargetX=centerX+step/2-stanceProgress*step;
  const swingTargetX=centerX+swingOffset(swingProgress,step);
  const swingY=-liftHeight*swingHeight(swingProgress);
- const nearTarget=nearStance?{x:stanceTargetX,y:legs.near.ankle.y}:{x:swingTargetX,y:legs.near.ankle.y+swingY};
- const farTarget=nearStance?{x:swingTargetX,y:legs.far.ankle.y+swingY}:{x:stanceTargetX,y:legs.far.ankle.y};
+ const nearFoot=footContactPose(swingProgress,legs.near.foot,nearStance);
+ const farFoot=footContactPose(swingProgress,legs.far.foot,!nearStance);
+ const nearTarget=nearStance?{x:stanceTargetX,y:nearFoot.ankleY}:{x:swingTargetX,y:legs.near.ankle.y+swingY};
+ const farTarget=nearStance?{x:swingTargetX,y:legs.far.ankle.y+swingY}:{x:stanceTargetX,y:farFoot.ankleY};
  const phaseName=phase<.125?"heel-contact":phase<.375?"weight-acceptance":phase<.625?"pass-through":"toe-off";
- const swingAnklePitch=15*Math.sin(2*Math.PI*swingProgress);
- const anklePitch=nearStance?0:swingAnklePitch;
- const farPitch=nearStance?swingAnklePitch:0;
+ const anklePitch={near:nearFoot.pitchDegrees,far:farFoot.pitchDegrees};
  const reachBounds=(geometry,target)=>{
   const dx=target.x-geometry.hip.x,dy=target.y-geometry.hip.y;
   const upperLength=Math.hypot(geometry.knee.x-geometry.hip.x,geometry.knee.y-geometry.hip.y);
@@ -210,5 +210,5 @@ export function walkFootTargets(actor,legs,stepRatio,pelvisLift=0){
  const bodyDrop=Math.max(minRootY,stanceDrop);
  if(bodyDrop>maxRootY)throw new Error("Walk pelvis height cannot keep both feet within IK reach");
  nearTarget.y-=bodyDrop;farTarget.y-=bodyDrop;
- return {near:nearTarget,far:farTarget,stance:nearStance?"near":"far",bodyDrop,stepLength:step,strideLength:stride,phaseName,anklePitch:{near:anklePitch,far:farPitch}};
+ return {near:nearTarget,far:farTarget,stance:nearStance?"near":"far",bodyDrop,stepLength:step,strideLength:stride,phaseName,anklePitch,footContact:{near:nearFoot.contact,far:farFoot.contact}};
 }
