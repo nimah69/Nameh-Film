@@ -14,9 +14,8 @@ export function resolveFrame(story,time,characterManifests){
   const measuredLeg=limbs?.near?segmentLength(limbs.near.hip,limbs.near.knee)+segmentLength(limbs.near.knee,limbs.near.ankle):undefined;
   const measuredArm=gait?.arms?.near?segmentLength(gait.arms.near.shoulder,gait.arms.near.elbow)+segmentLength(gait.arms.near.elbow,gait.arms.near.wrist):undefined;
   const characterLegLength=measuredLeg;
-  if(action?.type==="walk"&&(!(characterLegLength>0)||!(measuredArm>0)||!(characterStepRatio>0)||!(gait?.footLiftRatio>0)))throw new Error(`Character ${actor.character} is missing valid limb proportions in its manifest`);
-  if(action?.type==="walk"&&!(characterLegLength>0))throw new Error(`Character ${actor.character} is missing measured leg geometry in its manifest`);
   const characterStepRatio=gait?.stepRatio??manifest?.locomotion?.stepRatio??.7;
+  if(action?.type==="walk"&&(!(characterLegLength>0)||!(measuredArm>0)||!(characterStepRatio>0)||!(gait?.footLiftRatio>0)))throw new Error(`Character ${actor.character} is missing valid limb proportions in its manifest`);
   const characterCycle=manifest?.locomotion?.cycleDuration??.9;
   const previous=action?(actor.actions??[]).find(item=>Math.abs(item.end-action.start)<1e-6):null;
   const transitionDuration=Math.min(.2,duration*.25),actionProgress=duration>0?Math.max(0,Math.min(1,elapsed/duration)):0;
