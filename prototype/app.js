@@ -59,7 +59,35 @@ function draw(frame){
  });
  subtitle.textContent=frame.subtitle?.text??"";subtitle.hidden=!frame.subtitle;
 }
-function render(time){current=Math.max(0,Math.min(time,story.project.duration));draw(resolveFrame(story,current));seek.value=String(current);clock.textContent=`${current.toFixed(2)} / ${story.project.duration.toFixed(2)} ثانیه`;}
+function render(time){current=Math.max(0,Math.min(time,story.project.duration));draw(resolveFrame(story,current));seek.value=String(current);clock.textContent=current.toFixed(2)+" / "+story.project.duration.toFixed(2)+" ثانیه";}
+function rectInStage(element){
+ const r=element.getBoundingClientRect(),s=svg.getBoundingClientRect(),sx=1080/s.width,sy=1920/s.height;
+ return{x:(r.left-s.left)*sx,y:(r.top-s.top)*sy,width:r.width*sx,height:r.height*sy};
+}
+function intersects(a,b){return a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;}
+function withinStage(r){return r.x>=-1&&r.y>=-1&&r.x+r.width<=1081&&r.y+r.height<=1921;}
+function preflightError(scene,time,message){return "داستان «"+story.project.title+"»، صحنه «"+(scene?.id??"نامشخص")+"»، زمان "+time.toFixed(3)+"s: "+message;}
+function preflightAllFrames(){
+ const fps=story.project.fps,total=Math.ceil(story.project.duration*fps);
+ for(let i=0;i<total;i++){
+  const time=i/fps,frame=resolveFrame(story,time),scene=frame.scene;
+  if(!scene)continue;
+  const background=story.assets.backgrounds.find(item=>item.id===scene.background);
+  for(let index=0;index<frame.actors.length;index++){
+   const actor=frame.actors[index],node=svg.querySelector('[data-actor="'+index+'"]');
+   if(!node)throw new Error(preflightError(scene,time,"شخصیت «"+actor.character+"» در DOM رندر نشد."));
+   const tool=node.querySelector('[data-rig="hand-tool"]');
+   if(tool&&!withinStage(rectInStage(tool)))throw new Error(preflightError(scene,time,"ابزار شخصیت «"+actor.character+"» از کادر خارج شده است."));
+   if(!withinStage(rectInStage(node)))throw new Error(preflightError(scene,time,"شخصیت «"+actor.character+"» از کادر خارج شده است."));
+   if(Number.isFinite(background?.groundY)&&Math.abs(actor.y-background.groundY)>0.5)throw new Error(preflightError(scene,time,"پای شخصیت «"+actor.character+"» روی خط زمین پس‌زمینه «"+background.id+"» نیست (پای="+actor.y+"، زمین="+background.groundY+")."));
+  }
+  if(!subtitle.hidden){
+   const subtitleRect=rectInStage(subtitle);
+   for(const textNode of svg.querySelectorAll("text,[data-scene-text]"))if(intersects(subtitleRect,rectInStage(textNode)))throw new Error(preflightError(scene,time,"متن صحنه با زیرنویس همپوشانی دارد."));
+  }
+ }
+ render(0);
+}
 function tick(now){if(!playing)return;if(!last)last=now;const delta=Math.min((now-last)/1000,.1);last=now;const next=current+delta;if(next>=story.project.duration){setPlaying(false);render(story.project.duration);return;}render(next);raf=requestAnimationFrame(tick);}
 function setPlaying(value){playing=value;$("play").textContent=playing?"مکث":"پخش";last=0;if(playing)raf=requestAnimationFrame(tick);else cancelAnimationFrame(raf);}
 async function start(){
@@ -67,7 +95,7 @@ async function start(){
   const requestedStory=new URLSearchParams(location.search).get("story");
   const storyUrl=requestedStory?new URL(requestedStory,location.origin).href:"./story.json";
   story=await readJson(storyUrl,"پروژه");const errors=validateRuntime(story);if(errors.length)throw new Error(errors.join("\n"));
-  await loadAssets(storyUrl);title.textContent=story.project.title;seek.max=String(story.project.duration);render(0);
+  await loadAssets(storyUrl);title.textContent=story.project.title;seek.max=String(story.project.duration);render(0);preflightAllFrames();
   status.textContent=`آماده اجرا · ${characters.size} شخصیت · ${backgrounds.size} پس‌زمینه · ریگ چندبخشی`;
   $("play").addEventListener("click",()=>setPlaying(!playing));$("restart").addEventListener("click",()=>{setPlaying(false);render(0);});
   seek.addEventListener("input",()=>{setPlaying(false);render(Number(seek.value));});
