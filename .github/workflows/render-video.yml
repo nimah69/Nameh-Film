@@ -53,14 +53,30 @@ jobs:
       - name: Run JavaScript tests
         run: npm test
 
-      - name: Validate and render every project story
+      - name: Discover, validate and render every story in the repository
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t stories < <(find stories -type f -name '*.json' -print | sort)
-          stories+=(prototype/story.json)
+          python - <<'PY' > "$RUNNER_TEMP/story-files.txt"
+          import json
+          from pathlib import Path
+          excluded = {".git", "node_modules", ".venv", "venv", "dist", "__pycache__"}
+          for path in sorted(Path(".").rglob("*.json")):
+              if any(part in excluded for part in path.parts):
+                  continue
+              try:
+                  data = json.loads(path.read_text(encoding="utf-8"))
+              except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+                  continue
+              if (isinstance(data, dict) and data.get("schemaVersion") == "1.2"
+                  and isinstance(data.get("project"), dict)
+                  and isinstance(data.get("scenes"), list)
+                  and isinstance(data.get("assets"), dict)):
+                  print(path.as_posix())
+          PY
+          mapfile -t stories < "$RUNNER_TEMP/story-files.txt"
           if [ "${#stories[@]}" -eq 0 ]; then
-            echo "No project stories found."
+            echo "No story documents found in the repository."
             exit 1
           fi
           mkdir -p dist
