@@ -130,7 +130,7 @@ function preflightAllFrames(){
  const fps=story.project.fps,total=Math.ceil(story.project.duration*fps),targetHits=new Set(),targetMisses=new Map(),requiredTargets=[],stanceSamples=new Map();
  for(const scene of story.scenes)for(const shot of scene.shots)for(const actor of shot.actors)for(const action of actor.actions)if(action.target)requiredTargets.push({scene:scene.id,shot:shot.id,character:actor.character,start:action.start,target:action.target});
  for(let i=0;i<total;i++){
-  const time=i/fps,frame=resolveFrame(story,time),scene=frame.scene;
+  const time=i/fps,frame=resolveFrame(story,time,characters),scene=frame.scene;
   draw(frame);
   if(!scene)continue;
   const background=story.assets.backgrounds.find(item=>item.id===scene.background);
