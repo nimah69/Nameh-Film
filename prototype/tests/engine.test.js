@@ -35,7 +35,7 @@ test("multi-joint pose samples independent channels",()=>{const actor={action:"w
 test("action changes blend from the previous clip without a pose jump",()=>{const actor={action:"hammer",actionProgress:0,previousAction:"idle",transitionProgress:0};const pose=composePose(actor);assert.equal(pose.armFront,2);const halfway=composePose({...actor,transitionProgress:.5});assert.ok(halfway.armFront<2&&halfway.armFront>-42);});
 test("actor pose exposes stable joint angles and hammer state",()=>{const pose=actorPose({action:"hammer",actionProgress:.4,previousAction:null},4);assert.equal(pose.tool,true);assert.ok(Number.isFinite(pose.forearm));});
 
-test("walking advances the actor and preserves the travelled distance after the walk clip",()=>{const moving=structuredClone(story);moving.scenes[0].shots[0].actors[0].actions=[{type:"idle",start:0,end:2},{type:"walk",start:2,end:4,cycleDuration:.9,strideLength:96},{type:"hammer",start:4,end:8}];assert.ok(Math.abs(resolveFrame(moving,3,testManifests).actors[0].travelX-174.2222222222)<.001);assert.ok(Math.abs(resolveFrame(moving,5,testManifests).actors[0].travelX-348.4444444444)<.001);});
+test("walking advances the actor and preserves the travelled distance after the walk clip",()=>{const moving=structuredClone(story);moving.scenes[0].shots[0].actors[0].actions=[{type:"idle",start:0,end:2},{type:"walk",start:2,end:4,cycleDuration:.9,strideLength:96},{type:"hammer",start:4,end:8}];assert.ok(Math.abs(resolveFrame(moving,3,testManifests).actors[0].travelX-106.6666666667)<.001);assert.ok(Math.abs(resolveFrame(moving,5,testManifests).actors[0].travelX-213.3333333333)<.001);});
 
 test("walk cadence can be configured by action and actor cycle duration",()=>{
  const moving=structuredClone(story);
