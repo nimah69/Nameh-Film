@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.1",
+  "schemaVersion": "1.2",
   "project": {
     "id": "test-text-overlap",
     "title": "آزمون همپوشانی متن و زیرنویس",
@@ -20,7 +20,13 @@
       {
         "id": "eiffel-worksite",
         "src": "overlap-background.svg",
-        "groundY": 1450
+        "ground": {
+          "y": 1450,
+          "depth": 470,
+          "color": "#75675c",
+          "opacity": 1,
+          "edgeColor": "#5f5146"
+        }
       }
     ],
     "audio": []
@@ -58,7 +64,10 @@
                   "start": 1.2,
                   "end": 4
                 }
-              ]
+              ],
+              "strideLength": 96,
+              "cycleDuration": 0.9,
+              "legLength": 112
             }
           ]
         },
@@ -88,7 +97,10 @@
                   "start": 5.5,
                   "end": 10.5
                 }
-              ]
+              ],
+              "strideLength": 96,
+              "cycleDuration": 0.9,
+              "legLength": 112
             }
           ]
         },
@@ -113,7 +125,10 @@
                   "start": 10.5,
                   "end": 14
                 }
-              ]
+              ],
+              "strideLength": 96,
+              "cycleDuration": 0.9,
+              "legLength": 112
             }
           ]
         }
