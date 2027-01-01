@@ -19,7 +19,8 @@
     "backgrounds": [
       {
         "id": "worksite",
-        "src": "assets/backgrounds/worksite.svg"
+        "src": "assets/backgrounds/worksite.svg",
+        "groundY": 1390
       }
     ],
     "audio": [
@@ -50,7 +51,7 @@
             {
               "character": "construction-worker",
               "x": 540,
-              "y": 1300,
+              "y": 1390,
               "scale": 1,
               "actions": [
                 {
