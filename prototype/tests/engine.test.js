@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {resolveFrame,actorPose,spriteFrame,validateRuntime,interpolateKeyframes,sampleTrack,composePose,solveTwoBoneIK,walkFootTargets} from "../engine.js";
 const story={schemaVersion:"1.2",project:{duration:10,fps:30},assets:{characters:[{id:"c1",manifest:"assets/c1/character.json"}],backgrounds:[{id:"bg1",src:"assets/bg.svg",ground:{y:0,depth:1920,color:"#999999"}}]},scenes:[{id:"s1",start:0,end:10,background:"bg1",shots:[{id:"sh1",start:0,end:10,camera:{x:0,y:0,scale:1},actors:[{character:"c1",x:0,y:0,scale:1,actions:[{type:"idle",start:0,end:2},{type:"hammer",start:2,end:8}]}]}]}],subtitles:[{start:1,end:3,text:"test",position:"bottom"}]};
+const testManifests=new Map([["c1",{locomotion:{cycleDuration:.9},views:{profile:{locomotion:{stepRatio:.7,legs:{near:{hip:{x:0,y:0},knee:{x:0,y:61.6},ankle:{x:0,y:112}},far:{hip:{x:-10,y:0},knee:{x:-10,y:61.6},ankle:{x:-10,y:112}}},arms:{near:{shoulder:{x:0,y:0},elbow:{x:35,y:0},wrist:{x:80,y:0}}}}}}}]]);
 test("resolves active scene, shot, action and subtitle",()=>{const f=resolveFrame(story,2.5);assert.equal(f.scene.id,"s1");assert.equal(f.shot.id,"sh1");assert.equal(f.actors[0].action,"hammer");assert.equal(f.actors[0].actionElapsed,.5);assert.equal(f.subtitle.text,"test");});
 test("clamps timeline to project bounds",()=>{assert.equal(resolveFrame(story,-4).time,0);assert.equal(resolveFrame(story,40).time,10);});
 test("keeps the final scene visible at project end",()=>assert.equal(resolveFrame(story,10).scene.id,"s1"));
@@ -9,11 +10,11 @@ test("sprite-sheet frame selection supports looping and one-shot clips",()=>{ass
 test("runtime validation checks schema, assets and references",()=>{assert.equal(validateRuntime(story).length,0);assert.ok(validateRuntime({schemaVersion:"2.0",project:{duration:0},scenes:[]}).length>=3);const broken=structuredClone(story);broken.scenes[0].background="missing";assert.ok(validateRuntime(broken).some(e=>e.includes("پس‌زمینه")));});
 test("runtime validation rejects actor feet away from the background ground line",()=>{const broken=structuredClone(story);broken.scenes[0].shots[0].actors[0].y=12;assert.ok(validateRuntime(broken).some(error=>error.includes("سطح ایستادن")&&error.includes("s1")&&error.includes("0.000s")));});
 test("walk cycle locks the stance foot while the body advances",()=>{
- const moving=structuredClone(story);moving.scenes[0].shots[0].actors[0].actions=[{type:"walk",start:0,end:1.8,cycleDuration:.9,strideLength:96}];
- const first=resolveFrame(moving,.225).actors[0],firstPose=actorPose(first);
+ const moving=structuredClone(story);moving.scenes[0].shots[0].actors[0].actions=[{type:"walk",start:0,end:1.8}];
+ const first=resolveFrame(moving,.225,testManifests).actors[0],firstPose=actorPose(first);
  const firstFoot=first.travelX-112*Math.sin(firstPose.legFront*Math.PI/180);
  assert.ok(Math.abs(firstFoot)<.01);
- const second=resolveFrame(moving,.675).actors[0],secondPose=actorPose(second);
+ const second=resolveFrame(moving,.675,testManifests).actors[0],secondPose=actorPose(second);
  const secondFoot=second.travelX+112*Math.sin(Math.abs(secondPose.legBack)*Math.PI/180);
  assert.ok(Math.abs(secondFoot-156.8)<.01);
 });
@@ -29,11 +30,11 @@ test("runtime validation rejects actions with missing scene targets",()=>{
  assert.ok(validateRuntime(broken).some(error=>error.includes("هدف")&&error.includes("missing-target")));
 });
 test("keyframe interpolation uses eased values and clamps progress",()=>{const track=[{t:0,value:0},{t:1,value:100}];assert.equal(sampleTrack(track,.5),50);assert.equal(sampleTrack(track,-1),0);assert.equal(sampleTrack(track,2),100);});
-test("multi-joint pose samples independent channels",()=>{const actor={action:"walk",actionProgress:.125,previousAction:null};const pose=actorPose(actor,1);assert.ok(Number.isFinite(pose.head));assert.notEqual(pose.legFront,pose.legBack);});
+test("multi-joint pose samples independent channels",()=>{const actor={action:"walk",actionProgress:.125,previousAction:null,walkLegLength:100,walkStride:140,walkStepRatio:.7};const pose=actorPose(actor,1);assert.ok(Number.isFinite(pose.head));assert.notEqual(pose.legFront,pose.legBack);});
 test("action changes blend from the previous clip without a pose jump",()=>{const actor={action:"hammer",actionProgress:0,previousAction:"idle",transitionProgress:0};const pose=composePose(actor);assert.equal(pose.armFront,2);const halfway=composePose({...actor,transitionProgress:.5});assert.ok(halfway.armFront<2&&halfway.armFront>-42);});
 test("actor pose exposes stable joint angles and hammer state",()=>{const pose=actorPose({action:"hammer",actionProgress:.4,previousAction:null},4);assert.equal(pose.tool,true);assert.ok(Number.isFinite(pose.forearm));});
 
-test("walking advances the actor and preserves the travelled distance after the walk clip",()=>{const moving=structuredClone(story);moving.scenes[0].shots[0].actors[0].actions=[{type:"idle",start:0,end:2},{type:"walk",start:2,end:4,cycleDuration:.9,strideLength:96},{type:"hammer",start:4,end:8}];assert.ok(Math.abs(resolveFrame(moving,3).actors[0].travelX-174.2222222222)<.001);assert.ok(Math.abs(resolveFrame(moving,5).actors[0].travelX-348.4444444444)<.001);});
+test("walking advances the actor and preserves the travelled distance after the walk clip",()=>{const moving=structuredClone(story);moving.scenes[0].shots[0].actors[0].actions=[{type:"idle",start:0,end:2},{type:"walk",start:2,end:4,cycleDuration:.9,strideLength:96},{type:"hammer",start:4,end:8}];assert.ok(Math.abs(resolveFrame(moving,3,testManifests).actors[0].travelX-174.2222222222)<.001);assert.ok(Math.abs(resolveFrame(moving,5,testManifests).actors[0].travelX-348.4444444444)<.001);});
 
 test("selects the active shot and its camera at cut boundaries",()=>{const cut=structuredClone(story);cut.scenes[0].shots=[{id:"wide",start:0,end:5,camera:{x:0,y:0,scale:1},actors:[]},{id:"close",start:5,end:10,camera:{x:0,y:0,scale:1.2},actors:[]}];assert.equal(resolveFrame(cut,4.99).shot.id,"wide");assert.equal(resolveFrame(cut,5).shot.id,"close");assert.equal(resolveFrame(cut,5).shot.camera.scale,1.2);});
 
@@ -138,7 +139,7 @@ test("manifest-derived gait adapts to short, long and large-head character rigs 
 test("walk action can animate in place without translating the actor",()=>{
  const inPlace=structuredClone(story);
  inPlace.scenes[0].shots[0].actors[0].actions=[{type:"walk",start:0,end:2,cycleDuration:.9,strideLength:156.8,travel:false}];
- const first=resolveFrame(inPlace,.2).actors[0],later=resolveFrame(inPlace,1.1).actors[0];
+ const first=resolveFrame(inPlace,.2,testManifests).actors[0],later=resolveFrame(inPlace,1.1,testManifests).actors[0];
  assert.equal(first.travelX,0);assert.equal(later.travelX,0);
  assert.notEqual(first.walkPhase,later.walkPhase);
 });
