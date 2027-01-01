@@ -1,4 +1,4 @@
-name: Render profile walk MP4 preview
+name: Render changed story MP4 previews
 
 on:
   workflow_dispatch:
@@ -18,6 +18,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -27,19 +29,43 @@ jobs:
           sudo apt-get install -y ffmpeg
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-      - name: Render prototype frames in Chromium
-        run: node tools/render_prototype.mjs --story stories/profile-walk.json
-      - name: Encode MP4
+      - name: Select stories to render
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
         run: |
-          ffmpeg -y -framerate 30 -i rendered-frames/frame_%04d.jpg -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -movflags +faststart profile-walk-preview.mp4
-          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height,r_frame_rate -of json profile-walk-preview.mp4
-      - name: Build rendered frame sheet
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "push" && -n "$BEFORE_SHA" && "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]]; then
+            git diff --name-only "$BEFORE_SHA" "$HEAD_SHA" -- 'stories/*.json' | while IFS= read -r story; do
+              [[ -f "$story" ]] && printf '%s\\n' "$story"
+            done > /tmp/stories-to-render.txt
+          else
+            : > /tmp/stories-to-render.txt
+          fi
+          if [[ ! -s /tmp/stories-to-render.txt ]]; then
+            printf '%s\\n' "stories/profile-walk.json" > /tmp/stories-to-render.txt
+          fi
+          echo "Stories selected for rendering:"
+          cat /tmp/stories-to-render.txt
+      - name: Render and encode selected stories
         run: |
-          ffmpeg -y -hide_banner -loglevel error -framerate 30 -i rendered-frames/frame_%04d.jpg -vf "fps=4,scale=270:-1,tile=4x4:padding=8:margin=8" -frames:v 1 profile-walk-framesheet.jpg
+          set -euo pipefail
+          mkdir -p previews
+          while IFS= read -r story; do
+            [[ -n "$story" ]] || continue
+            name="$(basename "$story" .json)"
+            echo "::group::Render $story"
+            rm -rf rendered-frames
+            node tools/render_prototype.mjs --story "$story"
+            mkdir -p "previews/$name"
+            ffmpeg -y -hide_banner -loglevel error -framerate 30 -i rendered-frames/frame_%04d.jpg -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -movflags +faststart "previews/$name/$name.mp4"
+            ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height,r_frame_rate -of json "previews/$name/$name.mp4"
+            ffmpeg -y -hide_banner -loglevel error -framerate 30 -i rendered-frames/frame_%04d.jpg -vf "fps=4,scale=270:-1,tile=4x4:padding=8:margin=8" -frames:v 1 "previews/$name/$name-framesheet.jpg"
+            echo "::endgroup::"
+          done < /tmp/stories-to-render.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: profile-walk-preview
-          path: |
-            profile-walk-preview.mp4
-            profile-walk-framesheet.jpg
+          name: story-previews
+          path: previews/
           retention-days: 7
