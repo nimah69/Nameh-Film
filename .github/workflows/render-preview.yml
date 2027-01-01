@@ -31,12 +31,14 @@ jobs:
       - name: Encode MP4
         run: |
           ffmpeg -y -framerate 30 -i rendered-frames/frame_%04d.jpg -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -movflags +faststart profile-walk-preview.mp4
-          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height,r_frame_rate -of json worker-preview.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height,r_frame_rate -of json profile-walk-preview.mp4
       - name: Build rendered frame sheet
         run: |
-          ffmpeg -y -hide_banner -loglevel error -framerate 30 -i rendered-frames/frame_%04d.jpg -vf "fps=16/0.9,scale=270:-1,tile=4x4:padding=8:margin=8" -frames:v 1 profile-walk-framesheet.jpg
+          ffmpeg -y -hide_banner -loglevel error -framerate 30 -i rendered-frames/frame_%04d.jpg -vf "fps=4,scale=270:-1,tile=4x4:padding=8:margin=8" -frames:v 1 profile-walk-framesheet.jpg
       - uses: actions/upload-artifact@v4
         with:
           name: profile-walk-preview
-          path: worker-preview.mp4
+          path: |
+            profile-walk-preview.mp4
+            profile-walk-framesheet.jpg
           retention-days: 7

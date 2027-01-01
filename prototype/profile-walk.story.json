@@ -7,7 +7,7 @@
     "width": 1080,
     "height": 1920,
     "fps": 30,
-    "duration": 0.9
+    "duration": 3.6
   },
   "assets": {
     "characters": [
@@ -35,13 +35,13 @@
     {
       "id": "profile-walk",
       "start": 0,
-      "end": 0.9,
+      "end": 3.6,
       "background": "worksite",
       "shots": [
         {
           "id": "two-steps",
           "start": 0,
-          "end": 0.9,
+          "end": 3.6,
           "camera": {
             "x": 0,
             "y": 0,
@@ -58,14 +58,14 @@
                 {
                   "type": "walk",
                   "start": 0,
-                  "end": 0.9,
+                  "end": 3.6,
                   "cycleDuration": 0.9,
-                  "strideLength": 96
+                  "stepRatio": 0.72
                 }
               ],
-              "strideLength": 96,
               "cycleDuration": 0.9,
-              "legLength": 94
+              "legLength": 94,
+              "stepRatio": 0.72
             }
           ]
         }
