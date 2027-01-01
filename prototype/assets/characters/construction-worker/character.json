@@ -186,7 +186,22 @@
               "x": 214,
               "y": 391
             },
-            "bendDirection": 1
+            "bendDirection": 1,
+            "foot": {
+              "groundOffset": 14,
+              "heel": {
+                "x": -29,
+                "y": 10
+              },
+              "ball": {
+                "x": 20,
+                "y": 14
+              },
+              "toe": {
+                "x": 44,
+                "y": 14
+              }
+            }
           },
           "far": {
             "hip": {
@@ -201,7 +216,22 @@
               "x": 169,
               "y": 391
             },
-            "bendDirection": 1
+            "bendDirection": 1,
+            "foot": {
+              "groundOffset": 14,
+              "heel": {
+                "x": -20,
+                "y": 9
+              },
+              "ball": {
+                "x": 17,
+                "y": 14
+              },
+              "toe": {
+                "x": 25,
+                "y": 14
+              }
+            }
           }
         },
         "joints": {
