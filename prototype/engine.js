@@ -19,7 +19,7 @@ export function resolveFrame(story,time,characterManifests){
   const characterLegLength=measuredLeg;
   const characterStepRatio=gait?.stepRatio??manifest?.locomotion?.stepRatio??.7;
   if(action?.type==="walk"&&(!(characterLegLength>0)||!(measuredArm>0)||!(characterStepRatio>0)||!(gait?.footLiftRatio>0)))throw new Error(`Character ${actor.character} is missing valid limb proportions in its manifest`);
-  const characterCycle=manifest?.locomotion?.cycleDuration??.9;
+  const characterCycle=actor.cycleDuration??manifest?.locomotion?.cycleDuration??.9;
   const previous=action?(actor.actions??[]).find(item=>Math.abs(item.end-action.start)<1e-6):null;
   const transitionDuration=Math.min(.2,duration*.25),actionProgress=duration>0?Math.max(0,Math.min(1,elapsed/duration)):0;
   let travelX=0,walkPhase=0,walkTravelTotal=0,walkLegLength=characterLegLength,walkStepRatio=characterStepRatio;
@@ -30,7 +30,7 @@ export function resolveFrame(story,time,characterManifests){
   for(const item of walks){
    const isCurrent=item===action;
    if(!isCurrent&&!(item.end<=sampleTime))continue;
-   const joined=carry!==null&&Math.abs(carry.end-item.start)<1e-6,cadence=item.cadence??1/characterCycle;
+   const joined=carry!==null&&Math.abs(carry.end-item.start)<1e-6,cadence=item.cadence??1/(item.cycleDuration??characterCycle);
    const clock={cadence,fromCadence:joined?carry.cadence:cadence,ramp:Math.min(.4,item.end-item.start)};
    const startPhase=joined?carry.phase:0,cycles=gaitCycles(isCurrent?elapsed:item.end-item.start,clock);
    if(isCurrent){
