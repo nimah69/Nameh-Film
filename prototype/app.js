@@ -44,7 +44,7 @@ function constrainActorTravel(actor,manifest,camera){
  const plannedTravel=actor.walkTravelTotal??actor.travelX;
  if(available>=plannedTravel)return actor;
  const factor=Math.max(0,Math.min(1,available/Math.max(plannedTravel,1e-6)));
- return {...actor,travelX:actor.travelX*factor,walkStride:(actor.walkStride??0)*factor};
+ return {...actor,travelX:actor.travelX*factor,walkStride:(actor.walkStride??0)*factor,walkStepRatio:Math.max(Number.EPSILON,(actor.walkStepRatio??manifest.views?.profile?.locomotion?.stepRatio??.7)*factor)};
 }
 function actorMarkup(actor,index,camera={x:0,y:0,scale:1}){
  const m=characters.get(actor.character);if(!m)throw new Error(`دارایی شخصیت ${actor.character} بارگذاری نشده است.`);
@@ -164,7 +164,7 @@ function preflightAllFrames(){
      const contact=shoe.querySelector("[data-foot-contact]")??shoe,shoeRect=rectInStage(contact),shoeBottom=rectInStage(shoe).y+rectInStage(shoe).height;
      if(Number.isFinite(groundY)&&shoeBottom>groundY+0.5)throw new Error(preflightError(scene,time,"کفش پای "+shoeSide+" به اندازه "+(shoeBottom-groundY).toFixed(2)+"px زیر groundY نفوذ کرده است."));
      if(shoeSide===side){
-      const footX=shoeRect.x+shoeRect.width/2+(actor.travelX??0)*actor.scale*(1080/svg.getBoundingClientRect().width),previous=stanceSamples.get(side),phase=actor.walkPhase??0;
+      const footX=shoeRect.x+shoeRect.width/2,previous=stanceSamples.get(side),phase=actor.walkPhase??0;
       if(previous&&phase>previous.phase&&Math.abs(footX-previous.x)>0.75)throw new Error(preflightError(scene,time,"لغزش جهانی پای تکیه‌گاه "+side+" برابر "+Math.abs(footX-previous.x).toFixed(2)+"px است؛ مسیر تماس باید ثابت بماند."));
       stanceSamples.set(side,{x:footX,time,phase});
      }

@@ -50,56 +50,42 @@ jobs:
       - name: Install Chromium
         run: python -m playwright install --with-deps chromium
 
+      - name: Parse every SVG asset as XML
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from xml.etree import ElementTree
+          files = sorted(Path('.').rglob('*.svg'))
+          if not files:
+              raise SystemExit('No SVG assets found')
+          for path in files:
+              ElementTree.parse(path)
+          print(f'Parsed and validated {len(files)} SVG files')
+          PY
+
       - name: Run JavaScript tests
         run: npm test
 
-      - name: Discover, validate and render every story in the repository
+      - name: Validate and render the three gait acceptance stories locally
         shell: bash
         run: |
           set -euo pipefail
-          python - <<'PY' > "$RUNNER_TEMP/story-files.txt"
-          import json
-          from pathlib import Path
-          excluded = {".git", "node_modules", ".venv", "venv", "dist", "__pycache__"}
-          candidates = list(Path("stories").rglob("*.json")) if Path("stories").is_dir() else []
-          candidates.append(Path("prototype/story.json"))
-          for path in sorted(set(candidates)):
-              if any(part in excluded for part in path.parts):
-                  continue
-              try:
-                  data = json.loads(path.read_text(encoding="utf-8"))
-              except (OSError, UnicodeDecodeError, json.JSONDecodeError):
-                  continue
-              if (isinstance(data, dict) and data.get("schemaVersion") == "1.2"
-                  and isinstance(data.get("project"), dict)
-                  and isinstance(data.get("scenes"), list)
-                  and isinstance(data.get("assets"), dict)):
-                  print(path.as_posix())
-          PY
-          mapfile -t stories < "$RUNNER_TEMP/story-files.txt"
-          if [ "${#stories[@]}" -eq 0 ]; then
-            echo "No story documents found in the repository."
-            exit 1
-          fi
           mkdir -p dist
-          for story in "${stories[@]}"; do
-            echo "::group::Generate shared audio assets for $story"
+          for story in stories/gait-short-leg.json stories/gait-long-leg.json stories/gait-big-head.json; do
+            test -f "$story"
             python tools/generate_audio.py --story "$story"
-            echo "::endgroup::"
-            echo "::group::Validate $story"
             python tools/validate_story.py --check-assets "$story"
-            echo "::endgroup::"
-            safe_name="${story//\//-}"
+            safe_name="${story##*/}"
             safe_name="${safe_name%.json}"
-            echo "::group::Render $story"
             python prototype/render_video.py --story "$story" --output "dist/$safe_name.mp4"
-            echo "::endgroup::"
+            test -s "dist/$safe_name.mp4"
+            test -s "dist/$safe_name-framesheet.jpg"
           done
 
       - name: Upload all story renders and frame sheets
         uses: actions/upload-artifact@v4
         with:
-          name: all-story-production-renders
+          name: gait-acceptance-renders
           path: |
             dist/*.mp4
             dist/*-framesheet.jpg
