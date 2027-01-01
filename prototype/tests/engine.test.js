@@ -30,7 +30,7 @@ test("runtime validation rejects actions with missing scene targets",()=>{
  assert.ok(validateRuntime(broken).some(error=>error.includes("هدف")&&error.includes("missing-target")));
 });
 test("keyframe interpolation uses eased values and clamps progress",()=>{const track=[{t:0,value:0},{t:1,value:100}];assert.equal(sampleTrack(track,.5),50);assert.equal(sampleTrack(track,-1),0);assert.equal(sampleTrack(track,2),100);});
-test("multi-joint pose samples independent channels",()=>{const actor={action:"walk",actionProgress:.125,previousAction:null,walkLegLength:100,walkStride:140,walkStepRatio:.7};const pose=actorPose(actor,1);assert.ok(Number.isFinite(pose.head));assert.notEqual(pose.legFront,pose.legBack);});
+test("multi-joint pose samples independent channels",()=>{const actor={action:"walk",actionProgress:.125,previousAction:null,walkLegLength:100,walkStride:140,walkStepRatio:.7,walkArmLength:80};const pose=actorPose(actor,1);assert.ok(Number.isFinite(pose.head));assert.notEqual(pose.legFront,pose.legBack);});
 test("action changes blend from the previous clip without a pose jump",()=>{const actor={action:"hammer",actionProgress:0,previousAction:"idle",transitionProgress:0};const pose=composePose(actor);assert.equal(pose.armFront,2);const halfway=composePose({...actor,transitionProgress:.5});assert.ok(halfway.armFront<2&&halfway.armFront>-42);});
 test("actor pose exposes stable joint angles and hammer state",()=>{const pose=actorPose({action:"hammer",actionProgress:.4,previousAction:null},4);assert.equal(pose.tool,true);assert.ok(Number.isFinite(pose.forearm));});
 
