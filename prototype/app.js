@@ -97,6 +97,7 @@ function preflightAllFrames(){
   draw(frame);
   if(!scene)continue;
   const background=story.assets.backgrounds.find(item=>item.id===scene.background);
+  if(background?.ground&&!svg.querySelector("[data-ground-surface]"))throw new Error(preflightError(scene,time,"سطح ایستادن پس‌زمینه رسم نشده است."));
   for(let index=0;index<frame.actors.length;index++){
    const actor=frame.actors[index],node=svg.querySelector('[data-actor="'+index+'"]');
    if(!node)throw new Error(preflightError(scene,time,"شخصیت «"+actor.character+"» در DOM رندر نشد."));
