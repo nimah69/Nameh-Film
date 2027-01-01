@@ -67,9 +67,10 @@ def semantic_errors(data: dict[str, Any]) -> list[str]:
                     errors.append(f"shot {shot['id']}: unknown character '{actor['character']}'")
                 if background is not None and abs(actor["y"] - background["groundY"]) > 0.5:
                     errors.append(
-                        f"scene {scene['id']} / shot {shot['id']}: actor '{actor['character']}' "
-                        f"foot anchor y={actor['y']} does not match background '{background['id']}' "
-                        f"groundY={background['groundY']}"
+                        f"داستان «{project['title']}»، صحنه «{scene['id']}»، "
+                        f"زمان {shot['start']:.3f}s: پای شخصیت «{actor['character']}» "
+                        f"روی خط زمین پس‌زمینه «{background['id']}» نیست "
+                        f"(پای={actor['y']}، زمین={background['groundY']})."
                     )
                 for action in actor["actions"]:
                     check_interval(action["start"], action["end"], f"action {action['type']} in shot {shot['id']}", duration)
