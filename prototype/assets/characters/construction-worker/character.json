@@ -188,13 +188,13 @@
             },
             "bendDirection": 1,
             "foot": {
-              "groundOffset": 14,
+              "groundOffset": 19.6,
               "heel": {
                 "x": -29,
-                "y": 10
+                "y": 16
               },
               "ball": {
-                "x": 20,
+                "x": 5,
                 "y": 14
               },
               "toe": {
@@ -218,17 +218,17 @@
             },
             "bendDirection": 1,
             "foot": {
-              "groundOffset": 14,
+              "groundOffset": 19.6,
               "heel": {
-                "x": -20,
-                "y": 9
+                "x": -33,
+                "y": 15
               },
               "ball": {
-                "x": 17,
+                "x": 5,
                 "y": 14
               },
               "toe": {
-                "x": 25,
+                "x": 35,
                 "y": 14
               }
             }
