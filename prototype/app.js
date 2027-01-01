@@ -52,7 +52,7 @@ function actorMarkup(actor,index,camera={x:0,y:0,scale:1}){
  const width=m.width||360,height=m.height||420,pose=actorPose(actor,0,m.orientation);
  const useProfile=Boolean(m.views?.profile&&m.profileVector&&Math.abs(pose.facingAngle)>=80);
  const vector=useProfile?m.profileVector:m.vector;
- const profileLocomotion=useProfile&&actor.action==="walk"?walkFootTargets(actor,m.views.profile.locomotion.legs,actor.walkStepRatio??m.views.profile.locomotion.stepRatio??.7,m.views.profile.locomotion.pelvisLift??4):null;
+ const profileLocomotion=useProfile&&actor.action==="walk"?walkFootTargets(actor,m.views.profile.locomotion.legs,actor.walkStepRatio??m.views.profile.locomotion.stepRatio??.7,actor.walkPelvisLiftRatio??m.views.profile.locomotion.pelvisLiftRatio??0):null;
  if(profileLocomotion)pose.bodyY=profileLocomotion.bodyDrop;
  const content=m.type==="vector-svg"?`<svg x="${-width/2}" y="${-height/2}" width="${width}" height="${height}" viewBox="${useProfile?(m.views.profile.viewBox||m.viewBox):m.viewBox}">${useProfile?vector.markup:m.vector.markup}</svg>`:`<g transform="translate(${-width/2} ${-height/2})">${spriteMarkup(m,actor.action,actor.actionElapsed)}</g>`;
  const groundAnchor=camera.y+960+(actor.y-960)/camera.scale,viewGroundAnchor=useProfile?(m.views.profile.groundAnchorY??m.groundAnchorY):m.groundAnchorY;
@@ -82,7 +82,7 @@ function keepHandClearOfFace(node,manifest,pose){
 function applyProfileIK(node,actor,manifest,pose){
  const locomotion=manifest.views?.profile?.locomotion;
  if(!locomotion?.legs||actor.action!=="walk")return;
- const legs=locomotion.legs,targets=walkFootTargets(actor,legs,actor.walkStepRatio??locomotion.stepRatio??.7,locomotion.pelvisLift??4);
+ const legs=locomotion.legs,targets=walkFootTargets(actor,legs,actor.walkStepRatio??locomotion.stepRatio??.7,actor.walkPelvisLiftRatio??locomotion.pelvisLiftRatio??0);
  pose.bodyY=targets.bodyDrop;
  for(const side of ["near","far"]){
   const leg=legs[side],target=targets[side],solution=solveTwoBoneIK(leg.hip,leg.knee,leg.ankle,target,leg.bendDirection??1);
@@ -118,7 +118,7 @@ function draw(frame){
  });
  subtitle.textContent=frame.subtitle?.text??"";subtitle.hidden=!frame.subtitle;
 }
-function render(time){current=Math.max(0,Math.min(time,story.project.duration));draw(resolveFrame(story,current));seek.value=String(current);clock.textContent=current.toFixed(2)+" / "+story.project.duration.toFixed(2)+" ثانیه";}
+function render(time){current=Math.max(0,Math.min(time,story.project.duration));draw(resolveFrame(story,current,characters));seek.value=String(current);clock.textContent=current.toFixed(2)+" / "+story.project.duration.toFixed(2)+" ثانیه";}
 function rectInStage(element){
  const r=element.getBoundingClientRect(),s=svg.getBoundingClientRect(),sx=1080/s.width,sy=1920/s.height;
  return{x:(r.left-s.left)*sx,y:(r.top-s.top)*sy,width:r.width*sx,height:r.height*sy};
