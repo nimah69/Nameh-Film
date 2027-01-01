@@ -143,17 +143,23 @@ export function solveTwoBoneIK(hip,kneeRest,ankleRest,target,bendDirection=1){
  return {hipRotation,kneeRotation,knee,target:{x:hip.x+d*Math.cos(phi),y:hip.y+d*Math.sin(phi)},requestedReach:raw,reachable:raw<=maxReach+1e-6};
 }
 export function walkFootTargets(actor,legs,stepRatio=.7,pelvisLift=0){
- const phase=((actor.walkPhase??0)%1+1)%1,step=(actor.walkStride??actor.walkLegLength*Math.max(.6,Math.min(.8,stepRatio))*2)/2,stride=step*2,near=legs.near,far=legs.far,progress=phase<.5?phase*2:(phase-.5)*2,lift=(actor.footLift??24)*Math.sin(Math.PI*progress);
- let stance,nearTarget,farTarget;
- if(phase<.5){
-  stance={leg:"near",x:near.ankle.x-phase*stride,y:near.ankle.y};
-  farTarget={x:far.ankle.x+(near.ankle.x-far.ankle.x)*progress,y:far.ankle.y-lift};
-  nearTarget={x:stance.x,y:stance.y};
- }else{
-  stance={leg:"far",x:near.ankle.x-(phase-.5)*stride,y:far.ankle.y};
-  nearTarget={x:near.ankle.x-step+step*progress,y:near.ankle.y-lift};
-  farTarget={x:stance.x,y:stance.y};
- }
+ const phase=((actor.walkPhase??0)%1+1)%1;
+ const legLength=actor.walkLegLength??Math.max(
+  Math.hypot(legs.near.knee.x-legs.near.hip.x,legs.near.knee.y-legs.near.hip.y)+Math.hypot(legs.near.ankle.x-legs.near.knee.x,legs.near.ankle.y-legs.near.knee.y),
+  Math.hypot(legs.far.knee.x-legs.far.hip.x,legs.far.knee.y-legs.far.hip.y)+Math.hypot(legs.far.ankle.x-legs.far.knee.x,legs.far.ankle.y-legs.far.knee.y)
+ );
+ const step=legLength*Math.max(.6,Math.min(.8,stepRatio)),stride=step*2,centerX=(legs.near.hip.x+legs.far.hip.x)/2;
+ const liftHeight=actor.footLift??Math.min(24,legLength*.2);
+ const smooth=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);};
+ const nearStance=phase<.5,stanceProgress=nearStance?phase*2:(phase-.5)*2,swingProgress=stanceProgress;
+ const stanceTargetX=centerX+step/2-stanceProgress*step;
+ const swingTargetX=centerX-step/2+swingProgress*step;
+ const swingY=-liftHeight*Math.sin(Math.PI*swingProgress);
+ const nearTarget=nearStance?{x:stanceTargetX,y:legs.near.ankle.y}:{x:swingTargetX,y:legs.near.ankle.y+swingY};
+ const farTarget=nearStance?{x:swingTargetX,y:legs.far.ankle.y+swingY}:{x:stanceTargetX,y:legs.far.ankle.y};
+ const phaseName=phase<.125?"heel-contact":phase<.375?"weight-acceptance":phase<.625?"pass-through":"toe-off";
+ const anklePitch=nearStance?( -12+30*smooth(stanceProgress)):(0);
+ const farPitch=nearStance?0:(-12+30*smooth(stanceProgress));
  const reachBounds=(geometry,target)=>{
   const dx=target.x-geometry.hip.x,dy=target.y-geometry.hip.y;
   const upperLength=Math.hypot(geometry.knee.x-geometry.hip.x,geometry.knee.y-geometry.hip.y);
@@ -164,12 +170,11 @@ export function walkFootTargets(actor,legs,stepRatio=.7,pelvisLift=0){
   return {minRootY:dy-verticalReach,maxRootY:dy+verticalReach};
  };
  const nearBounds=reachBounds(legs.near,nearTarget),farBounds=reachBounds(legs.far,farTarget);
- const minRootY=Math.max(nearBounds.minRootY,farBounds.minRootY);
- const maxRootY=Math.min(nearBounds.maxRootY,farBounds.maxRootY);
+ const minRootY=Math.max(nearBounds.minRootY,farBounds.minRootY),maxRootY=Math.min(nearBounds.maxRootY,farBounds.maxRootY);
  if(minRootY>maxRootY)throw new Error("Walk feet have no shared reachable pelvis height");
  const requestedLift=Math.max(0,Math.min(Number.isFinite(pelvisLift)?pelvisLift:0,4));
  const bodyDrop=Math.max(minRootY,-requestedLift);
  if(bodyDrop>maxRootY)throw new Error("Walk pelvis height cannot keep both feet within IK reach");
  nearTarget.y-=bodyDrop;farTarget.y-=bodyDrop;
- return {near:nearTarget,far:farTarget,stance:stance.leg,bodyDrop,stepLength:step};
+ return {near:nearTarget,far:farTarget,stance:nearStance?"near":"far",bodyDrop,stepLength:step,strideLength:stride,phaseName,anklePitch:{near:anklePitch,far:farPitch}};
 }
