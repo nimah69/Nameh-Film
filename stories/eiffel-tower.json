@@ -20,7 +20,7 @@
       {
         "id": "eiffel-worksite",
         "src": "assets/eiffel-worksite.svg",
-        "groundY": 1390
+        "groundY": 1450
       }
     ],
     "audio": [
@@ -61,7 +61,7 @@
             {
               "character": "construction-worker",
               "x": 500,
-              "y": 1390,
+              "y": 1450,
               "scale": 1.1,
               "actions": [
                 {
@@ -91,7 +91,7 @@
             {
               "character": "construction-worker",
               "x": 640,
-              "y": 1390,
+              "y": 1450,
               "scale": 1.1,
               "actions": [
                 {
@@ -121,7 +121,7 @@
             {
               "character": "construction-worker",
               "x": 520,
-              "y": 1390,
+              "y": 1450,
               "scale": 1.1,
               "actions": [
                 {
