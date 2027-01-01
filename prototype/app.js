@@ -149,7 +149,7 @@ function preflightAllFrames(){
      if(!previous||gap<previous.gap)targetMisses.set(key,{gap,tool:{x:toolRect.x,y:toolRect.y,width:toolRect.width,height:toolRect.height},target:{x:targetRect.x,y:targetRect.y,width:targetRect.width,height:targetRect.height}});
     }
    }
-   if(!withinStage(rectInStage(node)))throw new Error(preflightError(scene,time,"شخصیت «"+actor.character+"» از کادر خارج شده است."));
+   const actorBounds=rectInStage(node);\n   if(!withinStage(actorBounds))throw new Error(preflightError(scene,time,"شخصیت «"+actor.character+"» از کادر خارج شده است؛ محدوده="+JSON.stringify(Object.fromEntries(Object.entries(actorBounds).map(([key,value])=>[key,Number(value.toFixed(2))])))+"، موقعیت="+JSON.stringify({x:actor.x,travelX:Number((actor.travelX??0).toFixed(2)),scale:actor.scale,camera})));
    if(Number.isFinite(background?.ground?.y)&&Math.abs(actor.y-background.ground.y)>0.5)throw new Error(preflightError(scene,time,"پای شخصیت «"+actor.character+"» روی سطح ایستادن پس‌زمینه «"+background.id+"» نیست."));
    const manifest=characters.get(actor.character),profileWalk=actor.action==="walk"&&manifest?.views?.profile&&Math.abs(actor.facingAngle??0)>=80;
    if(profileWalk){
