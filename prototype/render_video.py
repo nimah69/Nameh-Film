@@ -143,7 +143,11 @@ async def render(output: Path, story_path: Path) -> None:
 
             # Generate the shared procedural ambience and effects referenced by story cues.
             subprocess.run(
-                [sys.executable, str(REPOSITORY_DIR / "tools" / "generate_audio.py")],
+                [
+                    sys.executable,
+                    str(REPOSITORY_DIR / "tools" / "generate_audio.py"),
+                    "--story", str(story_path),
+                ],
                 check=True,
             )
 

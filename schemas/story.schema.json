@@ -397,6 +397,15 @@
         "asset": {
           "$ref": "#/$defs/id"
         },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        },
+        "language": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+        },
         "start": {
           "$ref": "#/$defs/time",
           "default": 0

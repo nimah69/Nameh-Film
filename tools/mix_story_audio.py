@@ -105,8 +105,8 @@ def build_mix(ffmpeg: str, story_path: Path, story: dict[str, Any], output: Path
     if voice_index is not None:
         filters.append("[voice]asplit=2[voicekey][voicemix]")
         filters.append(
-            f"[{bed_label}][voicekey]sidechaincompress=threshold=0.015:ratio=8:"
-            "attack=20:release=350:makeup=1[ducked]"
+            f"[{bed_label}][voicekey]sidechaincompress=threshold=0.035:ratio=3:"
+            "attack=12:release=450:makeup=1[ducked]"
         )
         filters.append(
             f"[ducked][voicemix]amix=inputs=2:duration=longest:dropout_transition=0:"
@@ -131,9 +131,9 @@ def build_mix(ffmpeg: str, story_path: Path, story: dict[str, Any], output: Path
         run([
             ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-i", str(raw),
             "-af",
-            "acompressor=threshold=0.04:ratio=12:attack=1:release=250:"
-            "makeup=16:knee=2,"
-            "alimiter=limit=0.501187:level=disabled:attack=5:release=50",
+            "acompressor=threshold=0.16:ratio=2.5:attack=18:release=260:"
+            "makeup=1.5:knee=4,"
+            "alimiter=limit=0.707946:level=disabled:attack=8:release=80",
             "-ar", "48000", "-ac", "2", "-c:a", "pcm_s24le", str(conditioned)
         ])
 
