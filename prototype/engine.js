@@ -11,8 +11,10 @@ export function resolveFrame(story,time,characterManifests){
   const action=activeAt(actor.actions??[],sampleTime),elapsed=action?sampleTime-action.start:0,duration=action?action.end-action.start:0;
   const manifest=characterManifests?.get?.(actor.character),gait=manifest?.views?.profile?.locomotion,limbs=gait?.legs;
   const segmentLength=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
-  const measuredLeg=limbs?.near?segmentLength(limbs.near.hip,limbs.near.knee)+segmentLength(limbs.near.knee,limbs.near.ankle):undefined;
-  const measuredArm=gait?.arms?.near?segmentLength(gait.arms.near.shoulder,gait.arms.near.elbow)+segmentLength(gait.arms.near.elbow,gait.arms.near.wrist):undefined;
+  const limbLength=leg=>segmentLength(leg.hip,leg.knee)+segmentLength(leg.knee,leg.ankle);
+  const armLength=arm=>segmentLength(arm.shoulder,arm.elbow)+segmentLength(arm.elbow,arm.wrist);
+  const measuredLeg=limbs?.near&&limbs?.far?(limbLength(limbs.near)+limbLength(limbs.far))/2:undefined;
+  const measuredArm=gait?.arms?.near&&gait?.arms?.far?(armLength(gait.arms.near)+armLength(gait.arms.far))/2:undefined;
   const characterLegLength=measuredLeg;
   const characterStepRatio=gait?.stepRatio??manifest?.locomotion?.stepRatio??.7;
   if(action?.type==="walk"&&(!(characterLegLength>0)||!(measuredArm>0)||!(characterStepRatio>0)||!(gait?.footLiftRatio>0)))throw new Error(`Character ${actor.character} is missing valid limb proportions in its manifest`);
