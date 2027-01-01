@@ -11,9 +11,9 @@ export function resolveFrame(story,time){
   const action=activeAt(actor.actions??[],sampleTime),elapsed=action?sampleTime-action.start:0,duration=action?action.end-action.start:0;
   const previous=action?(actor.actions??[]).find(item=>Math.abs(item.end-action.start)<1e-6):null;
   const transitionDuration=Math.min(.2,duration*.25),actionProgress=duration>0?Math.max(0,Math.min(1,elapsed/duration)):0;
-  let travelX=0,walkPhase=0,walkLegLength=actor.legLength??112,walkStepRatio=actor.stepRatio??.72,walkStride=actor.strideLength??walkLegLength*walkStepRatio*2;
+  let travelX=0,walkPhase=0,walkLegLength=actor.legLength??112,walkStepRatio=actor.stepRatio??.72,walkStride=actor.strideLength??(actor.stepRatio!==undefined?walkLegLength*walkStepRatio*2:96);
   for(const item of actor.actions??[])if(item.type==="walk"&&item.end<=sampleTime){const cycle=item.cycleDuration??.9,stride=item.strideLength??walkStride;travelX+=(item.end-item.start)/cycle*stride;}
-  if(action?.type==="walk"){const cycle=action.cycleDuration??.9;walkStepRatio=action.stepRatio??walkStepRatio;walkStride=action.strideLength??walkLegLength*walkStepRatio*2;const walkElapsed=Math.max(0,elapsed/cycle);walkPhase=walkElapsed%1;travelX+=walkElapsed*walkStride;}
+  if(action?.type==="walk"){const cycle=action.cycleDuration??.9;walkStepRatio=action.stepRatio??walkStepRatio;walkStride=action.strideLength??(action.stepRatio!==undefined?walkLegLength*walkStepRatio*2:walkStride);const walkElapsed=Math.max(0,elapsed/cycle);walkPhase=walkElapsed%1;travelX+=walkElapsed*walkStride;}
   const facingNames={front:0,"three-quarter-left":-45,"profile-left":-90,"three-quarter-right":45,"profile-right":90};
   const completedTurn=[...(actor.actions??[])].filter(item=>item.type==="turn"&&item.end<=sampleTime).at(-1);
   const baseFacing=completedTurn?.facing??actor.facing??"front";

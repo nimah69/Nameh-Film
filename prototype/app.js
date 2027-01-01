@@ -42,8 +42,8 @@ function actorMarkup(actor,index,camera={x:0,y:0,scale:1}){
  const useProfile=Boolean(m.views?.profile&&m.profileVector&&Math.abs(pose.facingAngle)>=80);
  const vector=useProfile?m.profileVector:m.vector;
  const content=m.type==="vector-svg"?`<svg x="${-width/2}" y="${-height/2}" width="${width}" height="${height}" viewBox="${useProfile?(m.views.profile.viewBox||m.viewBox):m.viewBox}">${useProfile?vector.markup:m.vector.markup}</svg>`:`<g transform="translate(${-width/2} ${-height/2})">${spriteMarkup(m,actor.action,actor.actionElapsed)}</g>`;
- const groundAnchor=camera.y+960+(actor.y-960)/camera.scale;
- return `<g data-actor="${index}" transform="translate(${actor.x+actor.travelX} ${groundAnchor-(m.groundAnchorY-height/2)*actor.scale+pose.bodyY}) scale(${actor.scale})">${content}</g>`;
+ const groundAnchor=camera.y+960+(actor.y-960)/camera.scale,viewGroundAnchor=useProfile?(m.views.profile.groundAnchorY??m.groundAnchorY):m.groundAnchorY;
+ return `<g data-actor="${index}" transform="translate(${actor.x+actor.travelX} ${groundAnchor-(viewGroundAnchor-height/2)*actor.scale+pose.bodyY}) scale(${actor.scale})">${content}</g>`;
 }
 function setJoint(actorNode,name,angle,definition){
  const svgName=name.replace(/[A-Z]/g,letter=>`-${letter.toLowerCase()}`);

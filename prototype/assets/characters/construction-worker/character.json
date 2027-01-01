@@ -64,7 +64,7 @@
     }
   },
   "notes": "شخصیت مرجع موتور ۰.۴؛ کارگر انسانی دوبعدی با سر، تنه، دو بازو، ساعد و دو پا در گروه‌های SVG مستقل.",
-  "groundAnchorY": 402,
+  "groundAnchorY": 384,
   "locomotion": {
     "strideLength": 96,
     "cycleDuration": 0.9,
@@ -78,6 +78,7 @@
     "profile": {
       "src": "profile.svg",
       "viewBox": "0 0 360 420",
+      "groundAnchorY": 402,
       "rig": {
         "profile-torso": {
           "pose": "torsoLean",
