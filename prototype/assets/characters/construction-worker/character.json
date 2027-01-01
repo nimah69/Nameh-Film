@@ -68,7 +68,7 @@
   "locomotion": {
     "strideLength": 96,
     "cycleDuration": 0.9,
-    "legLength": 112
+    "legLength": 94
   },
   "orientation": {
     "threeQuarterScale": 0.72,
