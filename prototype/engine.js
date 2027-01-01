@@ -11,9 +11,9 @@ export function resolveFrame(story,time){
   const action=activeAt(actor.actions??[],sampleTime),elapsed=action?sampleTime-action.start:0,duration=action?action.end-action.start:0;
   const previous=action?(actor.actions??[]).find(item=>Math.abs(item.end-action.start)<1e-6):null;
   const transitionDuration=Math.min(.2,duration*.25),actionProgress=duration>0?Math.max(0,Math.min(1,elapsed/duration)):0;
-  let travelX=0,walkPhase=0,walkLegLength=actor.legLength??112,walkStepRatio=actor.stepRatio??.72,walkStride=walkLegLength*walkStepRatio*2;
-  for(const item of actor.actions??[])if(item.type==="walk"&&item.end<=sampleTime){const cycle=item.cycleDuration??.9;travelX+=(item.end-item.start)/cycle*walkStride;}
-  if(action?.type==="walk"){const cycle=action.cycleDuration??.9;walkStepRatio=action.stepRatio??walkStepRatio;walkStride=walkLegLength*walkStepRatio*2;const walkElapsed=Math.max(0,elapsed/cycle);walkPhase=walkElapsed%1;travelX+=walkElapsed*walkStride;}
+  let travelX=0,walkPhase=0,walkLegLength=actor.legLength??112,walkStepRatio=actor.stepRatio??.72,walkStride=actor.strideLength??walkLegLength*walkStepRatio*2;
+  for(const item of actor.actions??[])if(item.type==="walk"&&item.end<=sampleTime){const cycle=item.cycleDuration??.9,stride=item.strideLength??walkStride;travelX+=(item.end-item.start)/cycle*stride;}
+  if(action?.type==="walk"){const cycle=action.cycleDuration??.9;walkStepRatio=action.stepRatio??walkStepRatio;walkStride=action.strideLength??walkLegLength*walkStepRatio*2;const walkElapsed=Math.max(0,elapsed/cycle);walkPhase=walkElapsed%1;travelX+=walkElapsed*walkStride;}
   const facingNames={front:0,"three-quarter-left":-45,"profile-left":-90,"three-quarter-right":45,"profile-right":90};
   const completedTurn=[...(actor.actions??[])].filter(item=>item.type==="turn"&&item.end<=sampleTime).at(-1);
   const baseFacing=completedTurn?.facing??actor.facing??"front";
@@ -88,15 +88,24 @@ export function actorPose(actor,time=0,orientation={}){
  const pose=composePose(actor);
  const facingAngle=actor.facingAngle??0;
  if(actor.action==="walk"){
-  const phase=actor.walkPhase??0,legLength=actor.walkLegLength??112,stepLength=(actor.walkStride??legLength*1.44)/2;
-  const maxAngle=Math.asin(Math.min(.72,stepLength/(2*legLength)));
-  const stanceAngle=phase<.5?(-maxAngle+phase*4*maxAngle):( -maxAngle+(phase-.5)*4*maxAngle);
-  const swing=phase<.5?phase*2:(phase-.5)*2;
-  const swingAngle=maxAngle-(2*maxAngle*swing);
-  const knee=Math.sin(swing*Math.PI)*34;
-  if(phase<.5){pose.legFront=stanceAngle*180/Math.PI;pose.legBack=swingAngle*180/Math.PI;pose.kneeFront=0;pose.kneeBack=knee;}
-  else{pose.legBack=stanceAngle*180/Math.PI;pose.legFront=swingAngle*180/Math.PI;pose.kneeBack=0;pose.kneeFront=knee;}
-  pose.bodyY=legLength*(1-Math.cos(maxAngle));pose.torsoLean=-3;
+  const phase=actor.walkPhase??0,legLength=actor.walkLegLength??112,stride=actor.walkStride??legLength*1.44,stepLength=stride/2;
+  let supportAngle=0,swingAngle=0,knee=0;
+  if(phase<.5){
+   const progress=phase*stride;
+   supportAngle=Math.asin(Math.min(.95,progress/legLength));
+   swingAngle=-Math.sin(phase*Math.PI)*28*Math.PI/180;
+   knee=Math.sin(phase*2*Math.PI)*34;
+   pose.legFront=supportAngle*180/Math.PI;pose.legBack=swingAngle*180/Math.PI;
+   pose.kneeFront=0;pose.kneeBack=Math.max(0,knee);
+  }else{
+   const progress=(phase-.5)*stride,localFoot=Math.max(0,stepLength-progress);
+   supportAngle=Math.asin(Math.min(.95,localFoot/legLength));
+   swingAngle=Math.sin((phase-.5)*Math.PI*2)*28*Math.PI/180;
+   knee=Math.sin((phase-.5)*2*Math.PI)*34;
+   pose.legBack=-supportAngle*180/Math.PI;pose.legFront=swingAngle*180/Math.PI;
+   pose.kneeBack=0;pose.kneeFront=Math.max(0,knee);
+  }
+  pose.bodyY=legLength*(1-Math.cos(supportAngle));pose.torsoLean=-3;
   pose.armFront=Math.sin(phase*Math.PI*2)*24;pose.armBack=-pose.armFront;pose.forearm=Math.max(0,Math.sin(phase*Math.PI*2))*9;
  }
  const direction=facingAngle<0?-1:1,angle=Math.min(90,Math.abs(facingAngle)),threeQuarter=orientation.threeQuarterScale??.72,profile=orientation.profileScale??.42,profileScale=angle<=45?1+(threeQuarter-1)*(angle/45):threeQuarter+(profile-threeQuarter)*((angle-45)/45);
