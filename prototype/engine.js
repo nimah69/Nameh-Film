@@ -176,8 +176,9 @@ export function walkFootTargets(actor,legs,stepRatio,pelvisLift=0){
  const nearTarget=nearStance?{x:stanceTargetX,y:legs.near.ankle.y}:{x:swingTargetX,y:legs.near.ankle.y+swingY};
  const farTarget=nearStance?{x:swingTargetX,y:legs.far.ankle.y+swingY}:{x:stanceTargetX,y:legs.far.ankle.y};
  const phaseName=phase<.125?"heel-contact":phase<.375?"weight-acceptance":phase<.625?"pass-through":"toe-off";
- const anklePitch=nearStance?( -12+30*smooth(stanceProgress)):(0);
- const farPitch=nearStance?0:(-12+30*smooth(stanceProgress));
+ const swingAnklePitch=-12+30*smooth(stanceProgress);
+ const anklePitch=nearStance?0:swingAnklePitch;
+ const farPitch=nearStance?swingAnklePitch:0;
  const reachBounds=(geometry,target)=>{
   const dx=target.x-geometry.hip.x,dy=target.y-geometry.hip.y;
   const upperLength=Math.hypot(geometry.knee.x-geometry.hip.x,geometry.knee.y-geometry.hip.y);
