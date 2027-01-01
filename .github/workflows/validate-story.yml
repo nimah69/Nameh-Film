@@ -47,4 +47,4 @@ jobs:
         with:
           node-version: "22"
       - name: Test mobile animation engine
-        run: node --test prototype/tests/engine.test.js
+        run: npm test
