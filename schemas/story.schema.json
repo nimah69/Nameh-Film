@@ -303,6 +303,16 @@
             },
             "scale": {
               "$ref": "#/$defs/positive"
+            },
+            "follow": {
+              "$ref": "#/$defs/id",
+              "description": "Optional character id that the camera follows horizontally."
+            },
+            "anchorX": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1080,
+              "description": "Horizontal screen position for the followed character in the 1080px stage."
             }
           }
         },
