@@ -35,11 +35,12 @@ function spriteMarkup(m,action,elapsed){
  const col=index%s.columns,row=Math.floor(index/s.columns),width=s.columns*s.frameWidth,height=s.rows*s.frameHeight;
  return `<svg x="0" y="0" width="${m.width}" height="${m.height}" viewBox="${col*s.frameWidth} ${row*s.frameHeight} ${s.frameWidth} ${s.frameHeight}" preserveAspectRatio="none"><image href="${m.spriteUrl}" width="${width}" height="${height}"/></svg>`;
 }
-function actorMarkup(actor,index){
+function actorMarkup(actor,index,camera={x:0,y:0,scale:1}){
  const m=characters.get(actor.character);if(!m)throw new Error(`دارایی شخصیت ${actor.character} بارگذاری نشده است.`);
  const width=m.width||360,height=m.height||420,pose=actorPose(actor,0);
  const content=m.type==="vector-svg"?`<svg x="${-width/2}" y="${-height/2}" width="${width}" height="${height}" viewBox="${m.viewBox}">${m.vector.markup}</svg>`:`<g transform="translate(${-width/2} ${-height/2})">${spriteMarkup(m,actor.action,actor.actionElapsed)}</g>`;
- return `<g data-actor="${index}" transform="translate(${actor.x+actor.travelX} ${actor.y-(m.groundAnchorY??187)*actor.scale+pose.bodyY}) scale(${actor.scale})">${content}</g>`;
+ const groundAnchor=camera.y+960+(actor.y-960)/camera.scale;
+ return `<g data-actor="${index}" transform="translate(${actor.x+actor.travelX} ${groundAnchor-(m.groundAnchorY??187)*actor.scale+pose.bodyY}) scale(${actor.scale})">${content}</g>`;
 }
 function setJoint(actorNode,name,angle,definition){
  const svgName=name.replace(/[A-Z]/g,letter=>`-${letter.toLowerCase()}`);
@@ -50,7 +51,7 @@ function setJoint(actorNode,name,angle,definition){
 function draw(frame){
  const camera=frame.shot?.camera??{x:0,y:0,scale:1},bg=frame.scene?backgrounds.get(frame.scene.background):null;
  const background=bg?`<svg x="0" y="0" width="1080" height="1920" viewBox="${bg.viewBox}" preserveAspectRatio="xMidYMid slice">${bg.markup}</svg>`:`<rect width="1080" height="1920" fill="#dce8e7"/>`;
- svg.innerHTML=`<rect width="1080" height="1920" fill="#dce8e7"/>${background}<g transform="translate(${-camera.x} ${-camera.y}) translate(540 960) scale(${camera.scale}) translate(-540 -960)">${frame.actors.map(actorMarkup).join("")}</g>`;
+ svg.innerHTML=`<rect width="1080" height="1920" fill="#dce8e7"/>${background}<g transform="translate(${-camera.x} ${-camera.y}) translate(540 960) scale(${camera.scale}) translate(-540 -960)">${frame.actors.map((actor,index)=>actorMarkup(actor,index,camera)).join("")}</g>`;
  frame.actors.forEach((actor,index)=>{
   const m=characters.get(actor.character);if(m?.type!=="vector-svg"||!m.rig)return;
   const node=svg.querySelector(`[data-actor="${index}"]`),pose=actorPose(actor,frame.time);
