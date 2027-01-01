@@ -47,6 +47,21 @@ test("walk cadence can be configured by action and actor cycle duration",()=>{
  const actorCadence=resolveFrame(moving,1.8-1e-6,testManifests).actors[0];
  assert.ok(Math.abs(actorCadence.travelX-4*156.8)<.01);
 });
+test("actor and action stride and leg-length overrides drive walk geometry",()=>{
+ const moving=structuredClone(story);
+ moving.scenes[0].shots[0].actors[0].strideLength=98;
+ moving.scenes[0].shots[0].actors[0].legLength=140;
+ moving.scenes[0].shots[0].actors[0].actions=[{type:"walk",start:0,end:1.8}];
+ const actorOverride=resolveFrame(moving,.45,testManifests).actors[0];
+ assert.equal(actorOverride.walkLegLength,140);
+ assert.equal(actorOverride.walkStride,98);
+ assert.ok(Math.abs(actorOverride.walkStepRatio-.35)<1e-9);
+ moving.scenes[0].shots[0].actors[0].actions=[{type:"walk",start:0,end:1.8,strideLength:84,legLength:120}];
+ const actionOverride=resolveFrame(moving,.45,testManifests).actors[0];
+ assert.equal(actionOverride.walkLegLength,120);
+ assert.equal(actionOverride.walkStride,84);
+ assert.ok(Math.abs(actionOverride.walkStepRatio-.35)<1e-9);
+});
 test("selects the active shot and its camera at cut boundaries",()=>{const cut=structuredClone(story);cut.scenes[0].shots=[{id:"wide",start:0,end:5,camera:{x:0,y:0,scale:1},actors:[]},{id:"close",start:5,end:10,camera:{x:0,y:0,scale:1.2},actors:[]}];assert.equal(resolveFrame(cut,4.99).shot.id,"wide");assert.equal(resolveFrame(cut,5).shot.id,"close");assert.equal(resolveFrame(cut,5).shot.camera.scale,1.2);});
 
 test("hammer clip has two impact holds followed by physical recoil",()=>{
