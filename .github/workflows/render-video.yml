@@ -57,7 +57,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t stories < <(find stories -maxdepth 1 -type f -name '*.json' -print | sort)
+          mapfile -t stories < <(find stories -type f -name '*.json' -print | sort)
           stories+=(prototype/story.json)
           if [ "${#stories[@]}" -eq 0 ]; then
             echo "No project stories found."
@@ -85,10 +85,3 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Upload MP4 artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: nameh-film-mp4
-          path: dist/*.mp4
-          if-no-files-found: error
-          retention-days: 7
