@@ -33,7 +33,7 @@ test("multi-joint pose samples independent channels",()=>{const actor={action:"w
 test("action changes blend from the previous clip without a pose jump",()=>{const actor={action:"hammer",actionProgress:0,previousAction:"idle",transitionProgress:0};const pose=composePose(actor);assert.equal(pose.armFront,2);const halfway=composePose({...actor,transitionProgress:.5});assert.ok(halfway.armFront<2&&halfway.armFront>-42);});
 test("actor pose exposes stable joint angles and hammer state",()=>{const pose=actorPose({action:"hammer",actionProgress:.4,previousAction:null},4);assert.equal(pose.tool,true);assert.ok(Number.isFinite(pose.forearm));});
 
-test("walking advances the actor and preserves the travelled distance after the walk clip",()=>{const moving=structuredClone(story);moving.scenes[0].shots[0].actors[0].actions=[{type:"idle",start:0,end:2},{type:"walk",start:2,end:4,cycleDuration:.9,strideLength:96},{type:"hammer",start:4,end:8}];assert.ok(Math.abs(resolveFrame(moving,3).actors[0].travelX-149.3333333333)<.001);assert.ok(Math.abs(resolveFrame(moving,5).actors[0].travelX-298.6666666667)<.001);});
+test("walking advances the actor and preserves the travelled distance after the walk clip",()=>{const moving=structuredClone(story);moving.scenes[0].shots[0].actors[0].actions=[{type:"idle",start:0,end:2},{type:"walk",start:2,end:4,cycleDuration:.9,strideLength:96},{type:"hammer",start:4,end:8}];assert.ok(Math.abs(resolveFrame(moving,3).actors[0].travelX-174.2222222222)<.001);assert.ok(Math.abs(resolveFrame(moving,5).actors[0].travelX-348.4444444444)<.001);});
 
 test("selects the active shot and its camera at cut boundaries",()=>{const cut=structuredClone(story);cut.scenes[0].shots=[{id:"wide",start:0,end:5,camera:{x:0,y:0,scale:1},actors:[]},{id:"close",start:5,end:10,camera:{x:0,y:0,scale:1.2},actors:[]}];assert.equal(resolveFrame(cut,4.99).shot.id,"wide");assert.equal(resolveFrame(cut,5).shot.id,"close");assert.equal(resolveFrame(cut,5).shot.camera.scale,1.2);});
 
@@ -78,9 +78,9 @@ test("walk IK stays reachable across different limb lengths, stride ratios and g
   const upper=legLength*.55,lower=legLength*.45;
   const makeLeg=(x)=>({hip:{x,y:0},knee:{x,y:upper},ankle:{x,y:upper+lower},bendDirection:1});
   const legs={near:makeLeg(210),far:makeLeg(185)};
-  const actor={walkLegLength:legLength,walkStride:legLength*ratio*2,footLift:Math.min(24,legLength*.2)};
+  const actor={walkLegLength:legLength,walkStride:legLength*ratio*2,walkFootLiftRatio:.2,walkPelvisLiftRatio:.02};
   for(let frame=0;frame<120;frame++){
-   const targets=walkFootTargets({...actor,walkPhase:frame/120},legs,ratio,4);
+   const targets=walkFootTargets({...actor,walkPhase:frame/120},legs,ratio,.02);
    for(const side of ["near","far"]){
     const leg=legs[side],solved=solveTwoBoneIK(leg.hip,leg.knee,leg.ankle,targets[side],leg.bendDirection);
     assert.equal(solved.reachable,true,`unreachable ${side} leg length=${legLength} ratio=${ratio} phase=${frame/120}`);
@@ -91,7 +91,7 @@ test("walk IK stays reachable across different limb lengths, stride ratios and g
 });
 test("stance foot travels from +step/2 to -step/2 while the swing foot moves oppositely",()=>{
  const legs={near:{hip:{x:175,y:286},knee:{x:175,y:350},ankle:{x:175,y:383},bendDirection:1},far:{hip:{x:175,y:286},knee:{x:175,y:350},ankle:{x:175,y:383},bendDirection:1}};
- const actor={walkLegLength:112,walkStride:156.8,footLift:22};
+ const actor={walkLegLength:112,walkStride:156.8,walkFootLiftRatio:.2,walkPelvisLiftRatio:.02};
  const start=walkFootTargets({...actor,walkPhase:0},legs,.7);
  const mid=walkFootTargets({...actor,walkPhase:.25},legs,.7);
  const switchAt=walkFootTargets({...actor,walkPhase:.5},legs,.7);
@@ -109,6 +109,32 @@ test("stance foot travels from +step/2 to -step/2 while the swing foot moves opp
 });
 
 
+test("manifest-derived gait adapts to short, long and large-head character rigs without story overrides",()=>{
+ const makeManifest=(legScale,armScale)=>({locomotion:{cycleDuration:.9},views:{profile:{locomotion:{
+  stepRatio:.7,footLiftRatio:.18,pelvisLiftRatio:.02,
+  legs:{near:{hip:{x:0,y:0},knee:{x:0,y:legScale*.55},ankle:{x:0,y:legScale},bendDirection:1},far:{hip:{x:-8,y:0},knee:{x:-8,y:legScale*.55},ankle:{x:-8,y:legScale},bendDirection:1}},
+  arms:{near:{shoulder:{x:0,y:0},elbow:{x:armScale*.5,y:0},wrist:{x:armScale,y:0}}}
+ }}}});
+ const rigs=new Map([["short",makeManifest(82,62)],["tall",makeManifest(154,118)],["large-head",makeManifest(112,96)]]);
+ for(const [id,manifest] of rigs){
+  const local=structuredClone(story);local.scenes[0].shots[0].actors[0].character=id;
+  local.scenes[0].shots[0].actors[0].actions=[{type:"walk",start:0,end:1.8}];
+  const frame=resolveFrame(local,.225,rigs).actors[0];
+  const legLength=manifest.views.profile.locomotion.legs.near.ankle.y;
+  const armLength=manifest.views.profile.locomotion.arms.near.wrist.x;
+  assert.ok(Math.abs(frame.walkLegLength-legLength)<1e-6);
+  assert.ok(Math.abs(frame.walkArmLength-armLength)<1e-6);
+  assert.ok(Math.abs(frame.walkStride-legLength*manifest.views.profile.locomotion.stepRatio*2)<1e-6);
+  assert.ok(Math.abs(frame.walkFootLiftRatio-.18)<1e-6);
+  const targets=walkFootTargets(frame,manifest.views.profile.locomotion.legs,frame.walkStepRatio,frame.walkPelvisLiftRatio);
+  for(const side of ["near","far"]){
+   const leg=manifest.views.profile.locomotion.legs[side];
+   const solved=solveTwoBoneIK(leg.hip,leg.knee,leg.ankle,targets[side],leg.bendDirection);
+   assert.equal(solved.reachable,true,id+" "+side);
+  }
+  assert.ok(Number.isFinite(actorPose(frame).armFront));
+ }
+});
 test("walk action can animate in place without translating the actor",()=>{
  const inPlace=structuredClone(story);
  inPlace.scenes[0].shots[0].actors[0].actions=[{type:"walk",start:0,end:2,cycleDuration:.9,strideLength:156.8,travel:false}];
