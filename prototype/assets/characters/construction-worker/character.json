@@ -1,0 +1,267 @@
+{
+  "format": "nameh-character-1",
+  "id": "construction-worker",
+  "name": "کارگر ساختمانی کارتونی",
+  "type": "vector-svg",
+  "src": "character.svg",
+  "viewBox": "0 0 360 420",
+  "width": 360,
+  "height": 420,
+  "locomotion": {
+    "strideLength": 96,
+    "cycleDuration": 0.9,
+    "legLength": 112
+  },
+  "rig": {
+    "torso": {
+      "pivot": [
+        180,
+        238
+      ]
+    },
+    "head": {
+      "pivot": [
+        180,
+        130
+      ],
+      "min": -35,
+      "max": 35
+    },
+    "armFront": {
+      "pivot": [
+        245,
+        205
+      ],
+      "min": -110,
+      "max": 90
+    },
+    "forearm": {
+      "pivot": [
+        300,
+        260
+      ],
+      "min": -110,
+      "max": 100
+    },
+    "armBack": {
+      "pivot": [
+        112,
+        205
+      ],
+      "min": -90,
+      "max": 90
+    },
+    "legFront": {
+      "pivot": [
+        220,
+        290
+      ],
+      "min": -65,
+      "max": 65
+    },
+    "legBack": {
+      "pivot": [
+        140,
+        290
+      ],
+      "min": -65,
+      "max": 65
+    }
+  },
+  "notes": "شخصیت مرجع موتور ۰.۴؛ کارگر انسانی دوبعدی با سر، تنه، دو بازو، ساعد و دو پا در گروه‌های SVG مستقل.",
+  "groundAnchorY": 384,
+  "orientation": {
+    "threeQuarterScale": 0.72,
+    "profileScale": 0.42
+  },
+  "views": {
+    "profile": {
+      "src": "profile.svg",
+      "viewBox": "0 0 360 420",
+      "groundAnchorY": 410,
+      "rig": {
+        "profile-torso": {
+          "pose": "torsoLean",
+          "pivot": [
+            178,
+            240
+          ],
+          "min": -12,
+          "max": 12
+        },
+        "profile-head": {
+          "pose": "head",
+          "pivot": [
+            181,
+            132
+          ],
+          "min": -30,
+          "max": 30
+        },
+        "profile-arm-near": {
+          "pose": "armFront",
+          "pivot": [
+            220,
+            190
+          ],
+          "min": -115,
+          "max": 115
+        },
+        "profile-forearm-near": {
+          "pose": "forearm",
+          "pivot": [
+            258,
+            245
+          ],
+          "min": -145,
+          "max": 145
+        },
+        "profile-arm-far": {
+          "pose": "armBack",
+          "pivot": [
+            155,
+            190
+          ],
+          "min": -115,
+          "max": 115
+        },
+        "profile-forearm-far": {
+          "pose": "forearm",
+          "pivot": [
+            130,
+            245
+          ],
+          "min": -145,
+          "max": 145
+        },
+        "profile-thigh-near": {
+          "pose": "legFront",
+          "pivot": [
+            178,
+            280
+          ],
+          "min": -75,
+          "max": 75
+        },
+        "profile-shin-near": {
+          "pose": "kneeFront",
+          "pivot": [
+            195,
+            347
+          ],
+          "min": 0,
+          "max": 120
+        },
+        "profile-thigh-far": {
+          "pose": "legBack",
+          "pivot": [
+            160,
+            280
+          ],
+          "min": -75,
+          "max": 75
+        },
+        "profile-shin-far": {
+          "pose": "kneeBack",
+          "pivot": [
+            162,
+            347
+          ],
+          "min": 0,
+          "max": 120
+        }
+      },
+      "locomotion": {
+        "stepRatio": 0.7,
+        "footLift": 22,
+        "legs": {
+          "near": {
+            "hip": {
+              "x": 178,
+              "y": 280
+            },
+            "knee": {
+              "x": 195,
+              "y": 347
+            },
+            "ankle": {
+              "x": 214,
+              "y": 391
+            },
+            "bendDirection": 1
+          },
+          "far": {
+            "hip": {
+              "x": 160,
+              "y": 280
+            },
+            "knee": {
+              "x": 162,
+              "y": 347
+            },
+            "ankle": {
+              "x": 169,
+              "y": 391
+            },
+            "bendDirection": 1
+          }
+        },
+        "joints": {
+          "near": {
+            "thigh": {
+              "pivot": [
+                178,
+                280
+              ],
+              "min": -130,
+              "max": 130
+            },
+            "shin": {
+              "pivot": [
+                195,
+                347
+              ],
+              "min": -150,
+              "max": 150
+            },
+            "ankle": {
+              "pivot": [
+                214,
+                391
+              ],
+              "min": -180,
+              "max": 180
+            }
+          },
+          "far": {
+            "thigh": {
+              "pivot": [
+                160,
+                280
+              ],
+              "min": -130,
+              "max": 130
+            },
+            "shin": {
+              "pivot": [
+                162,
+                347
+              ],
+              "min": -150,
+              "max": 150
+            },
+            "ankle": {
+              "pivot": [
+                169,
+                391
+              ],
+              "min": -180,
+              "max": 180
+            }
+          }
+        },
+        "pelvisLift": 0
+      }
+    }
+  }
+}
