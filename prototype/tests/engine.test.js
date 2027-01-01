@@ -37,6 +37,16 @@ test("actor pose exposes stable joint angles and hammer state",()=>{const pose=a
 
 test("walking advances the actor and preserves the travelled distance after the walk clip",()=>{const moving=structuredClone(story);moving.scenes[0].shots[0].actors[0].actions=[{type:"idle",start:0,end:2},{type:"walk",start:2,end:4,cycleDuration:.9,strideLength:96},{type:"hammer",start:4,end:8}];assert.ok(Math.abs(resolveFrame(moving,3,testManifests).actors[0].travelX-174.2222222222)<.001);assert.ok(Math.abs(resolveFrame(moving,5,testManifests).actors[0].travelX-348.4444444444)<.001);});
 
+test("walk cadence can be configured by action and actor cycle duration",()=>{
+ const moving=structuredClone(story);
+ moving.scenes[0].shots[0].actors[0].actions=[{type:"walk",start:0,end:1.8,cadence:2}];
+ const actionCadence=resolveFrame(moving,1.8-1e-6,testManifests).actors[0];
+ assert.ok(Math.abs(actionCadence.travelX-3.6*156.8)<.01);
+ moving.scenes[0].shots[0].actors[0].actions=[{type:"walk",start:0,end:1.8}];
+ moving.scenes[0].shots[0].actors[0].cycleDuration=.45;
+ const actorCadence=resolveFrame(moving,1.8-1e-6,testManifests).actors[0];
+ assert.ok(Math.abs(actorCadence.travelX-4*156.8)<.01);
+});
 test("selects the active shot and its camera at cut boundaries",()=>{const cut=structuredClone(story);cut.scenes[0].shots=[{id:"wide",start:0,end:5,camera:{x:0,y:0,scale:1},actors:[]},{id:"close",start:5,end:10,camera:{x:0,y:0,scale:1.2},actors:[]}];assert.equal(resolveFrame(cut,4.99).shot.id,"wide");assert.equal(resolveFrame(cut,5).shot.id,"close");assert.equal(resolveFrame(cut,5).shot.camera.scale,1.2);});
 
 test("hammer clip has two impact holds followed by physical recoil",()=>{
