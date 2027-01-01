@@ -15,7 +15,9 @@ export function resolveFrame(story,time){
   for(const item of actor.actions??[])if(item.type==="walk"&&item.end<=sampleTime){const cycle=item.cycleDuration??.9,stride=item.strideLength??walkStride;travelX+=(item.end-item.start)/cycle*stride;}
   if(action?.type==="walk"){const cycle=action.cycleDuration??.9;walkStride=action.strideLength??walkStride;const walkElapsed=Math.max(0,elapsed/cycle);walkPhase=walkElapsed%1;travelX+=walkElapsed*walkStride;}
   const facingNames={front:0,"three-quarter-left":-45,"profile-left":-90,"three-quarter-right":45,"profile-right":90};
-  const fromFacing=facingNames[actor.facing??"front"]??0,toFacing=facingNames[action?.facing??actor.facing??"front"]??fromFacing;
+  const completedTurn=[...(actor.actions??[])].filter(item=>item.type==="turn"&&item.end<=sampleTime).at(-1);
+  const baseFacing=completedTurn?.facing??actor.facing??"front";
+  const fromFacing=facingNames[baseFacing]??0,toFacing=facingNames[action?.facing??baseFacing]??fromFacing;
   const facingAngle=action?.type==="turn"?fromFacing+(toFacing-fromFacing)*actionProgress:fromFacing;
   return {...actor,action:action?.type??"idle",actionProgress,travelX,walkPhase,walkStride,walkLegLength,facingAngle,target:action?.target??null,actionStart:action?.start??null,actionElapsed:elapsed,actionDuration:duration,previousAction:previous?.type??null,transitionProgress:previous&&transitionDuration>0?Math.max(0,Math.min(1,elapsed/transitionDuration)):1};
  });
