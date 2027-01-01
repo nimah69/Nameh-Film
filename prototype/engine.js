@@ -84,7 +84,7 @@ export function composePose(actor){
  for(const key of CHANNELS)out[key]=(previous[key]??0)+((current[key]??0)-(previous[key]??0))*blend;
  return out;
 }
-export function actorPose(actor,time=0){
+export function actorPose(actor,time=0,orientation={}){
  const pose=composePose(actor);
  const facingAngle=actor.facingAngle??0;
  if(actor.action==="walk"){
@@ -99,7 +99,7 @@ export function actorPose(actor,time=0){
    pose.bodyY=legLength*(1-Math.cos(angle));
   }
  }
- const direction=facingAngle<0?-1:1,profileScale=1-.58*Math.min(1,Math.abs(facingAngle)/90);
+ const direction=facingAngle<0?-1:1,angle=Math.min(90,Math.abs(facingAngle)),threeQuarter=orientation.threeQuarterScale??.72,profile=orientation.profileScale??.42,profileScale=angle<=45?1+(threeQuarter-1)*(angle/45):threeQuarter+(profile-threeQuarter)*((angle-45)/45);
  return {...pose,arm:pose.armFront*Math.PI/180,tool:actor.action==="hammer",facingAngle,facingScaleX:direction*profileScale,time};
 }
 export function validateRuntime(story){
