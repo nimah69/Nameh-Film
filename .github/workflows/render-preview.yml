@@ -38,13 +38,15 @@ jobs:
           set -euo pipefail
           if [[ "$EVENT_NAME" == "push" && -n "$BEFORE_SHA" && "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]]; then
             git diff --name-only "$BEFORE_SHA" "$HEAD_SHA" -- 'stories/*.json' | while IFS= read -r story; do
-              [[ -f "$story" ]] && printf '%s\\n' "$story"
+              if [[ -f "$story" ]]; then
+                printf '%s\n' "$story"
+              fi
             done > /tmp/stories-to-render.txt
           else
             : > /tmp/stories-to-render.txt
           fi
           if [[ ! -s /tmp/stories-to-render.txt ]]; then
-            printf '%s\\n' "stories/profile-walk.json" > /tmp/stories-to-render.txt
+            printf '%s\n' "stories/profile-walk.json" > /tmp/stories-to-render.txt
           fi
           echo "Stories selected for rendering:"
           cat /tmp/stories-to-render.txt
