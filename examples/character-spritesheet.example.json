@@ -1,6 +1,43 @@
 {
-"format":"nameh-character-1","id":"sample-sprite-character","name":"نمونه کاراکتر شیت حرکتی","type":"sprite-sheet","width":360,"height":420,
-"spriteSheet":{"src":"character-sheet.png","frameWidth":360,"frameHeight":420,"columns":4,"rows":3},
-"animations":{"idle":{"start":0,"count":2,"fps":2,"loop":true},"walk":{"start":2,"count":4,"fps":8,"loop":true},"hammer":{"start":6,"count":4,"fps":10,"loop":true},"react":{"start":10,"count":2,"fps":5,"loop":false}},
-"notes":"فریم‌ها از چپ به راست و سپس ردیف بعدی خوانده می‌شوند؛ این فایل فقط نمونه قرارداد است."
+  "format": "nameh-character-1",
+  "id": "sample-sprite-character",
+  "name": "نمونه کاراکتر شیت حرکتی",
+  "type": "sprite-sheet",
+  "width": 360,
+  "height": 420,
+  "spriteSheet": {
+    "src": "character-sheet.png",
+    "frameWidth": 360,
+    "frameHeight": 420,
+    "columns": 4,
+    "rows": 3
+  },
+  "animations": {
+    "idle": {
+      "start": 0,
+      "count": 2,
+      "fps": 2,
+      "loop": true
+    },
+    "walk": {
+      "start": 2,
+      "count": 4,
+      "fps": 8,
+      "loop": true
+    },
+    "hammer": {
+      "start": 6,
+      "count": 4,
+      "fps": 10,
+      "loop": true
+    },
+    "react": {
+      "start": 10,
+      "count": 2,
+      "fps": 5,
+      "loop": false
+    }
+  },
+  "notes": "فریم‌ها از چپ به راست و سپس ردیف بعدی خوانده می‌شوند؛ این فایل فقط نمونه قرارداد است.",
+  "groundAnchorY": 384
 }
