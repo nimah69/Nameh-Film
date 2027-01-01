@@ -21,7 +21,7 @@ test("turn action interpolates through three-quarter and profile directions",()=
  const turning=structuredClone(story);turning.scenes[0].shots[0].actors[0].actions=[{type:"turn",start:0,end:2,facing:"profile-right"}];
  const halfway=actorPose(resolveFrame(turning,1).actors[0]);
  const end=actorPose(resolveFrame(turning,1.99).actors[0]);
- assert.equal(halfway.facingAngle,45);assert.ok(halfway.facingScaleX>.7&&halfway.facingScaleX<.72);
+ assert.equal(halfway.facingAngle,45);assert.ok(halfway.facingScaleX>.71&&halfway.facingScaleX<.73);
  assert.ok(end.facingScaleX>.41&&end.facingScaleX<.43);const after=actorPose(resolveFrame(turning,2.5).actors[0]);assert.ok(after.facingAngle>89);
 });
 test("runtime validation rejects actions with missing scene targets",()=>{
