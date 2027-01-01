@@ -80,10 +80,7 @@
                   "start": 1.2,
                   "end": 4
                 }
-              ],
-              "strideLength": 96,
-              "cycleDuration": 0.9,
-              "legLength": 94
+              ]
             }
           ]
         },
@@ -114,10 +111,7 @@
                   "end": 10.5,
                   "target": "riveting-bolt"
                 }
-              ],
-              "strideLength": 96,
-              "cycleDuration": 0.9,
-              "legLength": 94
+              ]
             }
           ]
         },
@@ -142,10 +136,7 @@
                   "start": 10.5,
                   "end": 14
                 }
-              ],
-              "strideLength": 96,
-              "cycleDuration": 0.9,
-              "legLength": 94
+              ]
             }
           ]
         }
