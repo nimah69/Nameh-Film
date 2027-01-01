@@ -19,7 +19,8 @@
     "backgrounds": [
       {
         "id": "worksite",
-        "src": "assets/backgrounds/worksite.svg"
+        "src": "assets/backgrounds/worksite.svg",
+        "groundY": 1390
       }
     ],
     "audio": [
@@ -60,7 +61,7 @@
             {
               "character": "construction-worker",
               "x": 540,
-              "y": 1138,
+              "y": 1390,
               "scale": 1.2,
               "actions": [
                 {
@@ -90,7 +91,7 @@
             {
               "character": "construction-worker",
               "x": 640,
-              "y": 1138,
+              "y": 1390,
               "scale": 1.2,
               "actions": [
                 {
@@ -115,7 +116,7 @@
             {
               "character": "construction-worker",
               "x": 690,
-              "y": 1138,
+              "y": 1390,
               "scale": 1.2,
               "actions": [
                 {
