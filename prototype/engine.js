@@ -180,7 +180,7 @@ export function walkFootTargets(actor,legs,stepRatio,pelvisLift=0){
   const dx=target.x-geometry.hip.x,dy=target.y-geometry.hip.y;
   const upperLength=Math.hypot(geometry.knee.x-geometry.hip.x,geometry.knee.y-geometry.hip.y);
   const lowerLength=Math.hypot(geometry.ankle.x-geometry.knee.x,geometry.ankle.y-geometry.knee.y);
-  const maxReach=upperLength+lowerLength-1;
+  const maxReach=upperLength+lowerLength-Math.max(1e-6,(upperLength+lowerLength)*1e-4);
   if(Math.abs(dx)>=maxReach)throw new Error("Walk foot target exceeds two-bone horizontal reach");
   const verticalReach=Math.sqrt(maxReach*maxReach-dx*dx);
   return {minRootY:dy-verticalReach,maxRootY:dy+verticalReach};
