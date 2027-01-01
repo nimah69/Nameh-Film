@@ -87,8 +87,12 @@ jobs:
             exit 1
           fi
           for story in "${stories[@]}"; do
-            python tools/validate_story.py --check-assets "$story"
+            # Validate the story contract before generating any files.
+            python tools/validate_story.py "$story"
+            # Procedural audio assets are build outputs, not committed source files.
             python tools/generate_audio.py --story "$story"
+            # Check all referenced files after generated assets exist.
+            python tools/validate_story.py --check-assets "$story"
             safe_name="${story#stories/}"
             safe_name="${safe_name%.json}"
             safe_name="${safe_name//\//__}"
