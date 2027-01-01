@@ -89,7 +89,7 @@ function applyProfileIK(node,actor,manifest,pose){
   const thigh="profile-thigh-"+side,shin="profile-shin-"+side,ankle="profile-ankle-"+side;
   setJoint(node,thigh,solution.hipRotation,locomotion.joints[side].thigh);
   setJoint(node,shin,solution.kneeRotation,locomotion.joints[side].shin);
-  setJoint(node,ankle,-(solution.hipRotation+solution.kneeRotation),locomotion.joints[side].ankle);
+  setJoint(node,ankle,-(solution.hipRotation+solution.kneeRotation)+(targets.anklePitch?.[side]??0),locomotion.joints[side].ankle);
   if(!node.querySelector('[data-rig="'+ankle+'"]'))throw new Error("Missing ankle pivot "+ankle);
   if(!solution.reachable)throw new Error("IK target outside reach for "+side+" leg");
  }
@@ -164,8 +164,8 @@ function preflightAllFrames(){
      const shoeRect=rectInStage(shoe),shoeBottom=shoeRect.y+shoeRect.height;
      if(Number.isFinite(groundY)&&shoeBottom>groundY+0.5)throw new Error(preflightError(scene,time,"کفش پای "+shoeSide+" به اندازه "+(shoeBottom-groundY).toFixed(2)+"px زیر groundY نفوذ کرده است."));
      if(shoeSide===side){
-      const footX=shoeRect.x+shoeRect.width/2,previous=stanceSamples.get(side),phase=actor.walkPhase??0;
-      if(previous&&phase>previous.phase&&Math.abs(footX-previous.x)>2.0)throw new Error(preflightError(scene,time,"لغزش پای تکیه‌گاه "+side+" برابر "+Math.abs(footX-previous.x).toFixed(2)+"px است؛ حد مجاز 2px."));
+      const footX=shoeRect.x+shoeRect.width/2+(actor.travelX??0)*actor.scale*(1080/svg.getBoundingClientRect().width),previous=stanceSamples.get(side),phase=actor.walkPhase??0;
+      if(previous&&phase>previous.phase&&Math.abs(footX-previous.x)>0.75)throw new Error(preflightError(scene,time,"لغزش جهانی پای تکیه‌گاه "+side+" برابر "+Math.abs(footX-previous.x).toFixed(2)+"px است؛ مسیر تماس باید ثابت بماند."));
       stanceSamples.set(side,{x:footX,time,phase});
      }
     }
