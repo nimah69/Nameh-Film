@@ -1,7 +1,7 @@
 {
  "$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://github.com/nimah69/Nameh-Film/blob/main/schemas/character.schema.json","title":"Nameh Film Character Manifest","type":"object","required":["format","id","type","width","height"],
  "properties":{
-  "format":{"const":"nameh-character-1"},"id":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._-]*$"},"name":{"type":"string","maxLength":120},"type":{"enum":["vector-svg","sprite-sheet"]},"width":{"type":"integer","minimum":1,"maximum":8192},"height":{"type":"integer","minimum":1,"maximum":8192},"src":{"$ref":"#/$defs/relativePath"},"viewBox":{"type":"string","minLength":7,"maxLength":100},
+  "format":{"const":"nameh-character-1"},"id":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._-]*$"},"name":{"type":"string","maxLength":120},"type":{"enum":["vector-svg","sprite-sheet"]},"width":{"type":"integer","minimum":1,"maximum":8192},"height":{"type":"integer","minimum":1,"maximum":8192},"src":{"$ref":"#/$defs/relativePath"},"viewBox":{"type":"string","minLength":7,"maxLength":100},"groundAnchorY":{"type":"number","minimum":0,"maximum":8192},
   "rig":{"type":"object","properties":{
    "torso":{"$ref":"#/$defs/joint"},"head":{"$ref":"#/$defs/joint"},"armFront":{"$ref":"#/$defs/joint"},"forearm":{"$ref":"#/$defs/joint"},"armBack":{"$ref":"#/$defs/joint"},"legFront":{"$ref":"#/$defs/joint"},"legBack":{"$ref":"#/$defs/joint"}
   },"additionalProperties":false},
