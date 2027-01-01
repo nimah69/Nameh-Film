@@ -102,7 +102,7 @@ async function start(){
   seek.addEventListener("input",()=>{setPlaying(false);render(Number(seek.value));});
   $("step").addEventListener("click",()=>{setPlaying(false);render(Math.min(current+1/story.project.fps,story.project.duration));});
   // Deterministic frame access for offline/CI MP4 rendering.
-  window.__NAMEH_FILM_RENDER__=Object.freeze({duration:story.project.duration,fps:story.project.fps,renderAt(time){setPlaying(false);render(time);}});
+  window.__NAMEH_FILM_RENDER__=Object.freeze({duration:story.project.duration,fps:story.project.fps,preflight(){preflightAllFrames();return true;},renderAt(time){setPlaying(false);render(time);}});
  }catch(error){status.textContent=error.message;status.classList.add("error");console.error(error);}
 }
 start();
