@@ -56,18 +56,19 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p previews
-          while IFS= read -r story; do
+          mapfile -t stories < /tmp/stories-to-render.txt
+          for story in "${stories[@]}"; do
             [[ -n "$story" ]] || continue
             name="$(basename "$story" .json)"
             echo "::group::Render $story"
             rm -rf rendered-frames
-            node tools/render_prototype.mjs --story "$story"
+            node tools/render_prototype.mjs --story "./$story"
             mkdir -p "previews/$name"
             ffmpeg -y -hide_banner -loglevel error -framerate 30 -i rendered-frames/frame_%04d.jpg -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -movflags +faststart "previews/$name/$name.mp4"
             ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height,r_frame_rate -of json "previews/$name/$name.mp4"
             ffmpeg -y -hide_banner -loglevel error -framerate 30 -i rendered-frames/frame_%04d.jpg -vf "fps=4,scale=270:-1,tile=4x4:padding=8:margin=8" -frames:v 1 "previews/$name/$name-framesheet.jpg"
             echo "::endgroup::"
-          done < /tmp/stories-to-render.txt
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: story-previews
