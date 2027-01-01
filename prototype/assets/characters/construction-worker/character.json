@@ -78,7 +78,7 @@
     "profile": {
       "src": "profile.svg",
       "viewBox": "0 0 360 420",
-      "groundAnchorY": 402,
+      "groundAnchorY": 410,
       "rig": {
         "profile-torso": {
           "pose": "torsoLean",
@@ -137,8 +137,8 @@
         "profile-thigh-near": {
           "pose": "legFront",
           "pivot": [
-            190,
-            286
+            178,
+            280
           ],
           "min": -75,
           "max": 75
@@ -146,8 +146,8 @@
         "profile-shin-near": {
           "pose": "kneeFront",
           "pivot": [
-            204,
-            350
+            195,
+            347
           ],
           "min": 0,
           "max": 120
@@ -156,7 +156,7 @@
           "pose": "legBack",
           "pivot": [
             160,
-            286
+            280
           ],
           "min": -75,
           "max": 75
@@ -164,8 +164,8 @@
         "profile-shin-far": {
           "pose": "kneeBack",
           "pivot": [
-            151,
-            350
+            162,
+            347
           ],
           "min": 0,
           "max": 120
@@ -173,35 +173,35 @@
       },
       "locomotion": {
         "stepRatio": 0.7,
-        "footLift": 24,
+        "footLift": 22,
         "legs": {
           "near": {
             "hip": {
-              "x": 190,
-              "y": 286
+              "x": 178,
+              "y": 280
             },
             "knee": {
-              "x": 204,
-              "y": 350
+              "x": 195,
+              "y": 347
             },
             "ankle": {
-              "x": 220,
-              "y": 383
+              "x": 214,
+              "y": 391
             },
-            "bendDirection": -1
+            "bendDirection": 1
           },
           "far": {
             "hip": {
               "x": 160,
-              "y": 286
+              "y": 280
             },
             "knee": {
-              "x": 151,
-              "y": 350
+              "x": 162,
+              "y": 347
             },
             "ankle": {
-              "x": 149,
-              "y": 383
+              "x": 169,
+              "y": 391
             },
             "bendDirection": 1
           }
@@ -210,24 +210,24 @@
           "near": {
             "thigh": {
               "pivot": [
-                190,
-                286
+                178,
+                280
               ],
-              "min": -120,
-              "max": 120
+              "min": -130,
+              "max": 130
             },
             "shin": {
               "pivot": [
-                204,
-                350
+                195,
+                347
               ],
               "min": -150,
               "max": 150
             },
             "ankle": {
               "pivot": [
-                220,
-                383
+                214,
+                391
               ],
               "min": -180,
               "max": 180
@@ -237,29 +237,30 @@
             "thigh": {
               "pivot": [
                 160,
-                286
+                280
               ],
-              "min": -120,
-              "max": 120
+              "min": -130,
+              "max": 130
             },
             "shin": {
               "pivot": [
-                151,
-                350
+                162,
+                347
               ],
               "min": -150,
               "max": 150
             },
             "ankle": {
               "pivot": [
-                149,
-                383
+                169,
+                391
               ],
               "min": -180,
               "max": 180
             }
           }
-        }
+        },
+        "pelvisLift": 0
       }
     }
   }
