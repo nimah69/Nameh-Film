@@ -50,7 +50,7 @@
           "actors": [
             {
               "character": "large-head",
-              "x": 225,
+              "x": 200,
               "y": 1390,
               "scale": 1.2,
               "facing": "profile-right",
