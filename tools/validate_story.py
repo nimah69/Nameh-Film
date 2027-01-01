@@ -57,6 +57,7 @@ def semantic_errors(data: dict[str, Any]) -> list[str]:
         if scene["background"] not in background_ids:
             errors.append(f"scene {scene['id']}: unknown background '{scene['background']}'")
         unique(scene["shots"], f"scene {scene['id']}.shots")
+        target_ids = unique(scene.get("targets", []), f"scene " + scene["id"] + ".targets")
         for shot in scene["shots"]:
             check_interval(shot["start"], shot["end"], f"shot {shot['id']}", duration)
             if shot["start"] < scene["start"] or shot["end"] > scene["end"]:
@@ -65,7 +66,7 @@ def semantic_errors(data: dict[str, Any]) -> list[str]:
             for actor in shot["actors"]:
                 if actor["character"] not in character_ids:
                     errors.append(f"shot {shot['id']}: unknown character '{actor['character']}'")
-                if background is not None and abs(actor["y"] - background["groundY"]) > 0.5:
+                if background is not None and abs(actor["y"] - background["ground"]["y"]) > 0.5:
                     errors.append(
                         f"داستان «{project['title']}»، صحنه «{scene['id']}»، "
                         f"زمان {shot['start']:.3f}s: پای شخصیت «{actor['character']}» "
@@ -73,6 +74,11 @@ def semantic_errors(data: dict[str, Any]) -> list[str]:
                         f"(پای={actor['y']}، زمین={background['groundY']})."
                     )
                 for action in actor["actions"]:
+                    if action.get("target") and action["target"] not in target_ids:
+                        errors.append(
+                            f"داستان «{project['title']}»، صحنه «{scene['id']}»، "
+                            f"زمان {action['start']:.3f}s: هدف «{action['target']}» تعریف نشده است."
+                        )
                     check_interval(action["start"], action["end"], f"action {action['type']} in shot {shot['id']}", duration)
                     if action["start"] < shot["start"] or action["end"] > shot["end"]:
                         errors.append(f"action {action['type']} in shot {shot['id']}: interval must be inside the shot")
