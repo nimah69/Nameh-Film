@@ -1,3 +1,4 @@
+import { smoothStep5, swingHeight } from "./locomotion.js";
 // Deterministic timeline, keyframe sampling and 2D rig pose composition.
 export function activeAt(items,time){return items.find(item=>time>=item.start&&time<item.end)??null;}
 export function resolveFrame(story,time,characterManifests){
@@ -155,8 +156,9 @@ export function solveTwoBoneIK(hip,kneeRest,ankleRest,target,bendDirection=1){
  const phi=Math.atan2(dy,dx),cosA=Math.max(-1,Math.min(1,(l1*l1+d*d-l2*l2)/(2*l1*d))),theta1=phi+(bendDirection>=0?1:-1)*Math.acos(cosA);
  const knee={x:hip.x+l1*Math.cos(theta1),y:hip.y+l1*Math.sin(theta1)},theta2=Math.atan2(target.y-knee.y,target.x-knee.x);
  const base1=Math.atan2(kneeRest.y-hip.y,kneeRest.x-hip.x),base2=Math.atan2(ankleRest.y-kneeRest.y,ankleRest.x-kneeRest.x);
- const hipRotation=(theta1-base1)*180/Math.PI,kneeRotation=(theta2-base2)*180/Math.PI-hipRotation;
- return {hipRotation,kneeRotation,knee,target:{x:hip.x+d*Math.cos(phi),y:hip.y+d*Math.sin(phi)},requestedReach:raw,reachable:raw<=maxReach+1e-6};
+ const wrapRadians=value=>Math.atan2(Math.sin(value),Math.cos(value));
+ const hipRotation=wrapRadians(theta1-base1)*180/Math.PI,kneeRotation=wrapRadians(theta2-base2)*180/Math.PI-hipRotation;
+ return {hipRotation,kneeRotation,knee,target:{x:hip.x+d*Math.cos(phi),y:hip.y+d*Math.sin(phi)},requestedReach:raw,reachable:raw>=minReach-1e-6&&raw<=maxReach+1e-6};
 }
 export function walkFootTargets(actor,legs,stepRatio,pelvisLift=0){
  const phase=((actor.walkPhase??0)%1+1)%1;
@@ -168,11 +170,11 @@ export function walkFootTargets(actor,legs,stepRatio,pelvisLift=0){
  const step=legLength*stepRatio,stride=step*2,centerX=(legs.near.hip.x+legs.far.hip.x)/2;
  if(!(actor.walkFootLiftRatio>0))throw new TypeError("Character foot-lift ratio is missing");
  const liftHeight=legLength*actor.walkFootLiftRatio;
- const smooth=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);};
+ const smooth=smoothStep5;
  const nearStance=phase<.5,stanceProgress=nearStance?phase*2:(phase-.5)*2,swingProgress=stanceProgress;
  const stanceTargetX=centerX+step/2-stanceProgress*step;
  const swingTargetX=centerX-step/2+smooth(swingProgress)*step;
- const swingY=-liftHeight*Math.sin(Math.PI*swingProgress);
+ const swingY=-liftHeight*swingHeight(swingProgress);
  const nearTarget=nearStance?{x:stanceTargetX,y:legs.near.ankle.y}:{x:swingTargetX,y:legs.near.ankle.y+swingY};
  const farTarget=nearStance?{x:swingTargetX,y:legs.far.ankle.y+swingY}:{x:stanceTargetX,y:legs.far.ankle.y};
  const phaseName=phase<.125?"heel-contact":phase<.375?"weight-acceptance":phase<.625?"pass-through":"toe-off";
