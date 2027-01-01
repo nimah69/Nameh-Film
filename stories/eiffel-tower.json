@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.1",
+  "schemaVersion": "1.2",
   "project": {
     "id": "eiffel-tower-build",
     "title": "ساخت برج ایفل؛ روایت یک کارگر",
@@ -20,7 +20,13 @@
       {
         "id": "eiffel-worksite",
         "src": "assets/eiffel-worksite.svg",
-        "groundY": 1450
+        "ground": {
+          "y": 1450,
+          "depth": 470,
+          "color": "#75675c",
+          "opacity": 1,
+          "edgeColor": "#5f5146"
+        }
       }
     ],
     "audio": [
@@ -74,7 +80,10 @@
                   "start": 1.2,
                   "end": 4
                 }
-              ]
+              ],
+              "strideLength": 96,
+              "cycleDuration": 0.9,
+              "legLength": 112
             }
           ]
         },
@@ -102,9 +111,13 @@
                 {
                   "type": "hammer",
                   "start": 5.5,
-                  "end": 10.5
+                  "end": 10.5,
+                  "target": "riveting-bolt"
                 }
-              ]
+              ],
+              "strideLength": 96,
+              "cycleDuration": 0.9,
+              "legLength": 112
             }
           ]
         },
@@ -129,9 +142,24 @@
                   "start": 10.5,
                   "end": 14
                 }
-              ]
+              ],
+              "strideLength": 96,
+              "cycleDuration": 0.9,
+              "legLength": 112
             }
           ]
+        }
+      ],
+      "targets": [
+        {
+          "id": "riveting-bolt",
+          "x": 950,
+          "y": 1390,
+          "width": 80,
+          "height": 70,
+          "color": "#d8a24a",
+          "stroke": "#493a2b",
+          "markColor": "#493a2b"
         }
       ]
     }
