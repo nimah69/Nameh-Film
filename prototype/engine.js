@@ -13,7 +13,8 @@ export function resolveFrame(story,time,characterManifests){
   const segmentLength=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
   const measuredLeg=limbs?.near?segmentLength(limbs.near.hip,limbs.near.knee)+segmentLength(limbs.near.knee,limbs.near.ankle):undefined;
   const measuredArm=gait?.arms?.near?segmentLength(gait.arms.near.shoulder,gait.arms.near.elbow)+segmentLength(gait.arms.near.elbow,gait.arms.near.wrist):undefined;
-  const characterLegLength=measuredLeg??manifest?.locomotion?.legLength??actor.legLength??112;
+  const characterLegLength=measuredLeg??manifest?.locomotion?.legLength??actor.legLength;
+  if(action?.type==="walk"&&!(characterLegLength>0))throw new Error(`Character ${actor.character} is missing measured leg geometry in its manifest`);
   const characterStepRatio=gait?.stepRatio??manifest?.locomotion?.stepRatio??actor.stepRatio??.7;
   const characterCycle=manifest?.locomotion?.cycleDuration??actor.cycleDuration??.9;
   const previous=action?(actor.actions??[]).find(item=>Math.abs(item.end-action.start)<1e-6):null;
@@ -96,7 +97,9 @@ export function actorPose(actor,time=0,orientation={}){
  const pose=composePose(actor);
  const facingAngle=actor.facingAngle??0;
  if(actor.action==="walk"){
-  const phase=actor.walkPhase??0,legLength=actor.walkLegLength??112,stride=actor.walkStride??legLength*1.44,stepLength=stride/2;
+  const phase=actor.walkPhase??0,legLength=actor.walkLegLength;
+  if(!(legLength>0))throw new Error("Walking pose requires manifest-derived leg length");
+  const stride=actor.walkStride??legLength*(actor.walkStepRatio??.7)*2,stepLength=stride/2;
   let supportAngle=0,swingAngle=0;
   if(phase<.5){
    const progress=phase*stride;
