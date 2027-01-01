@@ -71,7 +71,7 @@ def semantic_errors(data: dict[str, Any]) -> list[str]:
                         f"داستان «{project['title']}»، صحنه «{scene['id']}»، "
                         f"زمان {shot['start']:.3f}s: پای شخصیت «{actor['character']}» "
                         f"روی خط زمین پس‌زمینه «{background['id']}» نیست "
-                        f"(پای={actor['y']}، زمین={background['groundY']})."
+                        f"(پای={actor['y']}، سطح={background['ground']['y']})."
                     )
                 for action in actor["actions"]:
                     if action.get("target") and action["target"] not in target_ids:
