@@ -260,7 +260,25 @@
             }
           }
         },
-        "pelvisLift": 0
+        "pelvisLift": 0,
+        "arms": {
+          "near": {
+            "shoulder": {
+              "x": 220,
+              "y": 190
+            },
+            "elbow": {
+              "x": 258,
+              "y": 245
+            },
+            "wrist": {
+              "x": 259,
+              "y": 315
+            }
+          }
+        },
+        "footLiftRatio": 0.2,
+        "pelvisLiftRatio": 0.02
       }
     }
   }
