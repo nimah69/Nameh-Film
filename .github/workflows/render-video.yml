@@ -18,6 +18,7 @@ on:
       - "requirements-dev.txt"
       - "requirements-render.txt"
       - ".github/workflows/render-video.yml"
+      - ".github/workflows/render-preview.yml"
   workflow_dispatch:
 
 permissions:
