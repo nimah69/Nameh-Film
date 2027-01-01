@@ -7,7 +7,7 @@ test("clamps timeline to project bounds",()=>{assert.equal(resolveFrame(story,-4
 test("keeps the final scene visible at project end",()=>assert.equal(resolveFrame(story,10).scene.id,"s1"));
 test("sprite-sheet frame selection supports looping and one-shot clips",()=>{assert.equal(spriteFrame({start:4,count:4,fps:2,loop:true},2.5),5);assert.equal(spriteFrame({start:8,count:3,fps:2,loop:false},20),10);});
 test("runtime validation checks schema, assets and references",()=>{assert.equal(validateRuntime(story).length,0);assert.ok(validateRuntime({schemaVersion:"2.0",project:{duration:0},scenes:[]}).length>=3);const broken=structuredClone(story);broken.scenes[0].background="missing";assert.ok(validateRuntime(broken).some(e=>e.includes("پس‌زمینه")));});
-test("runtime validation rejects actor feet away from the background ground line",()=>{const broken=structuredClone(story);broken.scenes[0].shots[0].actors[0].y=12;assert.ok(validateRuntime(broken).some(error=>error.includes("خط زمین")&&error.includes("s1")&&error.includes("0.000s")));});
+test("runtime validation rejects actor feet away from the background ground line",()=>{const broken=structuredClone(story);broken.scenes[0].shots[0].actors[0].y=12;assert.ok(validateRuntime(broken).some(error=>error.includes("سطح ایستادن")&&error.includes("s1")&&error.includes("0.000s")));});
 test("walk cycle locks the stance foot while the body advances",()=>{
  const moving=structuredClone(story);moving.scenes[0].shots[0].actors[0].actions=[{type:"walk",start:0,end:1.8,cycleDuration:.9,strideLength:96}];
  const first=resolveFrame(moving,.225).actors[0],firstPose=actorPose(first);
