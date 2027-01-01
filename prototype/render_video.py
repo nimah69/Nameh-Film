@@ -194,12 +194,15 @@ async def render(output: Path, story_path: Path) -> None:
                     f"Rendered duration {actual_duration:.3f}s does not match "
                     f"project duration {float(project.get('duration')):.3f}s"
                 )
-            print(
-                "Verified MP4: "
-                f"{actual_duration:.3f}s, audio={audio_streams[0].get('codec_name')}, "
-                f"sample_rate={audio_streams[0].get('sample_rate')}, "
-                f"channels={audio_streams[0].get('channels')}"
-            )
+            if audio_streams:
+                print(
+                    "Verified MP4: "
+                    f"{actual_duration:.3f}s, audio={audio_streams[0].get('codec_name')}, "
+                    f"sample_rate={audio_streams[0].get('sample_rate')}, "
+                    f"channels={audio_streams[0].get('channels')}"
+                )
+            else:
+                print(f"Verified silent MP4: {actual_duration:.3f}s, no audio stream")
             if audio_cues:
                 loudness = subprocess.run([ffmpeg, "-hide_banner", "-i", str(output), "-filter_complex", "ebur128=peak=true", "-f", "null", "-"], check=True, capture_output=True, text=True)
                 summary = loudness.stderr.rsplit("Summary:", 1)
