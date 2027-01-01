@@ -71,7 +71,7 @@ jobs:
           }
           check_failure tests/fixtures/character-out-of-frame.json "از کادر خارج شده است" "آزمون خروج شخصیت از کادر"
           check_failure tests/fixtures/tool-out-of-frame.json "ابزار شخصیت" "آزمون خروج ابزار از کادر"
-          check_failure tests/fixtures/ground-misaligned.json "خط زمین" "آزمون ناهماهنگی خط زمین"
+          check_failure tests/fixtures/ground-misaligned.json "سطح ایستادن" "آزمون ناهماهنگی خط زمین"
           check_failure tests/fixtures/scene-text-overlap.json "همپوشانی" "آزمون همپوشانی متن و زیرنویس"
       - name: Render worker story
         run: python prototype/render_video.py --story prototype/story.json --output dist/worker.mp4
