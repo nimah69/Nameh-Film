@@ -1,4 +1,4 @@
-import { smoothStep5, swingHeight } from "./locomotion.js";
+import { smoothStep5, swingHeight, swingOffset, gaitCycles } from "./locomotion.js";
 // Deterministic timeline, keyframe sampling and 2D rig pose composition.
 export function activeAt(items,time){return items.find(item=>time>=item.start&&time<item.end)??null;}
 export function resolveFrame(story,time,characterManifests){
@@ -24,8 +24,21 @@ export function resolveFrame(story,time,characterManifests){
   const transitionDuration=Math.min(.2,duration*.25),actionProgress=duration>0?Math.max(0,Math.min(1,elapsed/duration)):0;
   let travelX=0,walkPhase=0,walkTravelTotal=0,walkLegLength=characterLegLength,walkStepRatio=characterStepRatio;
   let walkStride=walkLegLength*walkStepRatio*2;
-  for(const item of actor.actions??[])if(item.type==="walk"&&item.end<=sampleTime&&item.travel!==false){const cycle=characterCycle,stride=walkLegLength*walkStepRatio*2;travelX+=(item.end-item.start)/cycle*stride;}
-  if(action?.type==="walk"){const cycle=characterCycle;walkStride=walkLegLength*walkStepRatio*2;const walkElapsed=Math.max(0,elapsed/cycle);walkPhase=walkElapsed%1;if(action.travel!==false){travelX+=walkElapsed*walkStride;walkTravelTotal=travelX+Math.max(0,duration-elapsed)/cycle*walkStride;}else{walkTravelTotal=0;}}
+  // Back-to-back walk actions share one phase clock, so a cadence change never resets the feet.
+  const walks=(actor.actions??[]).filter(item=>item.type==="walk").sort((a,b)=>a.start-b.start);
+  let carry=null;
+  for(const item of walks){
+   const isCurrent=item===action;
+   if(!isCurrent&&!(item.end<=sampleTime))continue;
+   const joined=carry!==null&&Math.abs(carry.end-item.start)<1e-6,cadence=item.cadence??1/characterCycle;
+   const clock={cadence,fromCadence:joined?carry.cadence:cadence,ramp:Math.min(.4,item.end-item.start)};
+   const startPhase=joined?carry.phase:0,cycles=gaitCycles(isCurrent?elapsed:item.end-item.start,clock);
+   if(isCurrent){
+    walkPhase=(startPhase+cycles)%1;
+    if(item.travel!==false){walkTravelTotal=travelX+gaitCycles(duration,clock)*walkStride;travelX+=cycles*walkStride;}
+   }else if(item.travel!==false)travelX+=cycles*walkStride;
+   carry={end:item.end,cadence,phase:(startPhase+cycles)%1};
+  }
   const facingNames={front:0,"three-quarter-left":-45,"profile-left":-90,"three-quarter-right":45,"profile-right":90};
   const completedTurn=[...(actor.actions??[])].filter(item=>item.type==="turn"&&item.end<=sampleTime).at(-1);
   const baseFacing=completedTurn?.facing??actor.facing??"front";
@@ -170,10 +183,9 @@ export function walkFootTargets(actor,legs,stepRatio,pelvisLift=0){
  const step=legLength*stepRatio,stride=step*2,centerX=(legs.near.hip.x+legs.far.hip.x)/2;
  if(!(actor.walkFootLiftRatio>0))throw new TypeError("Character foot-lift ratio is missing");
  const liftHeight=legLength*actor.walkFootLiftRatio;
- const smooth=smoothStep5;
  const nearStance=phase<.5,stanceProgress=nearStance?phase*2:(phase-.5)*2,swingProgress=stanceProgress;
  const stanceTargetX=centerX+step/2-stanceProgress*step;
- const swingTargetX=centerX-step/2+smooth(swingProgress)*step;
+ const swingTargetX=centerX+swingOffset(swingProgress,step);
  const swingY=-liftHeight*swingHeight(swingProgress);
  const nearTarget=nearStance?{x:stanceTargetX,y:legs.near.ankle.y}:{x:swingTargetX,y:legs.near.ankle.y+swingY};
  const farTarget=nearStance?{x:swingTargetX,y:legs.far.ankle.y+swingY}:{x:stanceTargetX,y:legs.far.ankle.y};

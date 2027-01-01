@@ -16,6 +16,29 @@ export function swingHeight(value) {
   return 64 * u * u * u * v * v * v;
 }
 
+// Pelvis-relative swing-foot x, from -step/2 to +step/2. In world coordinates
+// (pelvis advance added) the foot leaves and meets the ground at zero speed.
+export function swingOffset(value, step) {
+  const u = clamp01(value);
+  return step * (2 * smoothStep5(u) - u - 0.5);
+}
+
+// Gait cycles completed after `elapsed` seconds: the integral of cadence
+// (cycles per second) as it eases from `fromCadence` to `cadence` over `ramp`.
+// Idea of integrating phase from cadence follows Ajian Motion's phase.py (MIT).
+export function gaitCycles(elapsed, { cadence, fromCadence = cadence, ramp = 0 } = {}) {
+  if (!(cadence > 0) || !(fromCadence > 0) || !(ramp >= 0)) {
+    throw new TypeError("Gait cadence must be positive and ramp non-negative");
+  }
+  const t = Math.max(0, elapsed);
+  let eased = t;
+  if (ramp > 0) {
+    const u = clamp01(t / ramp);
+    eased = ramp * u * u * u * u * (u * (u - 3) + 2.5) + Math.max(0, t - ramp);
+  }
+  return fromCadence * t + (cadence - fromCadence) * eased;
+}
+
 export function measureFootContact(samples, { groundY = 0, tolerance = 2 } = {}) {
   if (!Array.isArray(samples) || samples.length < 2) {
     throw new TypeError("Foot contact measurement needs at least two samples");
