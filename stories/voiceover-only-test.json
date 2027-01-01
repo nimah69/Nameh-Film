@@ -12,8 +12,8 @@
   "assets": {
     "characters": [
       {
-        "id": "construction-worker",
-        "manifest": "../prototype/assets/characters/construction-worker/character.json"
+        "id": "long-leg",
+        "manifest": "../prototype/assets/characters/construction-worker/character-tall.json"
       }
     ],
     "backgrounds": [
@@ -70,7 +70,7 @@
           },
           "actors": [
             {
-              "character": "construction-worker",
+              "character": "long-leg",
               "x": 320,
               "y": 1450,
               "scale": 1.1,
@@ -100,7 +100,7 @@
           },
           "actors": [
             {
-              "character": "construction-worker",
+              "character": "long-leg",
               "x": 640,
               "y": 1450,
               "scale": 1.1,
@@ -131,7 +131,7 @@
           },
           "actors": [
             {
-              "character": "construction-worker",
+              "character": "long-leg",
               "x": 520,
               "y": 1450,
               "scale": 1.1,
