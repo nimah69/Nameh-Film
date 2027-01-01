@@ -96,7 +96,11 @@ export function validateRuntime(story){
   if(!(scene.start<scene.end)||scene.end>story.project.duration)errors.push(`بازه صحنه ${scene.id} نامعتبر است.`);
   if(!Array.isArray(scene.shots))errors.push(`نماهای صحنه ${scene.id} معتبر نیستند.`);
   if(!backgroundIds.has(scene.background))errors.push(`پس‌زمینه ${scene.background} تعریف نشده است.`);
-  for(const shot of scene.shots??[])for(const actor of shot.actors??[])if(!characterIds.has(actor.character))errors.push(`شخصیت ${actor.character} تعریف نشده است.`);
+  const background=story.assets.backgrounds.find(item=>item.id===scene.background);
+  for(const shot of scene.shots??[])for(const actor of shot.actors??[]){
+   if(!characterIds.has(actor.character))errors.push(`شخصیت ${actor.character} تعریف نشده است.`);
+   if(background&&Math.abs(actor.y-background.groundY)>0.5)errors.push(`داستان «${story.project.title}»، صحنه «${scene.id}»، زمان ${shot.start.toFixed(3)}s: پای شخصیت «${actor.character}» روی خط زمین پس‌زمینه «${background.id}» نیست.`);
+  }
  }
  return errors;
 }
