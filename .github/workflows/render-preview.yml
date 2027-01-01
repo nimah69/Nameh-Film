@@ -1,4 +1,4 @@
-name: Render human worker MP4 preview
+name: Render profile walk MP4 preview
 
 on:
   workflow_dispatch:
@@ -27,13 +27,13 @@ jobs:
           npm install --no-save playwright
           npx playwright install --with-deps chromium
       - name: Render prototype frames in Chromium
-        run: node tools/render_prototype.mjs --story prototype/story.json
+        run: node tools/render_prototype.mjs --story prototype/profile-walk.story.json
       - name: Encode MP4
         run: |
-          ffmpeg -y -framerate 30 -i rendered-frames/frame_%04d.jpg -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -movflags +faststart worker-preview.mp4
+          ffmpeg -y -framerate 30 -i rendered-frames/frame_%04d.jpg -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -movflags +faststart profile-walk-preview.mp4
           ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height,r_frame_rate -of json worker-preview.mp4
       - uses: actions/upload-artifact@v4
         with:
-          name: worker-preview-mp4
+          name: profile-walk-preview
           path: worker-preview.mp4
           retention-days: 7
