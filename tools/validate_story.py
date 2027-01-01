@@ -61,9 +61,16 @@ def semantic_errors(data: dict[str, Any]) -> list[str]:
             check_interval(shot["start"], shot["end"], f"shot {shot['id']}", duration)
             if shot["start"] < scene["start"] or shot["end"] > scene["end"]:
                 errors.append(f"shot {shot['id']}: interval must be inside scene {scene['id']}")
+            background = next((item for item in assets["backgrounds"] if item["id"] == scene["background"]), None)
             for actor in shot["actors"]:
                 if actor["character"] not in character_ids:
                     errors.append(f"shot {shot['id']}: unknown character '{actor['character']}'")
+                if background is not None and abs(actor["y"] - background["groundY"]) > 0.5:
+                    errors.append(
+                        f"scene {scene['id']} / shot {shot['id']}: actor '{actor['character']}' "
+                        f"foot anchor y={actor['y']} does not match background '{background['id']}' "
+                        f"groundY={background['groundY']}"
+                    )
                 for action in actor["actions"]:
                     check_interval(action["start"], action["end"], f"action {action['type']} in shot {shot['id']}", duration)
                     if action["start"] < shot["start"] or action["end"] > shot["end"]:
