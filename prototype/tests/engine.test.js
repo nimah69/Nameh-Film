@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {resolveFrame,actorPose,spriteFrame,validateRuntime,interpolateKeyframes,sampleTrack,composePose,solveTwoBoneIK,walkFootTargets} from "../engine.js";
+import {smoothStep5,swingHeight,measureFootContact,measureTemporalPop} from "../locomotion.js";
 const story={schemaVersion:"1.2",project:{duration:10,fps:30},assets:{characters:[{id:"c1",manifest:"assets/c1/character.json"}],backgrounds:[{id:"bg1",src:"assets/bg.svg",ground:{y:0,depth:1920,color:"#999999"}}]},scenes:[{id:"s1",start:0,end:10,background:"bg1",shots:[{id:"sh1",start:0,end:10,camera:{x:0,y:0,scale:1},actors:[{character:"c1",x:0,y:0,scale:1,actions:[{type:"idle",start:0,end:2},{type:"hammer",start:2,end:8}]}]}]}],subtitles:[{start:1,end:3,text:"test",position:"bottom"}]};
 const testManifests=new Map([["c1",{locomotion:{cycleDuration:.9},views:{profile:{locomotion:{stepRatio:.7,footLiftRatio:.2,pelvisLiftRatio:.02,legs:{near:{hip:{x:0,y:0},knee:{x:0,y:61.6},ankle:{x:0,y:112}},far:{hip:{x:-10,y:0},knee:{x:-10,y:61.6},ankle:{x:-10,y:112}}},arms:{near:{shoulder:{x:0,y:0},elbow:{x:35,y:0},wrist:{x:80,y:0}},far:{shoulder:{x:-10,y:0},elbow:{x:-45,y:0},wrist:{x:-90,y:0}}}}}}}]]);
 test("resolves active scene, shot, action and subtitle",()=>{const f=resolveFrame(story,2.5);assert.equal(f.scene.id,"s1");assert.equal(f.shot.id,"sh1");assert.equal(f.actors[0].action,"hammer");assert.equal(f.actors[0].actionElapsed,.5);assert.equal(f.subtitle.text,"test");});
@@ -153,4 +154,45 @@ test("walk action can animate in place without translating the actor",()=>{
  const first=resolveFrame(inPlace,.2,testManifests).actors[0],later=resolveFrame(inPlace,1.1,testManifests).actors[0];
  assert.equal(first.travelX,0);assert.equal(later.travelX,0);
  assert.notEqual(first.walkPhase,later.walkPhase);
+});
+
+
+test("quintic gait curves have zero lift at contact and a symmetric peak",()=>{
+ assert.equal(swingHeight(0),0);
+ assert.equal(swingHeight(1),0);
+ assert.equal(swingHeight(.5),1);
+ assert.equal(swingHeight(.25),swingHeight(.75));
+ assert.equal(smoothStep5(0),0);
+ assert.equal(smoothStep5(1),1);
+ assert.ok(smoothStep5(.25)<.2);
+ assert.ok(smoothStep5(.75)>.8);
+});
+
+test("foot contact diagnostics report stance slide and ground penetration",()=>{
+ const report=measureFootContact([
+  {time:0,x:0,y:100},{time:1,x:0,y:100},{time:2,x:2,y:100},
+  {time:3,x:5,y:104},{time:4,x:5,y:80}
+ ],{groundY:100,tolerance:2});
+ assert.equal(report.contacts.length,1);
+ assert.equal(report.contacts[0].start,0);
+ assert.equal(report.contacts[0].end,3);
+ assert.equal(report.maxSlide,5);
+ assert.equal(report.maxPenetration,4);
+});
+
+test("temporal-pop diagnostic stays near zero for linear motion and detects a spike",()=>{
+ const smooth=Array.from({length:7},(_,i)=>({x:i*3,y:i*2}));
+ assert.ok(measureTemporalPop(smooth).value<1e-12);
+ const spiky=[0,1,2,20,4,5,6].map((x,i)=>({x,y:0,time:i/30}));
+ const pop=measureTemporalPop(spiky);
+ assert.ok(pop.value>10);
+ assert.equal(pop.index,3);
+ assert.equal(pop.time,.1);
+});
+
+test("two-bone IK rejects targets inside the minimum reachable radius",()=>{
+ const leg={hip:{x:0,y:0},knee:{x:0,y:40},ankle:{x:0,y:70}};
+ const solved=solveTwoBoneIK(leg.hip,leg.knee,leg.ankle,{x:0,y:0},-1);
+ assert.equal(solved.reachable,false);
+ assert.ok(solved.requestedReach<Math.abs(40-30));
 });
