@@ -1,0 +1,132 @@
+{
+  "schemaVersion": "1.0",
+  "project": {
+    "id": "test-text-overlap",
+    "title": "آزمون همپوشانی متن و زیرنویس",
+    "language": "fa-IR",
+    "width": 1080,
+    "height": 1920,
+    "fps": 24,
+    "duration": 14
+  },
+  "assets": {
+    "characters": [
+      {
+        "id": "construction-worker",
+        "manifest": "../../prototype/assets/characters/construction-worker/character.json"
+      }
+    ],
+    "backgrounds": [
+      {
+        "id": "eiffel-worksite",
+        "src": "overlap-background.svg",
+        "groundY": 1450
+      }
+    ],
+    "audio": []
+  },
+  "scenes": [
+    {
+      "id": "eiffel-construction",
+      "start": 0,
+      "end": 14,
+      "background": "eiffel-worksite",
+      "shots": [
+        {
+          "id": "arrival",
+          "start": 0,
+          "end": 4,
+          "camera": {
+            "x": 0,
+            "y": 0,
+            "scale": 1
+          },
+          "actors": [
+            {
+              "character": "construction-worker",
+              "x": 500,
+              "y": 1450,
+              "scale": 1.1,
+              "actions": [
+                {
+                  "type": "idle",
+                  "start": 0,
+                  "end": 1.2
+                },
+                {
+                  "type": "walk",
+                  "start": 1.2,
+                  "end": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "riveting",
+          "start": 4,
+          "end": 10.5,
+          "camera": {
+            "x": 0,
+            "y": 0,
+            "scale": 1.08
+          },
+          "actors": [
+            {
+              "character": "construction-worker",
+              "x": 640,
+              "y": 1450,
+              "scale": 1.1,
+              "actions": [
+                {
+                  "type": "reach",
+                  "start": 4,
+                  "end": 5.5
+                },
+                {
+                  "type": "hammer",
+                  "start": 5.5,
+                  "end": 10.5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "look-up",
+          "start": 10.5,
+          "end": 14,
+          "camera": {
+            "x": 0,
+            "y": 0,
+            "scale": 1
+          },
+          "actors": [
+            {
+              "character": "construction-worker",
+              "x": 520,
+              "y": 1450,
+              "scale": 1.1,
+              "actions": [
+                {
+                  "type": "react",
+                  "start": 10.5,
+                  "end": 14
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "audioCues": [],
+  "subtitles": [
+    {
+      "start": 0.4,
+      "end": 3.8,
+      "text": "متن آزمایشی",
+      "position": "bottom"
+    }
+  ]
+}
