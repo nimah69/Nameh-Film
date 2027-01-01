@@ -31,6 +31,11 @@ class StoryValidationTests(unittest.TestCase):
         self.assertTrue(errors)
         self.assertTrue(any("scale" in error for error in errors))
 
+    def test_ground_misaligned_fixture_fails(self):
+        story = load_json(ROOT / "tests" / "fixtures" / "ground-misaligned.json")
+        errors = validate(story, self.schema)
+        self.assertTrue(any("does not match background" in error for error in errors))
+
     def test_unknown_character_reference_fails(self):
         story = load_json(ROOT / "examples" / "story.valid.json")
         story["scenes"][0]["shots"][0]["actors"][0]["character"] = "missing-character"
