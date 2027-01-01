@@ -89,21 +89,17 @@ export function actorPose(actor,time=0,orientation={}){
  const facingAngle=actor.facingAngle??0;
  if(actor.action==="walk"){
   const phase=actor.walkPhase??0,legLength=actor.walkLegLength??112,stride=actor.walkStride??legLength*1.44,stepLength=stride/2;
-  let supportAngle=0,swingAngle=0,knee=0;
+  let supportAngle=0,swingAngle=0;
   if(phase<.5){
    const progress=phase*stride;
    supportAngle=Math.asin(Math.min(.95,progress/legLength));
    swingAngle=-Math.sin(phase*Math.PI)*28*Math.PI/180;
-   knee=Math.sin(phase*2*Math.PI)*55;
    pose.legFront=supportAngle*180/Math.PI;pose.legBack=swingAngle*180/Math.PI;
-   pose.kneeFront=0;pose.kneeBack=Math.max(0,knee);
   }else{
    const progress=(phase-.5)*stride,localFoot=Math.max(0,stepLength-progress);
    supportAngle=Math.asin(Math.min(.95,localFoot/legLength));
    swingAngle=Math.sin((phase-.5)*Math.PI*2)*28*Math.PI/180;
-   knee=Math.sin((phase-.5)*2*Math.PI)*55;
    pose.legBack=-supportAngle*180/Math.PI;pose.legFront=swingAngle*180/Math.PI;
-   pose.kneeBack=0;pose.kneeFront=Math.max(0,knee);
   }
   pose.bodyY=-legLength*(1-Math.cos(supportAngle));pose.torsoLean=-3;
   pose.armFront=-Math.sin(phase*Math.PI*2)*24;pose.armBack=-pose.armFront;pose.forearm=Math.max(0,Math.sin(phase*Math.PI*2))*9;
