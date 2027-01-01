@@ -156,38 +156,17 @@ async def render(output: Path, story_path: Path) -> None:
             )
             print(f"Storyboard contact sheet created: {frame_sheet}")
 
-            # Generate the shared procedural ambience and effects referenced by story cues.
-            subprocess.run(
-                [
-                    sys.executable,
-                    str(REPOSITORY_DIR / "tools" / "generate_audio.py"),
-                    "--story", str(story_path),
-                ],
-                check=True,
-            )
-
-            # Build voiceover-aware mix and normalize it in two loudnorm passes.
-            normalized_audio = frame_dir / "normalized-audio.wav"
-            subprocess.run(
-                [
-                    sys.executable,
-                    str(REPOSITORY_DIR / "tools" / "mix_story_audio.py"),
-                    "--story", str(story_path),
-                    "--output", str(normalized_audio),
-                ],
-                check=True,
-            )
-            command = [
-                ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
-                "-framerate", str(fps), "-i", str(frame_dir / "frame_%06d.png"),
-                "-i", str(normalized_audio),
-                "-map", "0:v:0", "-map", "1:a:0",
-                "-c:a", "aac", "-b:a", "320k",
-            ]
-            command.extend([
-                "-c:v", "libx264", "-preset", "medium", "-crf", "20",
-                "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(output),
-            ])
+            audio_cues = story.get("audioCues") or []
+            if audio_cues:
+                # Generate and mix audio only when the story actually references audio cues.
+                subprocess.run([sys.executable, str(REPOSITORY_DIR / "tools" / "generate_audio.py"), "--story", str(story_path)], check=True)
+                normalized_audio = frame_dir / "normalized-audio.wav"
+                subprocess.run([sys.executable, str(REPOSITORY_DIR / "tools" / "mix_story_audio.py"), "--story", str(story_path), "--output", str(normalized_audio)], check=True)
+                command = [ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-framerate", str(fps), "-i", str(frame_dir / "frame_%06d.png"), "-i", str(normalized_audio), "-map", "0:v:0", "-map", "1:a:0", "-c:a", "aac", "-b:a", "320k"]
+            else:
+                print("Story has no audio cues; rendering a silent MP4.")
+                command = [ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-framerate", str(fps), "-i", str(frame_dir / "frame_%06d.png"), "-map", "0:v:0", "-an"]
+            command.extend(["-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(output)])
             subprocess.run(command, check=True)
 
             # Verify the encoded file and report objective loudness metrics.
@@ -205,8 +184,10 @@ async def render(output: Path, story_path: Path) -> None:
             metadata = json.loads(probe.stdout)
             streams = metadata.get("streams", [])
             audio_streams = [stream for stream in streams if stream.get("codec_type") == "audio"]
-            if not audio_streams:
+            if audio_cues and not audio_streams:
                 raise RuntimeError("Rendered MP4 has no audio stream")
+            if not audio_cues and audio_streams:
+                raise RuntimeError("Silent story unexpectedly produced an audio stream")
             actual_duration = float(metadata.get("format", {}).get("duration", 0))
             if abs(actual_duration - float(project.get("duration"))) > (1 / float(fps)) + 0.05:
                 raise RuntimeError(
@@ -219,54 +200,37 @@ async def render(output: Path, story_path: Path) -> None:
                 f"sample_rate={audio_streams[0].get('sample_rate')}, "
                 f"channels={audio_streams[0].get('channels')}"
             )
-            loudness = subprocess.run(
-                [
-                    ffmpeg, "-hide_banner", "-i", str(output),
-                    "-filter_complex", "ebur128=peak=true",
-                    "-f", "null", "-",
-                ],
-                check=True,
-                capture_output=True,
-                text=True,
-            )
-            summary = loudness.stderr.rsplit("Summary:", 1)
-            if len(summary) != 2:
-                raise RuntimeError("Loudness summary not found")
-            metrics = {}
-            for line in summary[1].splitlines():
-                stripped = line.strip()
-                if stripped.startswith(("I:", "LRA:", "Peak:")):
-                    print(f"Audio measurement: {stripped}")
-                    key, _, value = stripped.partition(":")
-                    metrics[key] = value.strip()
-            missing = {"I", "LRA", "Peak"} - metrics.keys()
-            if missing:
-                raise RuntimeError(
-                    "Missing loudness metrics: " + ", ".join(sorted(missing))
-                )
+            if audio_cues:
+                loudness = subprocess.run([ffmpeg, "-hide_banner", "-i", str(output), "-filter_complex", "ebur128=peak=true", "-f", "null", "-"], check=True, capture_output=True, text=True)
+                summary = loudness.stderr.rsplit("Summary:", 1)
+                if len(summary) != 2:
+                    raise RuntimeError("Loudness summary not found")
+                metrics = {}
+                for line in summary[1].splitlines():
+                    stripped = line.strip()
+                    if stripped.startswith(("I:", "LRA:", "Peak:")):
+                        print(f"Audio measurement: {stripped}")
+                        key, _, value = stripped.partition(":")
+                        metrics[key] = value.strip()
+                missing = {"I", "LRA", "Peak"} - metrics.keys()
+                if missing:
+                    raise RuntimeError("Missing loudness metrics: " + ", ".join(sorted(missing)))
 
-            def metric_number(key: str) -> float:
-                match = re.search(r"[-+]?\d+(?:\.\d+)?", metrics[key])
-                if not match:
-                    raise RuntimeError(f"Could not parse numeric loudness metric {key}: {metrics[key]}")
-                return float(match.group(0))
+                def metric_number(key: str) -> float:
+                    match = re.search(r"[-+]?\d+(?:\.\d+)?", metrics[key])
+                    if not match:
+                        raise RuntimeError(f"Could not parse numeric loudness metric {key}: {metrics[key]}")
+                    return float(match.group(0))
 
-            integrated_lufs = metric_number("I")
-            peak_dbfs = metric_number("Peak")
-            if abs(integrated_lufs - (-16.0)) > 0.5:
-                raise RuntimeError(
-                    f"Audio loudness validation failed: {integrated_lufs:.2f} LUFS; "
-                    "required -16 LUFS ±0.5 LU"
-                )
-            if peak_dbfs > -1.4:
-                raise RuntimeError(
-                    f"Audio true-peak validation failed: {peak_dbfs:.2f} dBTP; "
-                    "required <= -1.5 dBTP (0.1 dB measurement tolerance)"
-                )
-            print(
-                f"Audio validation passed: {integrated_lufs:.2f} LUFS, "
-                f"{peak_dbfs:.2f} dBTP"
-            )
+                integrated_lufs = metric_number("I")
+                peak_dbfs = metric_number("Peak")
+                if abs(integrated_lufs - (-16.0)) > 0.5:
+                    raise RuntimeError(f"Audio loudness validation failed: {integrated_lufs:.2f} LUFS; required -16 LUFS ±0.5 LU")
+                if peak_dbfs > -1.4:
+                    raise RuntimeError(f"Audio true-peak validation failed: {peak_dbfs:.2f} dBTP; required <= -1.5 dBTP (0.1 dB measurement tolerance)")
+                print(f"Audio validation passed: {integrated_lufs:.2f} LUFS, {peak_dbfs:.2f} dBTP")
+            else:
+                print("Silent MP4 validation passed: no audio stream.")
     finally:
         server.shutdown()
         server.server_close()

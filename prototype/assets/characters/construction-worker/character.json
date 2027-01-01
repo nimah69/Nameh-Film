@@ -7,6 +7,11 @@
   "viewBox": "0 0 360 420",
   "width": 360,
   "height": 420,
+  "locomotion": {
+    "strideLength": 96,
+    "cycleDuration": 0.9,
+    "legLength": 112
+  },
   "rig": {
     "torso": {
       "pivot": [
@@ -65,11 +70,6 @@
   },
   "notes": "شخصیت مرجع موتور ۰.۴؛ کارگر انسانی دوبعدی با سر، تنه، دو بازو، ساعد و دو پا در گروه‌های SVG مستقل.",
   "groundAnchorY": 384,
-  "locomotion": {
-    "strideLength": 96,
-    "cycleDuration": 0.9,
-    "legLength": 112
-  },
   "orientation": {
     "threeQuarterScale": 0.72,
     "profileScale": 0.42
@@ -169,6 +169,96 @@
           ],
           "min": 0,
           "max": 120
+        }
+      },
+      "locomotion": {
+        "stepRatio": 0.7,
+        "footLift": 24,
+        "legs": {
+          "near": {
+            "hip": {
+              "x": 190,
+              "y": 286
+            },
+            "knee": {
+              "x": 204,
+              "y": 350
+            },
+            "ankle": {
+              "x": 220,
+              "y": 383
+            },
+            "bendDirection": -1
+          },
+          "far": {
+            "hip": {
+              "x": 160,
+              "y": 286
+            },
+            "knee": {
+              "x": 151,
+              "y": 350
+            },
+            "ankle": {
+              "x": 149,
+              "y": 383
+            },
+            "bendDirection": 1
+          }
+        },
+        "joints": {
+          "near": {
+            "thigh": {
+              "pivot": [
+                190,
+                286
+              ],
+              "min": -120,
+              "max": 120
+            },
+            "shin": {
+              "pivot": [
+                204,
+                350
+              ],
+              "min": -150,
+              "max": 150
+            },
+            "ankle": {
+              "pivot": [
+                220,
+                383
+              ],
+              "min": -180,
+              "max": 180
+            }
+          },
+          "far": {
+            "thigh": {
+              "pivot": [
+                160,
+                286
+              ],
+              "min": -120,
+              "max": 120
+            },
+            "shin": {
+              "pivot": [
+                151,
+                350
+              ],
+              "min": -150,
+              "max": 150
+            },
+            "ankle": {
+              "pivot": [
+                149,
+                383
+              ],
+              "min": -180,
+              "max": 180
+            }
+          }
         }
       }
     }

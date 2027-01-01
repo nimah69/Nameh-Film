@@ -250,6 +250,14 @@
                 },
                 "additionalProperties": false
               }
+            },
+            "locomotion": {
+              "type": "object",
+              "required": [
+                "legs",
+                "joints"
+              ],
+              "additionalProperties": true
             }
           },
           "additionalProperties": false

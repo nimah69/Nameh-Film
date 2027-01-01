@@ -19,7 +19,7 @@ export function resolveFrame(story,time){
   const baseFacing=completedTurn?.facing??actor.facing??"front";
   const fromFacing=facingNames[baseFacing]??0,toFacing=facingNames[action?.facing??baseFacing]??fromFacing;
   const facingAngle=action?.type==="turn"?fromFacing+(toFacing-fromFacing)*actionProgress:fromFacing;
-  return {...actor,action:action?.type??"idle",actionProgress,travelX,walkPhase,walkStride,walkLegLength,facingAngle,target:action?.target??null,actionStart:action?.start??null,actionElapsed:elapsed,actionDuration:duration,previousAction:previous?.type??null,transitionProgress:previous&&transitionDuration>0?Math.max(0,Math.min(1,elapsed/transitionDuration)):1};
+  return {...actor,action:action?.type??"idle",actionProgress,travelX,walkPhase,walkStride,walkLegLength,walkStepRatio,facingAngle,target:action?.target??null,actionStart:action?.start??null,actionElapsed:elapsed,actionDuration:duration,previousAction:previous?.type??null,transitionProgress:previous&&transitionDuration>0?Math.max(0,Math.min(1,elapsed/transitionDuration)):1};
  });
  return{time:t,scene,shot,actors,subtitle:activeAt(story.subtitles??[],sampleTime)};
 }
@@ -133,4 +133,37 @@ export function validateRuntime(story){
   }
  }
  return errors;
+}
+
+export function solveTwoBoneIK(hip,kneeRest,ankleRest,target,bendDirection=1){
+ const distance=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y),l1=distance(hip,kneeRest),l2=distance(kneeRest,ankleRest);
+ if(!(l1>0&&l2>0))throw new TypeError("IK limb segments must have positive lengths");
+ const dx=target.x-hip.x,dy=target.y-hip.y,raw=Math.hypot(dx,dy),minReach=Math.abs(l1-l2)+1e-6,maxReach=l1+l2-1e-6,d=Math.max(minReach,Math.min(maxReach,raw));
+ const phi=Math.atan2(dy,dx),cosA=Math.max(-1,Math.min(1,(l1*l1+d*d-l2*l2)/(2*l1*d))),theta1=phi+(bendDirection>=0?1:-1)*Math.acos(cosA);
+ const knee={x:hip.x+l1*Math.cos(theta1),y:hip.y+l1*Math.sin(theta1)},theta2=Math.atan2(target.y-knee.y,target.x-knee.x);
+ const base1=Math.atan2(kneeRest.y-hip.y,kneeRest.x-hip.x),base2=Math.atan2(ankleRest.y-kneeRest.y,ankleRest.x-kneeRest.x);
+ const hipRotation=(theta1-base1)*180/Math.PI,kneeRotation=(theta2-base2)*180/Math.PI-hipRotation;
+ return {hipRotation,kneeRotation,knee,target:{x:hip.x+d*Math.cos(phi),y:hip.y+d*Math.sin(phi)},requestedReach:raw,reachable:raw<=maxReach+1e-6};
+}
+export function walkFootTargets(actor,legs,stepRatio=.7){
+ const phase=((actor.walkPhase??0)%1+1)%1,step=actor.walkLegLength*Math.max(.6,Math.min(.8,stepRatio)),stride=step*2,near=legs.near,far=legs.far,progress=phase<.5?phase*2:(phase-.5)*2,lift=(actor.footLift??24)*Math.sin(Math.PI*progress);
+ let stance,nearTarget,farTarget;
+ if(phase<.5){
+  stance={leg:"near",x:near.ankle.x-phase*stride,y:near.ankle.y};
+  farTarget={x:far.ankle.x+(near.ankle.x-far.ankle.x)*progress,y:far.ankle.y-lift};
+  nearTarget={x:stance.x,y:stance.y};
+ }else{
+  stance={leg:"far",x:near.ankle.x-(phase-.5)*stride,y:far.ankle.y};
+  nearTarget={x:near.ankle.x-step+step*progress,y:near.ankle.y-lift};
+  farTarget={x:stance.x,y:stance.y};
+ }
+ const requiredDrop=(geometry,target)=>{
+  const dx=target.x-geometry.hip.x,dy=target.y-geometry.hip.y;
+  const maxReach=Math.hypot(geometry.knee.x-geometry.hip.x,geometry.knee.y-geometry.hip.y)+Math.hypot(geometry.ankle.x-geometry.knee.x,geometry.ankle.y-geometry.knee.y);
+  if(Math.abs(dx)>=maxReach)throw new Error("Walk foot target exceeds two-bone horizontal reach");
+  return Math.max(0,dy-Math.sqrt(maxReach*maxReach-dx*dx)+1);
+ };
+ const bodyDrop=Math.max(requiredDrop(legs.near,nearTarget),requiredDrop(legs.far,farTarget));
+ nearTarget.y-=bodyDrop;farTarget.y-=bodyDrop;
+ return {near:nearTarget,far:farTarget,stance:stance.leg,bodyDrop,stepLength:step};
 }

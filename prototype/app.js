@@ -1,4 +1,4 @@
-import {resolveFrame,actorPose,spriteFrame,validateRuntime} from "./engine.js";
+import {resolveFrame,actorPose,spriteFrame,validateRuntime,solveTwoBoneIK,walkFootTargets} from "./engine.js";
 const $=id=>document.getElementById(id),svg=$("stage"),seek=$("seek"),clock=$("clock"),subtitle=$("subtitle"),status=$("status"),title=$("project-title");
 let story,current=0,playing=false,raf=0,last=0;
 const characters=new Map(),backgrounds=new Map();
@@ -41,9 +41,11 @@ function actorMarkup(actor,index,camera={x:0,y:0,scale:1}){
  const width=m.width||360,height=m.height||420,pose=actorPose(actor,0,m.orientation);
  const useProfile=Boolean(m.views?.profile&&m.profileVector&&Math.abs(pose.facingAngle)>=80);
  const vector=useProfile?m.profileVector:m.vector;
+ const profileLocomotion=useProfile&&actor.action==="walk"?walkFootTargets(actor,m.views.profile.locomotion.legs,actor.walkStepRatio??m.views.profile.locomotion.stepRatio??.7):null;
+ if(profileLocomotion)pose.bodyY=profileLocomotion.bodyDrop;
  const content=m.type==="vector-svg"?`<svg x="${-width/2}" y="${-height/2}" width="${width}" height="${height}" viewBox="${useProfile?(m.views.profile.viewBox||m.viewBox):m.viewBox}">${useProfile?vector.markup:m.vector.markup}</svg>`:`<g transform="translate(${-width/2} ${-height/2})">${spriteMarkup(m,actor.action,actor.actionElapsed)}</g>`;
  const groundAnchor=camera.y+960+(actor.y-960)/camera.scale,viewGroundAnchor=useProfile?(m.views.profile.groundAnchorY??m.groundAnchorY):m.groundAnchorY;
- return `<g data-actor="${index}" transform="translate(${actor.x+actor.travelX} ${groundAnchor-(viewGroundAnchor-height/2)*actor.scale+pose.bodyY}) scale(${actor.scale})">${content}</g>`;
+ return `<g data-actor="${index}" transform="translate(${actor.x+actor.travelX*actor.scale} ${groundAnchor-(viewGroundAnchor-height/2)*actor.scale+pose.bodyY*actor.scale}) scale(${actor.scale})">${content}</g>`;
 }
 function setJoint(actorNode,name,angle,definition){
  const svgName=name.replace(/[A-Z]/g,letter=>`-${letter.toLowerCase()}`);
@@ -66,6 +68,21 @@ function keepHandClearOfFace(node,manifest,pose){
  }
  setJoint(node,"armFront",armBase,limits.armFront);setJoint(node,"forearm",foreBase,limits.forearm);
 }
+function applyProfileIK(node,actor,manifest,pose){
+ const locomotion=manifest.views?.profile?.locomotion;
+ if(!locomotion?.legs||actor.action!=="walk")return;
+ const legs=locomotion.legs,targets=walkFootTargets(actor,legs,actor.walkStepRatio??locomotion.stepRatio??.7);
+ pose.bodyY=targets.bodyDrop;
+ for(const side of ["near","far"]){
+  const leg=legs[side],target=targets[side],solution=solveTwoBoneIK(leg.hip,leg.knee,leg.ankle,target,leg.bendDirection??1);
+  const thigh="profile-thigh-"+side,shin="profile-shin-"+side,ankle="profile-ankle-"+side;
+  setJoint(node,thigh,solution.hipRotation,locomotion.joints[side].thigh);
+  setJoint(node,shin,solution.kneeRotation,locomotion.joints[side].shin);
+  setJoint(node,ankle,-(solution.hipRotation+solution.kneeRotation),locomotion.joints[side].ankle);
+  if(!node.querySelector('[data-rig="'+ankle+'"]'))throw new Error("Missing ankle pivot "+ankle);
+  if(!solution.reachable)throw new Error("IK target outside reach for "+side+" leg");
+ }
+}
 function draw(frame){
  const camera=frame.shot?.camera??{x:0,y:0,scale:1},bg=frame.scene?backgrounds.get(frame.scene.background):null;
  const background=bg?`<svg x="0" y="0" width="1080" height="1920" viewBox="${bg.viewBox}" preserveAspectRatio="xMidY slice">${bg.markup}</svg>`:`<rect width="1080" height="1920" fill="#dce8e7"/>`;
@@ -80,6 +97,7 @@ function draw(frame){
   if(profile){
    const rig=m.views.profile.rig||{};
    for(const [joint,channel] of Object.entries(rig))setJoint(node,joint,pose[channel.pose]??0,channel);
+   applyProfileIK(node,actor,m,pose);
   }else{
    if(node.querySelector('[data-rig="torso"]'))setJoint(node,"torso",0,m.rig.torso);
    for(const joint of ["head","armFront","forearm","armBack","legFront","legBack"])if(m.rig[joint])setJoint(node,joint,pose[joint]??0,m.rig[joint]);
@@ -97,7 +115,7 @@ function intersects(a,b){return a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.heig
 function withinStage(r){return r.x>=-1&&r.y>=-1&&r.x+r.width<=1081&&r.y+r.height<=1921;}
 function preflightError(scene,time,message){return "داستان «"+story.project.title+"»، صحنه «"+(scene?.id??"نامشخص")+"»، زمان "+time.toFixed(3)+"s: "+message;}
 function preflightAllFrames(){
- const fps=story.project.fps,total=Math.ceil(story.project.duration*fps),targetHits=new Set(),targetMisses=new Map(),requiredTargets=[];
+ const fps=story.project.fps,total=Math.ceil(story.project.duration*fps),targetHits=new Set(),targetMisses=new Map(),requiredTargets=[],stanceSamples=new Map();
  for(const scene of story.scenes)for(const shot of scene.shots)for(const actor of shot.actors)for(const action of actor.actions)if(action.target)requiredTargets.push({scene:scene.id,shot:shot.id,character:actor.character,start:action.start,target:action.target});
  for(let i=0;i<total;i++){
   const time=i/fps,frame=resolveFrame(story,time),scene=frame.scene;
@@ -125,6 +143,21 @@ function preflightAllFrames(){
    }
    if(!withinStage(rectInStage(node)))throw new Error(preflightError(scene,time,"شخصیت «"+actor.character+"» از کادر خارج شده است."));
    if(Number.isFinite(background?.ground?.y)&&Math.abs(actor.y-background.ground.y)>0.5)throw new Error(preflightError(scene,time,"پای شخصیت «"+actor.character+"» روی سطح ایستادن پس‌زمینه «"+background.id+"» نیست."));
+   const manifest=characters.get(actor.character),profileWalk=actor.action==="walk"&&manifest?.views?.profile&&Math.abs(actor.facingAngle??0)>=80;
+   if(profileWalk){
+    const side=(actor.walkPhase??0)<.5?"near":"far",groundY=background?.ground?.y;
+    for(const shoeSide of ["near","far"]){
+     const shoe=node.querySelector('[data-rig="profile-shoe-'+shoeSide+'"]');
+     if(!shoe)throw new Error(preflightError(scene,time,"کفش پای "+shoeSide+" برای آزمون تماس زمین پیدا نشد."));
+     const shoeRect=rectInStage(shoe),shoeBottom=shoeRect.y+shoeRect.height;
+     if(Number.isFinite(groundY)&&shoeBottom>groundY+0.5)throw new Error(preflightError(scene,time,"کفش پای "+shoeSide+" به اندازه "+(shoeBottom-groundY).toFixed(2)+"px زیر groundY نفوذ کرده است."));
+     if(shoeSide===side){
+      const footX=shoeRect.x+shoeRect.width/2,previous=stanceSamples.get(side),phase=actor.walkPhase??0;
+      if(previous&&phase>previous.phase&&Math.abs(footX-previous.x)>2.0)throw new Error(preflightError(scene,time,"لغزش پای تکیه‌گاه "+side+" برابر "+Math.abs(footX-previous.x).toFixed(2)+"px است؛ حد مجاز 2px."));
+      stanceSamples.set(side,{x:footX,time,phase});
+     }
+    }
+   }
    const head=node.querySelector('[data-rig="head"]'),hand=node.querySelector('[data-rig="forearm"]');
    if(head&&hand&&intersects(rectInStage(head),rectInStage(hand)))throw new Error(preflightError(scene,time,"دست شخصیت «"+actor.character+"» از محدوده صورت عبور کرده است."));
   }

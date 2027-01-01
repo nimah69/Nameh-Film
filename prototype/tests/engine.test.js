@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {resolveFrame,actorPose,spriteFrame,validateRuntime,interpolateKeyframes,sampleTrack,composePose} from "../engine.js";
+import {resolveFrame,actorPose,spriteFrame,validateRuntime,interpolateKeyframes,sampleTrack,composePose,solveTwoBoneIK,walkFootTargets} from "../engine.js";
 const story={schemaVersion:"1.2",project:{duration:10,fps:30},assets:{characters:[{id:"c1",manifest:"assets/c1/character.json"}],backgrounds:[{id:"bg1",src:"assets/bg.svg",ground:{y:0,depth:1920,color:"#999999"}}]},scenes:[{id:"s1",start:0,end:10,background:"bg1",shots:[{id:"sh1",start:0,end:10,camera:{x:0,y:0,scale:1},actors:[{character:"c1",x:0,y:0,scale:1,actions:[{type:"idle",start:0,end:2},{type:"hammer",start:2,end:8}]}]}]}],subtitles:[{start:1,end:3,text:"test",position:"bottom"}]};
 test("resolves active scene, shot, action and subtitle",()=>{const f=resolveFrame(story,2.5);assert.equal(f.scene.id,"s1");assert.equal(f.shot.id,"sh1");assert.equal(f.actors[0].action,"hammer");assert.equal(f.actors[0].actionElapsed,.5);assert.equal(f.subtitle.text,"test");});
 test("clamps timeline to project bounds",()=>{assert.equal(resolveFrame(story,-4).time,0);assert.equal(resolveFrame(story,40).time,10);});
@@ -61,4 +61,26 @@ test("keyframe easing supports accelerating and decelerating segments",()=>{
  assert.equal(interpolateKeyframes(inTrack,.5).bodyY,25);
  const outTrack=[{t:0,bodyY:0},{t:1,ease:"out",bodyY:100}];
  assert.equal(interpolateKeyframes(outTrack,.5).bodyY,75);
+});
+
+test("two-bone IK reaches the requested ankle and returns stable joint rotations",()=>{
+ const leg={hip:{x:0,y:0},knee:{x:10,y:40},ankle:{x:20,y:70}};
+ const solved=solveTwoBoneIK(leg.hip,leg.knee,leg.ankle,{x:30,y:65},-1);
+ assert.equal(solved.reachable,true);
+ assert.ok(Number.isFinite(solved.hipRotation));
+ assert.ok(Number.isFinite(solved.kneeRotation));
+ assert.ok(Math.abs(Math.hypot(solved.target.x-leg.hip.x,solved.target.y-leg.hip.y)-Math.hypot(solved.knee.x-leg.hip.x,solved.knee.y-leg.hip.y)-Math.hypot(solved.target.x-solved.knee.x,solved.target.y-solved.knee.y))<.01);
+});
+test("walk foot targets keep each stance foot fixed in world space and respect 0.6-0.8 leg ratio",()=>{
+ const legs={near:{hip:{x:190,y:286},knee:{x:204,y:350},ankle:{x:220,y:383},bendDirection:-1},far:{hip:{x:160,y:286},knee:{x:151,y:350},ankle:{x:149,y:383},bendDirection:1}};
+ const actor={walkLegLength:112,walkStride:156,walkStepRatio:.7,footLift:24};
+ const a=walkFootTargets({...actor,walkPhase:.2},legs,.7);
+ const b=walkFootTargets({...actor,walkPhase:.3},legs,.7);
+ assert.ok(Math.abs(a.near.x+(.2*156)-220)<.01);
+ assert.ok(Math.abs(b.near.x+(.3*156)-220)<.01);
+ assert.ok(a.stepLength>=.6*112&&a.stepLength<=.8*112);
+ const c=walkFootTargets({...actor,walkPhase:.7},legs,.7);
+ const d=walkFootTargets({...actor,walkPhase:.8},legs,.7);
+ assert.ok(Math.abs(c.far.x+((.7-.5)*156)-220)<.01);
+ assert.ok(Math.abs(d.far.x+((.8-.5)*156)-220)<.01);
 });
