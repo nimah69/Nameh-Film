@@ -90,7 +90,8 @@ function intersects(a,b){return a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.heig
 function withinStage(r){return r.x>=-1&&r.y>=-1&&r.x+r.width<=1081&&r.y+r.height<=1921;}
 function preflightError(scene,time,message){return "داستان «"+story.project.title+"»، صحنه «"+(scene?.id??"نامشخص")+"»، زمان "+time.toFixed(3)+"s: "+message;}
 function preflightAllFrames(){
- const fps=story.project.fps,total=Math.ceil(story.project.duration*fps);
+ const fps=story.project.fps,total=Math.ceil(story.project.duration*fps),targetHits=new Set(),requiredTargets=[];
+ for(const scene of story.scenes)for(const shot of scene.shots)for(const actor of shot.actors)for(const action of actor.actions)if(action.target)requiredTargets.push({scene:scene.id,shot:shot.id,character:actor.character,start:action.start,target:action.target});
  for(let i=0;i<total;i++){
   const time=i/fps,frame=resolveFrame(story,time),scene=frame.scene;
   draw(frame);
@@ -101,13 +102,25 @@ function preflightAllFrames(){
    if(!node)throw new Error(preflightError(scene,time,"شخصیت «"+actor.character+"» در DOM رندر نشد."));
    const tools=node.querySelectorAll('[data-role="tool"],[data-rig$="tool"]');
    for(const tool of tools)if(!withinStage(rectInStage(tool)))throw new Error(preflightError(scene,time,"ابزار شخصیت «"+actor.character+"» از کادر خارج شده است."));
+   if(actor.target){
+    const target=svg.querySelector('[data-target="'+actor.target+'"]'),tool=node.querySelector('[data-role="tool"],[data-rig$="tool"]');
+    if(!target)throw new Error(preflightError(scene,time,"هدف تعریف‌شده «"+actor.target+"» پیدا نشد."));
+    if(!tool)throw new Error(preflightError(scene,time,"ابزار برخورد با هدف برای شخصیت «"+actor.character+"» تعریف نشده است."));
+    if(intersects(rectInStage(tool),rectInStage(target)))targetHits.add([scene.id,frame.shot.id,actor.character,actor.actionStart,actor.target].join("|"));
+   }
    if(!withinStage(rectInStage(node)))throw new Error(preflightError(scene,time,"شخصیت «"+actor.character+"» از کادر خارج شده است."));
-   if(Number.isFinite(background?.groundY)&&Math.abs(actor.y-background.groundY)>0.5)throw new Error(preflightError(scene,time,"پای شخصیت «"+actor.character+"» روی خط زمین پس‌زمینه «"+background.id+"» نیست (پای="+actor.y+"، زمین="+background.groundY+")."));
+   if(Number.isFinite(background?.ground?.y)&&Math.abs(actor.y-background.ground.y)>0.5)throw new Error(preflightError(scene,time,"پای شخصیت «"+actor.character+"» روی سطح ایستادن پس‌زمینه «"+background.id+"» نیست."));
+   const head=node.querySelector('[data-rig="head"]'),hand=node.querySelector('[data-rig="forearm"]');
+   if(head&&hand&&intersects(rectInStage(head),rectInStage(hand)))throw new Error(preflightError(scene,time,"دست شخصیت «"+actor.character+"» از محدوده صورت عبور کرده است."));
   }
   if(!subtitle.hidden){
    const subtitleRect=rectInStage(subtitle);
    for(const textNode of svg.querySelectorAll("text,[data-scene-text]"))if(intersects(subtitleRect,rectInStage(textNode)))throw new Error(preflightError(scene,time,"متن صحنه با زیرنویس همپوشانی دارد."));
   }
+ }
+ for(const required of requiredTargets){
+  const key=[required.scene,required.shot,required.character,required.start,required.target].join("|");
+  if(!targetHits.has(key))throw new Error(preflightError({id:required.scene},required.start,"ابزار شخصیت «"+required.character+"» در طول کنش به هدف «"+required.target+"» برخورد نکرد."));
  }
  render(0);
 }
