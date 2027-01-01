@@ -99,20 +99,21 @@ export function actorPose(actor,time=0,orientation={}){
  if(actor.action==="walk"){
   const phase=actor.walkPhase??0,legLength=actor.walkLegLength;
   if(!(legLength>0))throw new Error("Walking pose requires manifest-derived leg length");
-  const stride=actor.walkStride??legLength*(actor.walkStepRatio??.7)*2,stepLength=stride/2;
+  const stride=actor.walkStride,stepLength=stride/2;
+  if(!(stride>0))throw new Error("Walking pose requires manifest-derived stride length");
   let supportAngle=0,swingAngle=0;
   if(phase<.5){
    const progress=phase*stride;
    supportAngle=Math.asin(Math.min(.95,progress/legLength));
-   swingAngle=-Math.sin(phase*Math.PI)*28*Math.PI/180;
+   swingAngle=-Math.sin(phase*Math.PI)*Math.atan2(stepLength,legLength);
    pose.legFront=supportAngle*180/Math.PI;pose.legBack=swingAngle*180/Math.PI;
   }else{
    const progress=(phase-.5)*stride,localFoot=Math.max(0,stepLength-progress);
    supportAngle=Math.asin(Math.min(.95,localFoot/legLength));
-   swingAngle=Math.sin((phase-.5)*Math.PI*2)*28*Math.PI/180;
+   swingAngle=Math.sin((phase-.5)*Math.PI*2)*Math.atan2(stepLength,legLength);
    pose.legBack=-supportAngle*180/Math.PI;pose.legFront=swingAngle*180/Math.PI;
   }
-  pose.bodyY=-legLength*(1-Math.cos(supportAngle));pose.torsoLean=-3;
+  pose.bodyY=-legLength*(1-Math.cos(supportAngle));pose.torsoLean=-Math.atan2(stepLength*.05,legLength)*180/Math.PI;
   const armLength=actor.walkArmLength;
   if(!(armLength>0))throw new Error("Walking pose requires manifest-derived arm length");
   const armSwing=Math.atan2(armLength*.22,legLength)*180/Math.PI;
@@ -155,7 +156,7 @@ export function solveTwoBoneIK(hip,kneeRest,ankleRest,target,bendDirection=1){
  const hipRotation=(theta1-base1)*180/Math.PI,kneeRotation=(theta2-base2)*180/Math.PI-hipRotation;
  return {hipRotation,kneeRotation,knee,target:{x:hip.x+d*Math.cos(phi),y:hip.y+d*Math.sin(phi)},requestedReach:raw,reachable:raw<=maxReach+1e-6};
 }
-export function walkFootTargets(actor,legs,stepRatio=.7,pelvisLift=0){
+export function walkFootTargets(actor,legs,stepRatio,pelvisLift=0){
  const phase=((actor.walkPhase??0)%1+1)%1;
  const legLength=actor.walkLegLength??Math.max(
   Math.hypot(legs.near.knee.x-legs.near.hip.x,legs.near.knee.y-legs.near.hip.y)+Math.hypot(legs.near.ankle.x-legs.near.knee.x,legs.near.ankle.y-legs.near.knee.y),
@@ -163,7 +164,8 @@ export function walkFootTargets(actor,legs,stepRatio=.7,pelvisLift=0){
  );
  if(!(stepRatio>0&&stepRatio<1))throw new TypeError("Character step ratio must be between zero and one");
  const step=legLength*stepRatio,stride=step*2,centerX=(legs.near.hip.x+legs.far.hip.x)/2;
- const liftHeight=actor.footLift??legLength*(actor.walkFootLiftRatio??.2);
+ if(!(actor.walkFootLiftRatio>0))throw new TypeError("Character foot-lift ratio is missing");
+ const liftHeight=legLength*actor.walkFootLiftRatio;
  const smooth=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);};
  const nearStance=phase<.5,stanceProgress=nearStance?phase*2:(phase-.5)*2,swingProgress=stanceProgress;
  const stanceTargetX=centerX+step/2-stanceProgress*step;
