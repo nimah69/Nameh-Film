@@ -71,11 +71,19 @@ jobs:
       - name: Render default story MP4
         run: python prototype/render_video.py --story prototype/story.json --output dist/nameh-film.mp4
 
-      - name: Render Eiffel Tower story MP4
-        run: python prototype/render_video.py --story stories/eiffel-tower.json --output dist/eiffel-tower.mp4
-
       - name: Render silent profile walk with the production renderer
         run: python prototype/render_video.py --story prototype/profile-walk.story.json --output dist/profile-walk-silent.mp4
+
+      - name: Upload silent profile walk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: profile-walk-silent-production-render
+          path: dist/profile-walk-silent.mp4
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Render Eiffel Tower story MP4
+        run: python prototype/render_video.py --story stories/eiffel-tower.json --output dist/eiffel-tower.mp4
 
       - name: Upload MP4 artifact
         uses: actions/upload-artifact@v4
