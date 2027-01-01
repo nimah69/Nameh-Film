@@ -13,7 +13,7 @@
   ],
   "properties": {
     "schemaVersion": {
-      "const": "1.1"
+      "const": "1.2"
     },
     "project": {
       "$ref": "#/$defs/project"
@@ -149,7 +149,7 @@
             "required": [
               "id",
               "src",
-              "groundY"
+              "ground"
             ],
             "properties": {
               "id": {
@@ -158,10 +158,39 @@
               "src": {
                 "$ref": "#/$defs/relativePath"
               },
-              "groundY": {
-                "type": "number",
-                "minimum": 0,
-                "maximum": 1920
+              "ground": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "y",
+                  "depth",
+                  "color"
+                ],
+                "properties": {
+                  "y": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 16384
+                  },
+                  "depth": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 16384
+                  },
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                  },
+                  "opacity": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "edgeColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                  }
+                }
               }
             }
           }
@@ -227,6 +256,13 @@
           "items": {
             "$ref": "#/$defs/shot"
           }
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/target"
+          },
+          "default": []
         }
       }
     },
@@ -306,6 +342,30 @@
           "items": {
             "$ref": "#/$defs/action"
           }
+        },
+        "facing": {
+          "enum": [
+            "front",
+            "three-quarter-left",
+            "profile-left",
+            "three-quarter-right",
+            "profile-right"
+          ]
+        },
+        "strideLength": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 500
+        },
+        "cycleDuration": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 10
+        },
+        "legLength": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1000
         }
       }
     },
@@ -334,6 +394,33 @@
         },
         "end": {
           "$ref": "#/$defs/positive"
+        },
+        "facing": {
+          "enum": [
+            "front",
+            "three-quarter-left",
+            "profile-left",
+            "three-quarter-right",
+            "profile-right"
+          ]
+        },
+        "target": {
+          "$ref": "#/$defs/id"
+        },
+        "strideLength": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 500
+        },
+        "cycleDuration": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 10
+        },
+        "legLength": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1000
         }
       }
     },
@@ -421,6 +508,56 @@
           "minimum": 0,
           "maximum": 4,
           "default": 1
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "stroke": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "strokeWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "markColor": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
         }
       }
     }
